@@ -11,12 +11,13 @@ export const dashboardApi = {
   async getProductsTotal() {
     try {
       const res = await client.get('/products', { page: 0, size: 1 });
-      if (res && typeof res.totalElements === 'number') {
-        return res.totalElements;
+      const total = res?.meta?.totalElements ?? res?.totalElements;
+      if (typeof total === 'number') {
+        return total;
       }
-      return 1250;
+      return 0;
     } catch {
-      return 1250;
+      return 0;
     }
   },
 
@@ -26,12 +27,13 @@ export const dashboardApi = {
   async getOrdersTotal() {
     try {
       const res = await client.get('/manager/orders', { page: 0, size: 1 });
-      if (res && typeof res.totalElements === 'number') {
-        return res.totalElements;
+      const total = res?.meta?.totalElements ?? res?.totalElements;
+      if (typeof total === 'number') {
+        return total;
       }
-      return 3680;
+      return 0;
     } catch {
-      return 3680;
+      return 0;
     }
   },
 
@@ -41,12 +43,13 @@ export const dashboardApi = {
   async getUsersTotal() {
     try {
       const res = await client.get('/admin/users', { page: 0, size: 1 });
-      if (res && typeof res.totalElements === 'number') {
-        return res.totalElements;
+      const total = res?.meta?.totalElements ?? res?.totalElements;
+      if (typeof total === 'number') {
+        return total;
       }
-      return 8920;
+      return 0;
     } catch {
-      return 8920;
+      return 0;
     }
   },
 
@@ -57,8 +60,9 @@ export const dashboardApi = {
   async getOrdersCountByStatus(status) {
     try {
       const res = await client.get('/manager/orders', { status, page: 0, size: 1 });
-      if (res && typeof res.totalElements === 'number') {
-        return res.totalElements;
+      const total = res?.meta?.totalElements ?? res?.totalElements;
+      if (typeof total === 'number') {
+        return total;
       }
       return null;
     } catch {
@@ -72,8 +76,9 @@ export const dashboardApi = {
   async getLatestOrders(limit = 5) {
     try {
       const res = await client.get('/manager/orders', { page: 0, size: limit });
-      if (res && Array.isArray(res.content)) {
-        return res.content;
+      const items = res?.result || res?.content;
+      if (Array.isArray(items)) {
+        return items;
       }
       return [];
     } catch {

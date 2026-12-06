@@ -11,7 +11,7 @@ Create a new page or UI feature. Follow these steps in exact order.
    - Modules: `pages/auth/`, `pages/product/`, `pages/customer/`, `pages/admin/`
    - Include semantic tags (`<header>`, `<nav>`, `<main>`, `<footer>`).
    - Link base CSS using `../../assets/css/base/...` (`variables.css`, `reset.css`, `global.css`).
-   - Link component CSS (`header.css`, `footer.css`, `button.css`, etc.).
+   - Link component CSS (`header.css`, `footer.css`, `button.css`, `breadcrumb.css`, and `pagination.css` if the page has pagination).
    - Link page CSS (`../../assets/css/pages/{page-name}.css`).
    - Include `<script type="module" src="../../js/pages/{page-name}.js"></script>`.
 2. **Page CSS** at `assets/css/pages/{page-name}.css`

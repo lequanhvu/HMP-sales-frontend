@@ -1,0 +1,54 @@
+/* ==========================================================================
+   Pagination Component — Thanh phân trang dùng chung toàn hệ thống HMP
+   Áp dụng cho mọi trang có phân trang (Khách hàng, Quản lý, Admin)
+   ========================================================================== */
+
+.pagination-list,
+.pagination-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.pagination-btn {
+  min-width: 38px;
+  height: 38px;
+  padding: 0 0.5rem;
+  border-radius: var(--radius-md, 8px);
+  border: 1px solid var(--color-border, #cbd5e1);
+  background-color: var(--color-surface, #ffffff);
+  color: var(--color-text, #334155);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition-fast, 0.15s ease);
+}
+
+.pagination-btn:hover:not(:disabled) {
+  border-color: var(--color-primary, #1351b4);
+  color: var(--color-primary, #1351b4);
+  background-color: #f0f9ff;
+}
+
+.pagination-btn--active {
+  background-color: var(--color-primary, #1351b4) !important;
+  color: #ffffff !important;
+  border-color: var(--color-primary, #1351b4) !important;
+}
+
+.pagination-btn--active:hover {
+  background-color: var(--color-primary-hover, #0c3e8e) !important;
+  color: #ffffff !important;
+  border-color: var(--color-primary-hover, #0c3e8e) !important;
+}
+
+.pagination-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  border-color: #e2e8f0;
+}

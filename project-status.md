@@ -1,6 +1,6 @@
 # Project Status — Sales Website Frontend
 
-> Last updated: 2026-11-28 | By: @antigravity | Session: #35
+> Last updated: 2026-12-06 | By: @antigravity | Session: #36
 >
 > AI: update this file at the end of every session when asked.
 > Follow this exact format. Preserve full milestone checklists and project specifications.
@@ -8,6 +8,21 @@
 ---
 
 ## Completed
+- ✅ **Nâng Cấp Giao Diện Cổng Admin & Quản Lý Đồng Bộ Chuẩn Khách Hàng (Session #36 - Completed)**:
+  - **Tách Component Header Riêng cho Từng Role & Đồng Bộ Dropdown**:
+    - Tạo riêng `pages/components/admin/header.html` (thay mục Cài đặt bằng icon bánh răng cưa sát bên chuông thông báo) và `pages/components/manager/header.html`, gỡ bỏ sidebar trái khỏi cả 2 role, đồng bộ dropdown Avatar có đầy đủ *Đăng xuất* như Khách hàng và thêm `<!-- </body> -->` tương thích Live Server.
+    - Cập nhật `js/components/component-loader.js` nạp Header theo `data-role`, sửa `getRootPrefix()` cho `/pages/manager/` và active nav cho các trang Admin/Manager.
+  - **Banner Xanh Trang Tổng Quan**:
+    - Cập nhật `assets/css/pages/admin-dashboard.css` và `manager-dashboard.css` sử dụng nền xanh gradient kết hợp `assets/images/manger/banner-user.png`.
+  - **Trang Quản Lý Sản Phẩm & Chi Tiết Sản Phẩm Riêng cho Từng Role**:
+    - Tạo `pages/admin/products.html`, `pages/manager/products.html` (bố cục chuẩn `catalog.html` kèm Thêm/Sửa/Xóa/Khóa sản phẩm và danh mục qua `js/api/manager-product.api.js`, `js/pages/role-products.js`).
+    - Tạo `pages/admin/product-detail.html`, `pages/manager/product-detail.html` (`js/pages/role-product-detail.js`): giống trang chi tiết khách hàng nhưng loại bỏ đặt hàng, giỏ hàng, liên hệ và nhập số liệu kích thước.
+  - **Trang Thông Báo Riêng cho Admin & Quản Lý**:
+    - Tạo `pages/admin/notifications.html`, `pages/manager/notifications.html`, `assets/css/pages/role-notifications.css`, `js/pages/role-notifications.js` và cập nhật link chuông thông báo trên Header từng role.
+  - **Trang Quản Lý Người Dùng Admin (`pages/admin/users.html` & `pages/admin/user-detail.html`)**:
+    - `users.html`: Banner `banner-user.png`, 3 thẻ thống kê, tìm kiếm & lọc (vai trò, trạng thái), bảng người dùng với thao tác Xem (mở `user-detail.html?id=...`), Sửa (tĩnh & ẩn `.hidden`), Khóa/Mở khóa (icon ổ khóa mở cho trạng thái bị khóa), Xóa, tạo Quản lý mới (`POST /api/v1/admin/managers`), phân trang dùng `pagination.css` và ô nhập số lượng dòng/trang (`js/api/admin-user.api.js`, `js/pages/admin-users.js`).
+    - `user-detail.html`: Trang chi tiết người dùng (`assets/css/pages/admin-user-detail.css`, `js/pages/admin-user-detail.js`) với banner `banner-user.png`, 3 tabs (*Thông tin chi tiết*, *Lịch sử đặt hàng* phân trang tối đa 4 nút/trang, *Địa chỉ đặt hàng* có phân trang), bỏ Đăng nhập cuối và Ghi chú.
+  - **Cập Nhật Tài Liệu**: Đồng bộ `pages/admin/CONTEXT.md` và `pages/manager/CONTEXT.md`.
 - ✅ **Phát Triển Giao Diện Danh Sách Thông Báo Phân Trang & Mốc Thời Gian (Session #35 - Completed)**:
   - **Trang Danh Sách Thông Báo Khách Hàng (`pages/customer/notifications.html`, `notifications.css`, `notifications.js`)**:
     - **Bố cục chuẩn HMP**: Sử dụng layout 2 cột với Customer Sidebar sticky bên trái và phần nội dung bên phải, đồng bộ thanh điều hướng Breadcrumb chuẩn Ảnh mẫu 3.

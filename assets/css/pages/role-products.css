@@ -1,0 +1,267 @@
+/* ==========================================================================
+   role-products.css — Giao diện Quản lý Sản phẩm (Admin & Manager)
+   Kế thừa catalog.css, bổ sung thanh thao tác Thêm/Sửa/Xóa/Khóa & Modal
+   ========================================================================== */
+
+.role-products-actions-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+  padding: 0.85rem 1.15rem;
+  background-color: var(--color-surface, #ffffff);
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: var(--radius-lg, 12px);
+  box-shadow: var(--shadow-sm);
+}
+
+.role-products-actions-bar__info {
+  font-size: 0.875rem;
+  color: var(--color-text-muted, #64748b);
+  font-weight: 500;
+}
+
+.role-products-actions-bar__btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+/* Huy hiệu trạng thái trên thẻ sản phẩm */
+.catalog-card__status-badge {
+  position: absolute;
+  top: 0.65rem;
+  left: 0.65rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-full, 9999px);
+  font-size: 0.72rem;
+  font-weight: 700;
+  z-index: 2;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.catalog-card__status-badge--active {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.catalog-card__status-badge--inactive {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+.catalog-card__image-wrap {
+  position: relative;
+}
+
+/* Cụm nút quản trị trên từng thẻ sản phẩm */
+.catalog-card__manage-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  margin-top: 0.65rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--color-border-light, #f1f5f9);
+}
+
+.role-card-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.4rem 0.5rem;
+  border-radius: var(--radius-md, 8px);
+  font-size: 0.78rem;
+  font-weight: 600;
+  border: 1px solid var(--color-border, #e2e8f0);
+  background-color: #ffffff;
+  color: var(--color-text, #1e293b);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.role-card-btn:hover {
+  background-color: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+.role-card-btn--edit:hover {
+  color: #1d4ed8;
+  border-color: #93c5fd;
+  background-color: #eff6ff;
+}
+
+.role-card-btn--lock:hover {
+  color: #b45309;
+  border-color: #fcd34d;
+  background-color: #fffbeb;
+}
+
+.role-card-btn--unlock:hover {
+  color: #15803d;
+  border-color: #86efac;
+  background-color: #f0fdf4;
+}
+
+.role-card-btn--delete:hover {
+  color: #b91c1c;
+  border-color: #fca5a5;
+  background-color: #fef2f2;
+}
+
+/* Nút thao tác danh mục trong Sidebar */
+.cat-sidebar-manage {
+  display: flex;
+  gap: 0.4rem;
+  padding: 0.75rem 1rem 0;
+}
+
+.cat-sidebar-manage__btn {
+  flex: 1;
+  padding: 0.45rem 0.6rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border-radius: var(--radius-md, 8px);
+  border: 1px solid var(--color-border, #e2e8f0);
+  background-color: #f8fafc;
+  color: var(--color-text, #1e293b);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.cat-sidebar-manage__btn:hover:not(:disabled) {
+  background-color: var(--color-primary-light, #eaf1fc);
+  color: var(--color-primary, #1351b4);
+  border-color: #bfdbfe;
+}
+
+.cat-sidebar-manage__btn--danger:hover:not(:disabled) {
+  background-color: #fef2f2;
+  color: #dc2626;
+  border-color: #fecaca;
+}
+
+.cat-sidebar-manage__btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Modal Form Quản trị */
+.role-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 10050;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.role-modal-overlay--open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.role-modal-dialog {
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background-color: #ffffff;
+  border-radius: var(--radius-lg, 16px);
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+  border: 1px solid var(--color-border, #e2e8f0);
+}
+
+.role-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.15rem 1.5rem;
+  border-bottom: 1px solid var(--color-border, #e2e8f0);
+}
+
+.role-modal-title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--color-text-main, #0f172a);
+  margin: 0;
+}
+
+.role-modal-close {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-full, 9999px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-muted, #64748b);
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.role-modal-close:hover {
+  background-color: #f1f5f9;
+  color: #0f172a;
+}
+
+.role-modal-body {
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.role-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.role-form-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #334155;
+}
+
+.role-form-input,
+.role-form-select,
+.role-form-textarea {
+  width: 100%;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--color-border, #cbd5e1);
+  border-radius: var(--radius-md, 8px);
+  font-size: 0.925rem;
+  color: #0f172a;
+  background-color: #ffffff;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.role-form-input:focus,
+.role-form-select:focus,
+.role-form-textarea:focus {
+  outline: none;
+  border-color: var(--color-primary, #1351b4);
+  box-shadow: 0 0 0 3px rgba(19, 81, 180, 0.12);
+}
+
+.role-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--color-border, #e2e8f0);
+  background-color: #f8fafc;
+}

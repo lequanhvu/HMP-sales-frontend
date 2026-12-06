@@ -1,0 +1,457 @@
+/* ==========================================================================
+   admin-user-detail.css — Trang Chi Tiết Người Dùng (Admin)
+   Chuẩn BEM, CSS Variables, Mobile-first Responsive
+   ========================================================================== */
+
+.user-detail-page {
+  background-color: var(--color-bg, #f4f7fb);
+  min-height: calc(100vh - 80px);
+  padding: 1.5rem 0 3.5rem;
+}
+
+.user-detail-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* 1. BANNER ĐẦU TRANG (SỬ DỤNG banner-user.png ĐỒNG BỘ TRANG NGƯỜI DÙNG) */
+.user-detail-banner {
+  background-color: #e8f1fc;
+  background-image:
+    linear-gradient(180deg, rgba(244, 247, 251, 0) 58%, #f4f7fb 100%),
+    linear-gradient(90deg, rgba(240, 247, 255, 0.85) 0%, rgba(240, 247, 255, 0.45) 45%, rgba(255, 255, 255, 0) 100%),
+    url('../../images/manger/banner-user.png');
+  background-size: cover;
+  background-position: center right;
+  border-radius: var(--radius-lg, 16px);
+  padding: 2rem 2rem 4.25rem;
+  min-height: 185px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.user-detail-banner__left {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.user-detail-banner__icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background-color: rgba(19, 81, 180, 0.1);
+  color: #1351b4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.user-detail-banner__title {
+  font-size: 1.65rem;
+  font-weight: 800;
+  color: #0c3e8e;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.user-detail-banner__breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.875rem;
+  color: #475569;
+  margin-top: 0.3rem;
+}
+
+.user-detail-banner__breadcrumb a {
+  color: #1351b4;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.user-detail-banner__breadcrumb a:hover {
+  text-decoration: underline;
+}
+
+.user-detail-banner__back-btn {
+  background-color: #1351b4;
+  color: #ffffff;
+  border-radius: 10px;
+  padding: 0.65rem 1.2rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  box-shadow: 0 4px 12px rgba(19, 81, 180, 0.25);
+  transition: all 0.18s ease;
+}
+
+.user-detail-banner__back-btn:hover {
+  background-color: #0c3e8e;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+/* 2. BỐ CỤC 2 CỘT XẾP CHỒNG LÊN MÉP DƯỚI BANNER */
+.user-detail-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  align-items: start;
+  margin-top: -3.25rem;
+  position: relative;
+  z-index: 2;
+  padding: 0 0.5rem;
+}
+
+@media (min-width: 992px) {
+  .user-detail-grid {
+    grid-template-columns: 330px 1fr;
+  }
+}
+
+.user-detail-left {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.user-detail-card {
+  background-color: #ffffff;
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: var(--radius-lg, 16px);
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+  padding: 1.5rem;
+}
+
+/* Thẻ hồ sơ nhanh bên trái */
+.user-profile-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.75rem;
+}
+
+.user-profile-summary__avatar {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2563eb 0%, #1351b4 100%);
+  color: #ffffff;
+  font-size: 2rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 16px rgba(19, 81, 180, 0.25);
+}
+
+.user-profile-summary__name {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0.25rem 0 0;
+}
+
+.user-profile-summary__badges {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.user-profile-summary__actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  width: 100%;
+  margin-top: 0.75rem;
+}
+
+.user-profile-summary__btn {
+  flex: 1;
+  padding: 0.6rem 0.9rem;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.user-profile-summary__btn--lock {
+  background-color: #dc2626;
+  color: #ffffff;
+  border: none;
+}
+
+.user-profile-summary__btn--lock:hover {
+  background-color: #b91c1c;
+}
+
+.user-profile-summary__btn--unlock {
+  background-color: #16a34a;
+  color: #ffffff;
+  border: none;
+}
+
+.user-profile-summary__btn--unlock:hover {
+  background-color: #15803d;
+}
+
+/* Thẻ thông tin hệ thống bên trái */
+.user-meta-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.user-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: 0.9rem;
+}
+
+.user-meta-row:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.user-meta-row__label {
+  color: #64748b;
+  font-weight: 500;
+}
+
+.user-meta-row__value {
+  color: #0f172a;
+  font-weight: 700;
+}
+
+/* 3. CỘT PHẢI: TABS & NỘI DUNG CHI TIẾT */
+.user-tabs-card {
+  background-color: #ffffff;
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: var(--radius-lg, 16px);
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+  overflow: hidden;
+}
+
+.user-tabs-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0 1.5rem;
+  border-bottom: 1px solid var(--color-border, #e2e8f0);
+  overflow-x: auto;
+}
+
+.user-tab-btn {
+  padding: 1.05rem 1.15rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #64748b;
+  border-bottom: 3px solid transparent;
+  background: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.user-tab-btn:hover {
+  color: #1351b4;
+}
+
+.user-tab-btn--active {
+  color: #1351b4;
+  border-bottom-color: #1351b4;
+}
+
+.user-tab-pane {
+  display: none;
+  padding: 1.5rem;
+}
+
+.user-tab-pane--active {
+  display: block;
+}
+
+/* Tab 1: Thông tin chi tiết */
+.user-info-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.user-info-row {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 1rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid #f1f5f9;
+  align-items: center;
+  font-size: 0.95rem;
+}
+
+.user-info-row:last-child {
+  border-bottom: none;
+}
+
+.user-info-row__label {
+  color: #64748b;
+  font-weight: 500;
+}
+
+.user-info-row__value {
+  color: #0f172a;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  word-break: break-word;
+}
+
+.user-info-row__icon {
+  color: #1351b4;
+  flex-shrink: 0;
+}
+
+@media (max-width: 576px) {
+  .user-info-row {
+    grid-template-columns: 1fr;
+    gap: 0.3rem;
+  }
+}
+
+/* Tab 2: Lịch sử đặt hàng */
+.user-orders-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.user-orders-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 560px;
+}
+
+.user-orders-table th {
+  text-align: left;
+  padding: 0.8rem 0.9rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #475569;
+  background-color: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.user-orders-table td {
+  padding: 0.9rem;
+  font-size: 0.9rem;
+  color: #1e293b;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.user-order-id {
+  font-weight: 700;
+  color: #1351b4;
+}
+
+.user-order-amount {
+  font-weight: 700;
+  color: #0f172a;
+}
+
+/* Tab 3: Địa chỉ đặt hàng */
+.user-address-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.user-address-item {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 1rem 1.2rem;
+  background-color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.user-address-item__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.user-address-item__title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.user-address-item__default-badge {
+  padding: 0.15rem 0.6rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background-color: #dbeafe;
+  color: #1d4ed8;
+}
+
+.user-address-item__sub {
+  font-size: 0.875rem;
+  color: #475569;
+}
+
+.user-tab-pagination {
+  margin-top: 1.25rem;
+  display: flex;
+  justify-content: center;
+}
+
+/* Role & Status Pills (đồng bộ admin-users.css) */
+.user-role-pill {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.user-role-pill--customer { background-color: #e0f2fe; color: #0369a1; }
+.user-role-pill--manager { background-color: #dcfce7; color: #15803d; }
+.user-role-pill--admin { background-color: #ede9fe; color: #6d28d9; }
+
+.user-status-dot-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.user-status-dot { width: 8px; height: 8px; border-radius: 50%; }
+.user-status-dot--active { background-color: #10b981; }
+.user-status-text--active { color: #047857; }
+.user-status-dot--locked { background-color: #ef4444; }
+.user-status-text--locked { color: #dc2626; }

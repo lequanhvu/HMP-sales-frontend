@@ -11,7 +11,7 @@
 
 import { initHeader } from './header.js';
 import { initFooter } from './footer.js';
-import { initCustomerSidebar } from './sidebar.js';
+import { initCustomerSidebar, initRoleSidebar } from './sidebar.js';
 
 /**
  * Đảm bảo file CSS của component đã được liên kết trong thẻ <head>
@@ -46,6 +46,7 @@ export function getRootPrefix() {
     path.includes('/pages/product/') ||
     path.includes('/pages/customer/') ||
     path.includes('/pages/admin/') ||
+    path.includes('/pages/manager/') ||
     path.includes('/pages/auth/') ||
     path.includes('/pages/introduction/') ||
     path.includes('/pages/contact/')
@@ -113,7 +114,7 @@ function highlightActiveNav(headerEl) {
       targetMobileCart.classList.add('mobile-nav__link--active');
     }
     return;
-  } else if (path.includes('notifications.html') || path.includes('/customer/notifications')) {
+  } else if (path.includes('notifications.html')) {
     activeNavKey = 'notifications';
     if (notifBtn) {
       notifBtn.classList.add('header__notification-btn--active');
@@ -123,6 +124,20 @@ function highlightActiveNav(headerEl) {
       targetMobileNotif.classList.add('mobile-nav__link--active');
     }
     return;
+  } else if (path.includes('/pages/admin/')) {
+    if (path.includes('products.html') || path.includes('product-detail.html')) {
+      activeNavKey = 'admin-products';
+    } else if (path.includes('users.html') || path.includes('user-detail.html')) {
+      activeNavKey = 'admin-users';
+    } else {
+      activeNavKey = 'admin-dashboard';
+    }
+  } else if (path.includes('/pages/manager/')) {
+    if (path.includes('products.html') || path.includes('product-detail.html')) {
+      activeNavKey = 'manager-products';
+    } else {
+      activeNavKey = 'manager-dashboard';
+    }
   } else if (path.includes('catalog.html') || path.includes('detail.html') || path.includes('/product/')) {
     activeNavKey = 'product';
   } else if (path.includes('/introduction/') || path.includes('introduction.html') || hash === '#about-section') {
@@ -161,10 +176,14 @@ export async function loadHeader(targetSelector = '#site-header', customComponen
 
   const prefix = getRootPrefix();
   // 1. Tự động bảo đảm CSS Header được nạp (kèm cache-buster)
-  ensureStylesheet(`${prefix}assets/css/components/header.css`);
+  ensureStylesheet(`${prefix}assets/css/components/header.css?v=20261206_03`);
 
-  const componentUrl = customComponentPath || `${prefix}pages/components/common/header.html`;
-  const fetchUrl = componentUrl;
+  const role = container.getAttribute('data-role');
+  const defaultPath = (role === 'admin' || role === 'manager')
+    ? `${prefix}pages/components/${role}/header.html`
+    : `${prefix}pages/components/common/header.html`;
+  const componentUrl = customComponentPath || defaultPath;
+  const fetchUrl = `${componentUrl}?v=20261206_03`;
 
   try {
     const res = await fetch(fetchUrl, {
@@ -259,23 +278,24 @@ export async function loadFooter(targetSelector = '#site-footer', customComponen
 }
 
 /**
- * Nhúng Sidebar theo vai trò (Customer / Admin) vào phần tử mục tiêu
+ * Nhúng Sidebar theo vai trò (Customer / Admin / Manager) vào phần tử mục tiêu
  * 
- * @param {'customer'|'admin'} [role='customer'] - Vai trò của sidebar cần nạp
+ * @param {'customer'|'admin'|'manager'} [role] - Vai trò của sidebar cần nạp
  * @param {string} [targetSelector='#site-sidebar'] - Selector phần tử chứa
  */
-export async function loadSidebar(role = 'customer', targetSelector = '#site-sidebar') {
+export async function loadSidebar(role = null, targetSelector = '#site-sidebar') {
   const container = document.querySelector(targetSelector) || document.querySelector('[data-component="sidebar"]');
   if (!container) return;
 
+  const resolvedRole = role || container.getAttribute('data-role') || 'customer';
   const prefix = getRootPrefix();
   // 1. Tự động bảo đảm CSS Sidebar được nạp
   ensureStylesheet(`${prefix}assets/css/components/sidebar.css`);
 
-  const componentUrl = `${prefix}pages/components/${role}/sidebar.html`;
+  const componentUrl = `${prefix}pages/components/${resolvedRole}/sidebar.html`;
 
   try {
-    const res = await fetch(componentUrl);
+    const res = await fetch(componentUrl, { cache: 'no-store' });
     if (!res.ok) {
       console.warn(`[ComponentLoader] Không thể tải sidebar từ: ${componentUrl}`);
       return;
@@ -292,8 +312,10 @@ export async function loadSidebar(role = 'customer', targetSelector = '#site-sid
       container.replaceWith(sidebarNode);
 
       // Kích hoạt logic sidebar tương ứng
-      if (role === 'customer') {
+      if (resolvedRole === 'customer') {
         initCustomerSidebar();
+      } else {
+        initRoleSidebar(resolvedRole);
       }
     }
   } catch (err) {

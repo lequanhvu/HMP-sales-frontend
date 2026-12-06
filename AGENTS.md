@@ -32,7 +32,7 @@ Do not invent business behavior or API contracts when requirements are silent. M
 - Manufacturing product dimensions: Customers enter `quantity` (tấm) and `size` (chiều dài theo mét, e.g., 5.5m). Total price = `UnitPrice × Size × Quantity`.
 - Direct phone OTP verification modal when placing orders or updating user phone number.
 - API response envelope: Backend always returns `{ statusCode, data, message, timestamp }`. DTOs and results reside inside `data`.
-- Pagination: Backend uses 0-indexed pagination (`meta: { page: 0, size: 20, totalElements, totalPages }`). UI must convert to 1-indexed for display (`page + 1`).
+- Pagination: Backend uses 0-indexed pagination (`meta: { page: 0, size: 20, totalElements, totalPages }`). UI must convert to 1-indexed for display (`page + 1`) and **must reuse the shared `assets/css/components/pagination.css`** (`.pagination-btn`, `.pagination-btn--active`) instead of duplicating pagination button styles in page CSS files.
 - Auth token handling:
   - Access Token (JWT) sent via `Authorization: Bearer <token>`.
   - Refresh Token resides in `HttpOnly` cookie. All API calls must set `credentials: 'include'`.

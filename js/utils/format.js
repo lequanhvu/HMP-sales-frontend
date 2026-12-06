@@ -41,6 +41,24 @@ export function formatDateTime(dateInput) {
 }
 
 /**
+ * Định dạng chuỗi ngày tháng ngắn (DD/MM/YYYY)
+ *
+ * @param {string|Date} dateInput - Chuỗi ISO-8601 hoặc đối tượng Date
+ * @returns {string} Chuỗi ngày tháng
+ */
+export function formatDate(dateInput) {
+  if (!dateInput) return '-';
+  const date = new Date(dateInput);
+  if (isNaN(date.getTime())) return '-';
+
+  return new Intl.DateTimeFormat('vi-VN', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric'
+  }).format(date);
+}
+
+/**
  * Trả về chuỗi mốc thời gian tương đối thân thiện (ví dụ: "Vừa xong", "15 phút trước", "2 giờ trước", "Hôm qua lúc 14:30")
  *
  * @param {string|Date} dateInput - Chuỗi ISO-8601 hoặc đối tượng Date

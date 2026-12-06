@@ -53,6 +53,8 @@ sales-frontend/
 │   │   │   ├── header.css
 │   │   │   ├── footer.css
 │   │   │   ├── button.css
+│   │   │   ├── breadcrumb.css
+│   │   │   ├── pagination.css
 │   │   │   ├── modal.css
 │   │   │   ├── toast.css
 │   │   │   └── product-card.css
@@ -155,10 +157,11 @@ sales-frontend/
      }
      return json.data; // The actual business payload
      ```
-5. **Pagination (0-indexed)**:
+5. **Pagination (0-indexed & Shared CSS)**:
    - Backend page numbers start at `0`.
    - Convert for display: `const displayPage = meta.page + 1;`.
    - Convert for query: `page: selectedPage - 1`.
+   - **Shared UI Component**: Every paginated page (Customer, Manager, Admin) **must** link `../../assets/css/components/pagination.css` and use `.pagination-btn` / `.pagination-btn--active` — never duplicate `.pagination-btn` CSS inside `assets/css/pages/*.css`.
 6. **Debounce Search Suggestions**:
    - Autocomplete/search input must be debounced by 250–300ms before calling `GET /api/v1/search/suggestions`.
 7. **Centralized Translation Mapping (`js/utils/i18n.js`)**:

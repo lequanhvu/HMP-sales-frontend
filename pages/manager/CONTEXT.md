@@ -11,11 +11,15 @@ Phân hệ Điều hành Kinh doanh (`pages/manager/`) dành cho Quản lý (`MA
 
 ---
 
-## 2. Thiết Kế Giao Diện & Tính Năng Màn Hình Tổng Quan (`dashboard.html`)
-Theo mẫu thiết kế thực tế điều hành kinh doanh HMP:
-- **Cấu trúc bố cục (Layout)**:
-  - **Sidebar Xanh Navy**: Menu tinh gọn 4 mục trọng tâm (Tổng quan active, Đơn hàng, Sản phẩm, Khách hàng), logo thương hiệu `assets/images/logo/logo-hmp-removed-background-v2.png`, thẻ chân trang Quản lý điều hành kinh doanh với avatar `assets/images/avatar-empty.jpg`.
-  - **Top Header**: Thanh tiêu đề, chuông thông báo, menu dropdown tài khoản Quản lý (Hiện nút Đăng xuất kèm hộp thoại Confirm Logout chuẩn HMP).
+## 2. Thiết Kế Giao Diện & Các Trang Trong Phân Hệ (`pages/manager/`)
+- **Bố cục chung (Không Sidebar, đồng bộ Header/Footer Khách hàng)**:
+  - **Header riêng (`pages/components/manager/header.html`)**: Nạp qua `#site-header` (`data-role="manager"`), chứa logo HMP, menu điều hướng riêng cho Quản lý (Tổng quan, Đơn hàng, Sản phẩm, Khách hàng), chuông thông báo và dropdown tài khoản Quản lý đồng bộ với Khách hàng (có nút Đăng xuất).
+  - **Footer chung (`pages/components/common/footer.html`)**: Nạp qua `#site-footer`.
+- **Trang Tổng Quan (`dashboard.html`)**: Banner xanh sử dụng `assets/images/manger/banner-user.png`, Breadcrumb, 3 Metric Cards, biểu đồ Bar chart SVG và danh sách đơn hàng mới nhất.
+- **Trang Quản Lý Sản Phẩm (`products.html` & `product-detail.html`)**:
+  - `products.html`: Bố cục giống `pages/product/catalog.html` nhưng bổ sung quản trị Danh mục và Sản phẩm (Thêm/Sửa/Khóa/Mở khóa/Xóa).
+  - `product-detail.html`: Bố cục giống `pages/product/detail.html` nhưng loại bỏ phần đặt hàng, giỏ hàng, liên hệ và nhập số liệu kích thước; thay bằng nút Khóa/Mở khóa và Xóa sản phẩm.
+- **Trang Thông Báo (`notifications.html`)**: Trang thông báo riêng cho Quản lý (`js/pages/manager-notifications.js`), phân nhóm theo mốc thời gian, lọc *Tất cả / Chưa đọc / Đơn hàng*, đánh dấu đã đọc và phân trang.
 - **Khối Thẻ Chỉ Số Trạng Thái Đơn Hàng (Metric Cards Grid 3 Cột)**:
   1. **Đơn chờ xác nhận**: Thẻ nền cam nhạt, lấy động từ `GET /api/v1/manager/orders?status=PENDING&size=1` (`totalElements`), icon đồng hồ cát.
   2. **Đang xử lý**: Thẻ nền đỏ/hồng nhạt, lấy động từ `GET /api/v1/manager/orders?status=PROCESSING&size=1` (`totalElements`), icon cuộn tôn/xưởng sản xuất.

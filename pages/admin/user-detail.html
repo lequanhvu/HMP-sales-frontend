@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Xem chi tiết hồ sơ, lịch sử đặt hàng và địa chỉ đặt hàng của người dùng — Quản trị viên HMP">
+  <title>Chi Tiết Người Dùng — Quản trị viên HMP</title>
+
+  <!-- CSS Lớp Nền tảng (Base) -->
+  <link rel="stylesheet" href="../../assets/css/base/variables.css">
+  <link rel="stylesheet" href="../../assets/css/base/reset.css">
+  <link rel="stylesheet" href="../../assets/css/base/global.css">
+
+  <!-- CSS Thành phần Dùng chung (Components) -->
+  <link rel="stylesheet" href="../../assets/css/components/button.css">
+  <link rel="stylesheet" href="../../assets/css/components/header.css?v=20261206_03">
+  <link rel="stylesheet" href="../../assets/css/components/footer.css">
+  <link rel="stylesheet" href="../../assets/css/components/pagination.css">
+  <link rel="stylesheet" href="../../assets/css/components/toast.css">
+  <link rel="stylesheet" href="../../assets/css/components/confirm-modal.css">
+
+  <!-- CSS Trang Chi tiết Người dùng -->
+  <link rel="stylesheet" href="../../assets/css/pages/admin-user-detail.css">
+</head>
+<body>
+
+  <!-- ==================== HEADER QUẢN TRỊ VIÊN ==================== -->
+  <div id="site-header" data-component="header" data-role="admin"></div>
+
+  <!-- ==================== NỘI DUNG CHÍNH ==================== -->
+  <main class="user-detail-page">
+    <div class="container user-detail-container">
+
+      <!-- 1. BANNER CHI TIẾT NGƯỜI DÙNG (banner-user.png) -->
+      <section class="user-detail-banner">
+        <div class="user-detail-banner__left">
+          <div class="user-detail-banner__icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+          </div>
+          <div>
+            <h1 class="user-detail-banner__title">Chi tiết người dùng</h1>
+            <nav class="user-detail-banner__breadcrumb" aria-label="Breadcrumb">
+              <a href="./users.html">Quản lý người dùng</a>
+              <span>/</span>
+              <span>Chi tiết người dùng</span>
+            </nav>
+          </div>
+        </div>
+        <a href="./users.html" class="user-detail-banner__back-btn">
+          <span>&larr; Quay lại</span>
+        </a>
+      </section>
+
+      <!-- 2. BỐ CỤC 2 CỘT -->
+      <section class="user-detail-grid">
+
+        <!-- CỘT TRÁI: HỒ SƠ NHANH & THÔNG TIN HỆ THỐNG -->
+        <aside class="user-detail-left">
+          <div class="user-detail-card user-profile-summary">
+            <div id="summary-avatar" class="user-profile-summary__avatar">U</div>
+            <h2 id="summary-name" class="user-profile-summary__name">Đang tải...</h2>
+            <div class="user-profile-summary__badges">
+              <span id="summary-role-pill" class="user-role-pill user-role-pill--customer">Khách hàng</span>
+              <span class="user-status-dot-wrap">
+                <span id="summary-status-dot" class="user-status-dot user-status-dot--active"></span>
+                <span id="summary-status-text" class="user-status-text--active">Hoạt động</span>
+              </span>
+            </div>
+            <div class="user-profile-summary__actions">
+              <!-- Nút chỉnh sửa thông tin: để tĩnh và ẩn đi theo quy tắc hiện tại -->
+              <button type="button" id="btn-edit-user-profile" class="btn btn--outline user-profile-summary__btn hidden">
+                <span>Chỉnh sửa thông tin</span>
+              </button>
+              <button type="button" id="btn-toggle-lock-user" class="user-profile-summary__btn user-profile-summary__btn--lock">
+                <span>Khóa tài khoản</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Thẻ thông tin hệ thống (Đã xóa Đăng nhập cuối theo yêu cầu) -->
+          <div class="user-detail-card user-meta-list">
+            <div class="user-meta-row">
+              <span class="user-meta-row__label">Mã người dùng</span>
+              <span id="meta-user-id" class="user-meta-row__value">-</span>
+            </div>
+            <div class="user-meta-row">
+              <span class="user-meta-row__label">Ngày tham gia</span>
+              <span id="meta-created-at" class="user-meta-row__value">-</span>
+            </div>
+          </div>
+        </aside>
+
+        <!-- CỘT PHẢI: TABS CHI TIẾT, LỊCH SỬ ĐẶT HÀNG & ĐỊA CHỈ ĐẶT HÀNG -->
+        <section class="user-tabs-card">
+          <nav class="user-tabs-nav" role="tablist">
+            <button type="button" class="user-tab-btn user-tab-btn--active" data-tab="tab-info" role="tab">Thông tin chi tiết</button>
+            <button type="button" class="user-tab-btn" data-tab="tab-orders" role="tab">Lịch sử đặt hàng</button>
+            <button type="button" class="user-tab-btn" data-tab="tab-addresses" role="tab">Địa chỉ đặt hàng</button>
+          </nav>
+
+          <!-- Tab 1: Thông tin chi tiết (Đã xóa Ghi chú theo yêu cầu) -->
+          <div id="tab-info" class="user-tab-pane user-tab-pane--active" role="tabpanel">
+            <div class="user-info-rows">
+              <div class="user-info-row">
+                <span class="user-info-row__label">Họ và tên</span>
+                <span id="info-fullname" class="user-info-row__value">-</span>
+              </div>
+              <div class="user-info-row">
+                <span class="user-info-row__label">Email</span>
+                <span class="user-info-row__value">
+                  <svg class="user-info-row__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                    <polyline points="22,6 12,13 2,6"></polyline>
+                  </svg>
+                  <span id="info-email">-</span>
+                </span>
+              </div>
+              <div class="user-info-row">
+                <span class="user-info-row__label">Số điện thoại</span>
+                <span class="user-info-row__value">
+                  <svg class="user-info-row__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                  </svg>
+                  <span id="info-phone">Chưa liên kết</span>
+                </span>
+              </div>
+              <div class="user-info-row">
+                <span class="user-info-row__label">Địa chỉ</span>
+                <span id="info-primary-address" class="user-info-row__value">Chưa có địa chỉ</span>
+              </div>
+              <div class="user-info-row">
+                <span class="user-info-row__label">Vai trò hệ thống</span>
+                <span id="info-role" class="user-info-row__value">-</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 2: Lịch sử đặt hàng (Phân trang tối đa 4 nút, không nhập size) -->
+          <div id="tab-orders" class="user-tab-pane" role="tabpanel">
+            <div class="user-orders-table-wrap">
+              <table class="user-orders-table">
+                <thead>
+                  <tr>
+                    <th>Mã đơn hàng</th>
+                    <th>Ngày đặt</th>
+                    <th>Người nhận</th>
+                    <th>Tổng tiền</th>
+                    <th>Trạng thái</th>
+                  </tr>
+                </thead>
+                <tbody id="user-orders-tbody"></tbody>
+              </table>
+            </div>
+            <div id="user-orders-empty" class="state-box hidden">
+              <h4 class="state-box__title">Chưa có đơn hàng nào</h4>
+              <p class="state-box__desc">Người dùng này chưa phát sinh đơn hàng trong hệ thống.</p>
+            </div>
+            <div id="user-orders-pagination" class="user-tab-pagination pagination-list hidden"></div>
+          </div>
+
+          <!-- Tab 3: Địa chỉ đặt hàng (Có phân trang) -->
+          <div id="tab-addresses" class="user-tab-pane" role="tabpanel">
+            <div id="user-addresses-list" class="user-address-list"></div>
+            <div id="user-addresses-empty" class="state-box hidden">
+              <h4 class="state-box__title">Chưa có địa chỉ đặt hàng</h4>
+              <p class="state-box__desc">Người dùng này chưa lưu địa chỉ giao nhận hàng nào.</p>
+            </div>
+            <div id="user-addresses-pagination" class="user-tab-pagination pagination-list hidden"></div>
+          </div>
+        </section>
+
+      </section>
+    </div>
+  </main>
+
+  <!-- ==================== FOOTER CHÍNH ==================== -->
+  <div id="site-footer" data-component="footer"></div>
+
+  <!-- ==================== TEMPLATES ==================== -->
+  <template id="user-order-row-template">
+    <tr>
+      <td class="user-order-id"></td>
+      <td class="user-order-date"></td>
+      <td class="user-order-receiver"></td>
+      <td class="user-order-amount"></td>
+      <td><span class="badge user-order-status"></span></td>
+    </tr>
+  </template>
+
+  <template id="user-address-item-template">
+    <div class="user-address-item">
+      <div class="user-address-item__top">
+        <span class="user-address-item__title"></span>
+        <span class="user-address-item__default-badge hidden">Mặc định</span>
+      </div>
+      <span class="user-address-item__sub"></span>
+    </div>
+  </template>
+
+  <script type="module" src="../../js/pages/admin-user-detail.js"></script>
+</body>
+</html>

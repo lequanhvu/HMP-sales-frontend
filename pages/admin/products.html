@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Quản lý danh mục và sản phẩm tôn thép HMP — Quản trị viên">
+  <title>Quản Lý Sản Phẩm — Quản trị viên HMP</title>
+
+  <!-- CSS Lớp Nền tảng (Base) -->
+  <link rel="stylesheet" href="../../assets/css/base/variables.css">
+  <link rel="stylesheet" href="../../assets/css/base/reset.css">
+  <link rel="stylesheet" href="../../assets/css/base/global.css">
+
+  <!-- CSS Thành phần Dùng chung (Components) -->
+  <link rel="stylesheet" href="../../assets/css/components/button.css">
+  <link rel="stylesheet" href="../../assets/css/components/header.css?v=20261206_02">
+  <link rel="stylesheet" href="../../assets/css/components/footer.css">
+  <link rel="stylesheet" href="../../assets/css/components/pagination.css">
+  <link rel="stylesheet" href="../../assets/css/components/toast.css">
+  <link rel="stylesheet" href="../../assets/css/components/confirm-modal.css">
+
+  <!-- CSS Trang Sản phẩm (Đồng bộ Khách hàng + Quản trị) -->
+  <link rel="stylesheet" href="../../assets/css/pages/catalog.css">
+  <link rel="stylesheet" href="../../assets/css/pages/role-products.css">
+</head>
+<body>
+
+  <!-- ==================== HEADER QUẢN TRỊ VIÊN ==================== -->
+  <div id="site-header" data-component="header" data-role="admin"></div>
+
+  <!-- ==================== NỘI DUNG CHÍNH ==================== -->
+  <main class="main-content">
+    <div class="container">
+
+      <!-- 1. BANNER TRANG SẢN PHẨM (ĐỒNG BỘ MẪU KHÁCH HÀNG) -->
+      <section class="catalog-banner">
+        <div class="catalog-banner__inner">
+          <div class="catalog-banner__content">
+            <h1 class="catalog-banner__title">Sản phẩm</h1>
+            <nav class="catalog-banner__breadcrumb" aria-label="Breadcrumb">
+              <a href="./dashboard.html" class="catalog-banner__link">Quản trị</a>
+              <span class="catalog-banner__separator">&gt;</span>
+              <span class="catalog-banner__current" id="banner-current-cat">Sản phẩm</span>
+            </nav>
+          </div>
+          <div class="catalog-banner__image-wrap">
+            <img src="../../assets/images/product/banner-product.png" alt="Tôn sóng xây dựng HMP" class="catalog-banner__img">
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. BỐ CỤC 2 CỘT: CÂY DANH MỤC BÊN TRÁI + LƯỚI SẢN PHẨM BÊN PHẢI -->
+      <div class="catalog-layout">
+
+        <!-- CỘT 1: SIDEBAR CÂY DANH MỤC ĐỘNG + QUẢN TRỊ DANH MỤC -->
+        <aside class="catalog-sidebar">
+          <div class="catalog-sidebar__header">
+            <h2 class="catalog-sidebar__title">Danh mục</h2>
+          </div>
+          <div class="cat-sidebar-manage">
+            <button type="button" id="btn-add-category" class="cat-sidebar-manage__btn" title="Thêm danh mục mới">+ Danh mục</button>
+            <button type="button" id="btn-edit-category" class="cat-sidebar-manage__btn" disabled title="Sửa danh mục đang chọn">Sửa</button>
+            <button type="button" id="btn-lock-category" class="cat-sidebar-manage__btn" disabled title="Khóa/Mở khóa danh mục">Khóa</button>
+            <button type="button" id="btn-delete-category" class="cat-sidebar-manage__btn cat-sidebar-manage__btn--danger" disabled title="Xóa danh mục đang chọn">Xóa</button>
+          </div>
+          <div class="catalog-sidebar__body">
+            <ul id="cat-tree-list" class="cat-tree">
+              <li class="cat-tree__item">
+                <button type="button" class="cat-tree__parent-btn cat-tree__parent-btn--active" id="btn-cat-all" data-cat-id="">
+                  <span class="cat-tree__parent-name">Tất cả sản phẩm</span>
+                </button>
+              </li>
+            </ul>
+          </div>
+        </aside>
+
+        <!-- CỘT 2: NỘI DUNG LƯỚI SẢN PHẨM -->
+        <section class="catalog-content">
+
+          <!-- Thanh hành động Quản trị Sản phẩm -->
+          <div class="role-products-actions-bar">
+            <span id="role-products-context-info" class="role-products-actions-bar__info">Đang hiển thị: Tất cả sản phẩm</span>
+            <div class="role-products-actions-bar__btns">
+              <button type="button" id="btn-open-add-product" class="btn btn--primary">+ Thêm sản phẩm</button>
+            </div>
+          </div>
+
+          <!-- Thanh công cụ: Tìm kiếm sản phẩm & Chế độ xem -->
+          <div class="catalog-toolbar">
+            <form id="catalog-search-form" class="catalog-search" role="search" autocomplete="off">
+              <div class="catalog-search__field">
+                <svg class="catalog-search__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <label for="catalog-search-input" class="catalog-search__label">Tìm kiếm sản phẩm</label>
+                <input type="text" id="catalog-search-input" class="catalog-search__input" placeholder="Tìm sản phẩm, danh mục, thương hiệu..." maxlength="50" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="catalog-search-suggestions">
+                <button type="button" id="catalog-search-clear" class="catalog-search__clear hidden" aria-label="Xóa từ khóa tìm kiếm">&times;</button>
+              </div>
+              <button type="submit" class="catalog-search__submit">Tìm kiếm</button>
+              <ul id="catalog-search-suggestions" class="catalog-search__dropdown hidden" role="listbox" aria-label="Gợi ý tìm kiếm"></ul>
+            </form>
+
+            <div class="catalog-view-toggle">
+              <button type="button" id="btn-view-grid" class="catalog-view-btn catalog-view-btn--active" data-view="grid" title="Xem dạng lưới" aria-label="Xem dạng lưới" aria-pressed="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="3" width="7" height="7"></rect>
+                  <rect x="14" y="3" width="7" height="7"></rect>
+                  <rect x="14" y="14" width="7" height="7"></rect>
+                  <rect x="3" y="14" width="7" height="7"></rect>
+                </svg>
+              </button>
+              <button type="button" id="btn-view-list" class="catalog-view-btn" data-view="list" title="Xem dạng danh sách" aria-label="Xem dạng danh sách" aria-pressed="false">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="8" y1="6" x2="21" y2="6"></line>
+                  <line x1="8" y1="12" x2="21" y2="12"></line>
+                  <line x1="8" y1="18" x2="21" y2="18"></line>
+                  <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                  <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                  <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Thông báo tìm kiếm -->
+          <div id="catalog-search-notice" class="catalog-notice hidden" role="status">
+            <p id="catalog-notice-text" class="catalog-notice__text"></p>
+            <div id="catalog-notice-chips" class="catalog-notice__chips"></div>
+          </div>
+
+          <!-- Lưới sản phẩm -->
+          <div id="catalog-products-list" class="catalog-grid"></div>
+
+          <!-- Phân trang -->
+          <nav id="catalog-pagination-wrap" class="catalog-pagination" aria-label="Phân trang sản phẩm"></nav>
+
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== MODAL THÊM / SỬA SẢN PHẨM ==================== -->
+  <div id="product-form-modal" class="role-modal-overlay" aria-hidden="true">
+    <div class="role-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="product-modal-title">
+      <div class="role-modal-header">
+        <h3 id="product-modal-title" class="role-modal-title">Thêm sản phẩm mới</h3>
+        <button type="button" id="product-modal-close" class="role-modal-close" aria-label="Đóng">&times;</button>
+      </div>
+      <form id="product-form">
+        <div class="role-modal-body">
+          <div class="role-form-group" id="product-category-select-group">
+            <label for="prod-category-id" class="role-form-label">Danh mục *</label>
+            <select id="prod-category-id" class="role-form-select" required></select>
+          </div>
+          <div class="role-form-group">
+            <label for="prod-name" class="role-form-label">Tên sản phẩm *</label>
+            <input type="text" id="prod-name" class="role-form-input" maxlength="200" required placeholder="Ví dụ: Tôn Hoa Sen 11 sóng vuông">
+          </div>
+          <div class="role-form-group">
+            <label for="prod-brand-id" class="role-form-label">Thương hiệu *</label>
+            <select id="prod-brand-id" class="role-form-select" required></select>
+          </div>
+          <div class="role-form-group">
+            <label for="prod-description" class="role-form-label">Mô tả sản phẩm</label>
+            <textarea id="prod-description" class="role-form-textarea" rows="3" placeholder="Mô tả thông số, ứng dụng..."></textarea>
+          </div>
+          <div class="role-form-group" id="product-image-upload-group">
+            <label for="prod-primary-image" class="role-form-label">Ảnh đại diện (tải lên R2, tối đa 5MB)</label>
+            <input type="file" id="prod-primary-image" class="role-form-input" accept="image/jpeg,image/png,image/webp,image/gif">
+          </div>
+        </div>
+        <div class="role-modal-footer">
+          <button type="button" id="product-modal-cancel" class="btn btn--outline">Hủy</button>
+          <button type="submit" id="product-modal-submit" class="btn btn--primary">Lưu sản phẩm</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL THÊM / SỬA DANH MỤC ==================== -->
+  <div id="category-form-modal" class="role-modal-overlay" aria-hidden="true">
+    <div class="role-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="category-modal-title">
+      <div class="role-modal-header">
+        <h3 id="category-modal-title" class="role-modal-title">Thêm danh mục</h3>
+        <button type="button" id="category-modal-close" class="role-modal-close" aria-label="Đóng">&times;</button>
+      </div>
+      <form id="category-form">
+        <div class="role-modal-body">
+          <div class="role-form-group" id="category-parent-group">
+            <label for="cat-parent-id" class="role-form-label">Danh mục cha (để trống nếu là danh mục gốc)</label>
+            <select id="cat-parent-id" class="role-form-select"></select>
+          </div>
+          <div class="role-form-group">
+            <label for="cat-name" class="role-form-label">Tên danh mục *</label>
+            <input type="text" id="cat-name" class="role-form-input" maxlength="150" required placeholder="Ví dụ: Tôn sóng lợp mái">
+          </div>
+          <div class="role-form-group">
+            <label for="cat-display-order" class="role-form-label">Thứ tự hiển thị</label>
+            <input type="number" id="cat-display-order" class="role-form-input" min="0" value="0">
+          </div>
+        </div>
+        <div class="role-modal-footer">
+          <button type="button" id="category-modal-cancel" class="btn btn--outline">Hủy</button>
+          <button type="submit" id="category-modal-submit" class="btn btn--primary">Lưu danh mục</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== FOOTER CHÍNH ==================== -->
+  <div id="site-footer" data-component="footer"></div>
+
+  <!-- ==================== TEMPLATES ==================== -->
+  <template id="cat-parent-template">
+    <li class="cat-tree__item">
+      <button type="button" class="cat-tree__parent-btn">
+        <span class="cat-tree__parent-name"></span>
+        <span class="cat-tree__toggle-icon" title="Đóng/Mở nhánh con">
+          <svg class="cat-tree__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </span>
+      </button>
+      <ul class="cat-tree__children"></ul>
+    </li>
+  </template>
+
+  <template id="cat-child-template">
+    <li class="cat-tree__item">
+      <button type="button" class="cat-tree__child-btn">
+        <span class="cat-tree__child-bullet">•</span>
+        <span class="cat-tree__child-name"></span>
+      </button>
+    </li>
+  </template>
+
+  <template id="catalog-card-template">
+    <article class="catalog-card">
+      <a class="catalog-card__image-wrap" href="" tabindex="-1" aria-hidden="true">
+        <span class="catalog-card__status-badge"></span>
+        <img class="catalog-card__img" src="" alt="" loading="lazy">
+      </a>
+      <div class="catalog-card__body">
+        <h3 class="catalog-card__title">
+          <a class="catalog-card__link" href=""></a>
+        </h3>
+        <p class="catalog-card__spec"></p>
+        <div class="catalog-card__footer">
+          <a class="catalog-card__action-btn" href="">Xem chi tiết</a>
+        </div>
+        <div class="catalog-card__manage-actions">
+          <button type="button" class="role-card-btn role-card-btn--edit" data-action="edit">Sửa</button>
+          <button type="button" class="role-card-btn role-card-btn--lock" data-action="toggle-lock">Khóa</button>
+          <button type="button" class="role-card-btn role-card-btn--delete" data-action="delete">Xóa</button>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <template id="catalog-loading-template">
+    <div class="state-box state-box--full-width">
+      <div class="state-box__spinner"></div>
+      <h4 class="state-box__title">Đang tải sản phẩm tôn thép...</h4>
+      <p class="state-box__desc">Kết nối dữ liệu từ máy chủ HMP</p>
+    </div>
+  </template>
+
+  <template id="catalog-empty-template">
+    <div class="state-box state-box--full-width">
+      <h4 class="state-box__title">Chưa có sản phẩm nào trong danh mục này</h4>
+      <p class="state-box__desc">Bạn có thể nhấn "+ Thêm sản phẩm" để tạo mới.</p>
+    </div>
+  </template>
+
+  <template id="catalog-error-template">
+    <div class="state-box state-box--full-width">
+      <h4 class="state-box__title state-box__title--danger">Không thể kết nối đến máy chủ</h4>
+      <p class="state-box__desc catalog-error-msg">Lỗi mạng khi tải dữ liệu</p>
+    </div>
+  </template>
+
+  <template id="pagination-btn-template">
+    <button type="button" class="pagination-btn"></button>
+  </template>
+
+  <template id="search-suggestion-template">
+    <li class="catalog-search__option" role="option" aria-selected="false">
+      <span class="catalog-search__option-text">
+        <span class="catalog-search__option-name"></span>
+        <span class="catalog-search__option-meta"></span>
+      </span>
+      <span class="catalog-search__option-type"></span>
+    </li>
+  </template>
+
+  <template id="search-chip-template">
+    <button type="button" class="catalog-notice__chip"></button>
+  </template>
+
+  <script type="module" src="../../js/pages/admin-products.js"></script>
+</body>
+</html>

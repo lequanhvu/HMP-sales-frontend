@@ -11,11 +11,18 @@ Phân hệ Quản trị Hệ thống (`pages/admin/`) dành riêng cho Quản tr
 
 ---
 
-## 2. Thiết Kế Giao Diện & Tính Năng Màn Hình Tổng Quan (`dashboard.html`)
-Theo mẫu thiết kế thực tế thương hiệu HMP:
-- **Cấu trúc bố cục (Layout)**:
-  - **Sidebar Xanh Navy cố định**: Nền `#1a3b8b` sang trọng, chứa Logo chính thức `assets/images/logo/logo-hmp-removed-background-v2.png` ở đầu, menu 7 mục điều hướng (Tổng quan active, Sản phẩm, Danh mục, Đơn hàng, Người dùng, Nhật ký hệ thống, Cài đặt hệ thống) và thẻ người dùng quản trị viên với avatar mặc định `assets/images/avatar-empty.jpg` ở chân sidebar.
-  - **Top Header**: Tiêu đề trang *"Tổng quan hệ thống"*, chuông thông báo có badge đỏ, cụm Profile dropdown (Hiển thị Admin, avatar `avatar-empty.jpg`, nút Đăng xuất kèm hộp thoại Confirm Logout chuẩn HMP).
+## 2. Thiết Kế Giao Diện & Các Trang Trong Phân Hệ (`pages/admin/`)
+- **Bố cục chung (Không Sidebar, đồng bộ Header/Footer Khách hàng)**:
+  - **Header riêng (`pages/components/admin/header.html`)**: Nạp qua `#site-header` (`data-role="admin"`), chứa logo HMP, menu điều hướng riêng cho Admin (Tổng quan, Đơn hàng, Sản phẩm, Danh mục, Người dùng, Nhật ký), icon Cài đặt (bánh răng cưa) sát bên icon Thông báo, và dropdown tài khoản Admin đồng bộ với Khách hàng (có nút Đăng xuất).
+  - **Footer chung (`pages/components/common/footer.html`)**: Nạp qua `#site-footer`.
+- **Trang Tổng Quan (`dashboard.html`)**: Banner xanh sử dụng `assets/images/manger/banner-user.png`, Breadcrumb, 4 Metric Cards, và 2 biểu đồ SVG.
+- **Trang Quản Lý Sản Phẩm (`products.html` & `product-detail.html`)**:
+  - `products.html`: Bố cục giống `pages/product/catalog.html` nhưng bổ sung quản trị Danh mục (Thêm/Sửa/Khóa/Xóa kèm cảnh báo 409 cascade) và Sản phẩm (Thêm mới 1 bước multipart lên R2, Sửa, Khóa/Mở khóa, Xóa).
+  - `product-detail.html`: Bố cục giống `pages/product/detail.html` (gallery, biến thể, màu sắc, thông số kỹ thuật, bảng giá, bảng màu) nhưng loại bỏ phần đặt hàng, giỏ hàng, liên hệ và nhập số liệu kích thước; thay bằng nút Khóa/Mở khóa và Xóa sản phẩm.
+- **Trang Thông Báo (`notifications.html`)**: Trang thông báo riêng cho Admin (`js/pages/admin-notifications.js`), phân nhóm theo mốc thời gian, lọc *Tất cả / Chưa đọc / Đơn hàng*, đánh dấu đã đọc và phân trang.
+- **Trang Quản Lý Người Dùng (`users.html` & `user-detail.html`)**:
+  - `users.html`: Banner xanh `banner-user.png` kèm nút `+ Thêm người dùng` (`POST /api/v1/admin/managers`), 3 thẻ thống kê, bộ lọc tìm kiếm, bảng danh sách với thao tác Xem (chuyển sang `user-detail.html?id=...`), Sửa (tĩnh & ẩn `.hidden`), Khóa/Mở khóa (icon ổ khóa mở khi bị khóa), Xóa, phân trang (`pagination.css`) và ô nhập số lượng dòng/trang.
+  - `user-detail.html`: Banner `banner-user.png` kèm nút `← Quay lại`, bố cục 2 cột (trái: avatar, vai trò, trạng thái, nút Khóa/Mở khóa, Mã người dùng, Ngày tham gia; phải: 3 tabs *Thông tin chi tiết*, *Lịch sử đặt hàng* phân trang tối đa 4 mục/nút, và *Địa chỉ đặt hàng* có phân trang). Không hiển thị Đăng nhập cuối và Ghi chú.
 - **Khối Thẻ Chỉ Số (Metric Cards Grid 4 Cột)**:
   1. **Sản phẩm**: Lấy động từ `GET /api/v1/products?size=1` (`totalElements`), icon hộp lưu kho.
   2. **Đơn hàng**: Lấy động từ `GET /api/v1/manager/orders?size=1` (`totalElements`), icon giỏ hàng.

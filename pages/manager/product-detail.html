@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Chi tiết sản phẩm tôn sóng lợp mái HMP — Quản lý">
+  <title>Chi Tiết Sản Phẩm — Quản lý HMP</title>
+
+  <!-- CSS Lớp Nền tảng (Base) -->
+  <link rel="stylesheet" href="../../assets/css/base/variables.css">
+  <link rel="stylesheet" href="../../assets/css/base/reset.css">
+  <link rel="stylesheet" href="../../assets/css/base/global.css">
+
+  <!-- CSS Thành phần Dùng chung (Components) -->
+  <link rel="stylesheet" href="../../assets/css/components/button.css">
+  <link rel="stylesheet" href="../../assets/css/components/header.css?v=20261206_02">
+  <link rel="stylesheet" href="../../assets/css/components/footer.css">
+  <link rel="stylesheet" href="../../assets/css/components/toast.css">
+  <link rel="stylesheet" href="../../assets/css/components/breadcrumb.css">
+  <link rel="stylesheet" href="../../assets/css/components/confirm-modal.css">
+
+  <!-- CSS Chi tiết Sản phẩm -->
+  <link rel="stylesheet" href="../../assets/css/pages/product-detail.css">
+</head>
+<body>
+
+  <!-- ==================== HEADER QUẢN LÝ ==================== -->
+  <div id="site-header" data-component="header" data-role="manager"></div>
+
+  <!-- ==================== NỘI DUNG CHÍNH ==================== -->
+  <main class="main-content">
+    <div class="container">
+
+      <!-- 1. Breadcrumb điều hướng -->
+      <nav id="product-breadcrumb" class="breadcrumb" aria-label="Breadcrumb">
+        <a href="./products.html" class="breadcrumb__link">Sản phẩm</a>
+        <span class="breadcrumb__separator">/</span>
+        <a href="./products.html" class="breadcrumb__link" id="breadcrumb-category">Sản phẩm tôn</a>
+        <span class="breadcrumb__separator">/</span>
+        <span class="breadcrumb__current" id="breadcrumb-product-name">Đang tải sản phẩm...</span>
+      </nav>
+
+      <!-- Khung Loading / Error -->
+      <div id="product-loading-state" class="state-box">
+        <div class="state-box__spinner"></div>
+        <h4 class="state-box__title">Đang tải thông tin sản phẩm tôn sóng...</h4>
+        <p class="state-box__desc">Hệ thống đang kết nối dữ liệu từ máy chủ HMP</p>
+      </div>
+
+      <div id="product-error-state" class="state-box hidden">
+        <h4 class="state-box__title state-box__title--danger">Không tìm thấy sản phẩm</h4>
+        <p id="product-error-message" class="state-box__desc">Sản phẩm bạn đang tìm kiếm không tồn tại hoặc đã bị xóa.</p>
+        <a href="./products.html" class="btn btn--primary state-box__btn">Quay lại danh sách sản phẩm</a>
+      </div>
+
+      <!-- 2. Khung Chi Tiết Sản Phẩm (Không đặt hàng, giỏ hàng, liên hệ, nhập số liệu) -->
+      <section id="product-detail-card" class="product-detail hidden">
+        <div class="product-detail__grid">
+
+          <!-- A. KHỐI THƯ VIỆN ẢNH (BÊN TRÁI) -->
+          <div class="product-gallery">
+            <div class="product-gallery__main-wrap">
+              <img id="gallery-main-img" src="../../assets/images/empty-picture.png" alt="Ảnh sản phẩm tôn sóng" class="product-gallery__main-img">
+            </div>
+            <div id="gallery-thumbs-list" class="product-gallery__thumbs"></div>
+          </div>
+
+          <!-- B. KHỐI THÔNG TIN SẢN PHẨM & THAO TÁC QUẢN LÝ (BÊN PHẢI) -->
+          <div class="product-info">
+            <div class="product-info__header">
+              <div class="product-info__meta">
+                <span id="product-brand-tag" class="product-info__brand-tag">Chính Hãng</span>
+                <span class="product-info__status-tag">
+                  <span class="product-info__status-dot"></span>
+                  <span id="product-status-text">Đang bán</span>
+                </span>
+              </div>
+              <h1 id="product-title" class="product-info__title">Đang tải...</h1>
+              <span id="product-category-text" class="product-info__category-name">Tôn sóng lợp mái</span>
+            </div>
+
+            <!-- Khung hiển thị đơn giá theo biến thể đang chọn -->
+            <div class="product-price-box">
+              <div class="product-price-box__current">
+                <div>
+                  <span id="product-price-amount" class="product-price-box__amount">Liên hệ báo giá</span>
+                  <span id="product-price-unit" class="product-price-box__unit">/ mét</span>
+                </div>
+              </div>
+              <div id="product-price-badge-wrap">
+                <span id="product-price-badge" class="product-price-box__badge product-price-box__badge--contact">Giá niêm yết</span>
+              </div>
+            </div>
+
+            <!-- Bộ Chọn Biến Thể Tôn (Xem thông số) -->
+            <div class="product-option-group">
+              <label class="product-option-group__label">
+                <span>Độ dày &amp; loại sóng</span>
+              </label>
+              <div id="product-variants-list" class="product-variants-list"></div>
+            </div>
+
+            <!-- Danh Sách Màu Sắc Tôn -->
+            <div class="product-option-group">
+              <label class="product-option-group__label">
+                <span>Màu sắc tôn</span>
+                <span id="selected-color-name" class="product-option-group__note"></span>
+              </label>
+              <div id="product-colors-list" class="product-colors-list"></div>
+            </div>
+
+            <!-- Nút Hành Động Quản Lý -->
+            <div class="product-actions">
+              <a href="./products.html" class="btn btn--outline">Quay lại danh sách</a>
+              <button type="button" id="btn-role-toggle-lock" class="btn btn--primary">Khóa sản phẩm</button>
+              <button type="button" id="btn-role-delete-product" class="btn btn--danger">Xóa sản phẩm</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Khối Tabs Chi Tiết & Thông Số Kỹ Thuật -->
+        <section class="product-tabs-section">
+          <div class="product-tab-nav" role="tablist">
+            <button type="button" class="product-tab-btn product-tab-btn--active" data-tab="tab-description" role="tab">Mô tả sản phẩm</button>
+            <button type="button" class="product-tab-btn" data-tab="tab-specs" role="tab">Thông số kỹ thuật</button>
+            <button type="button" class="product-tab-btn" data-tab="tab-prices" role="tab">Bảng giá</button>
+            <button type="button" class="product-tab-btn" data-tab="tab-colors" role="tab">Bảng màu</button>
+          </div>
+
+          <div id="tab-description" class="product-tab-pane product-tab-pane--active" role="tabpanel">
+            <div id="product-description-content"></div>
+          </div>
+
+          <div id="tab-specs" class="product-tab-pane" role="tabpanel">
+            <table class="specs-table">
+              <tbody>
+                <tr><td>Thương hiệu:</td><td id="spec-brand">-</td></tr>
+                <tr><td>Danh mục:</td><td id="spec-category">-</td></tr>
+                <tr><td>Độ dày hiện tại:</td><td id="spec-thickness">-</td></tr>
+                <tr><td>Khổ rộng:</td><td id="spec-width">-</td></tr>
+                <tr><td>Loại sóng gia công:</td><td id="spec-type-value">-</td></tr>
+                <tr><td>Mã biến thể:</td><td id="spec-variant-code">-</td></tr>
+                <tr><td>Tiêu chuẩn sản xuất:</td><td>JIS G3321 / ASTM A792 / AS 1397</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div id="tab-prices" class="product-tab-pane" role="tabpanel">
+            <p id="price-table-message" class="tab-message hidden"></p>
+            <div id="price-table-wrap" class="price-table__wrap hidden">
+              <table class="price-table">
+                <thead>
+                  <tr id="price-table-head">
+                    <th class="price-table__corner" scope="col">Biến thể</th>
+                  </tr>
+                </thead>
+                <tbody id="price-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="tab-colors" class="product-tab-pane" role="tabpanel">
+            <p id="color-palette-message" class="tab-message hidden"></p>
+            <div id="color-palette-list" class="color-palette"></div>
+          </div>
+        </section>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ==================== FOOTER CHÍNH ==================== -->
+  <div id="site-footer" data-component="footer"></div>
+
+  <!-- Templates -->
+  <template id="gallery-thumb-template">
+    <button type="button" class="product-gallery__thumb-btn">
+      <img src="" alt="Ảnh phụ tôn sóng" class="product-gallery__thumb-img">
+    </button>
+  </template>
+
+  <template id="variant-pill-template">
+    <button type="button" class="variant-btn">
+      <span class="variant-btn__title"></span>
+      <span class="variant-btn__subtitle"></span>
+    </button>
+  </template>
+
+  <template id="color-swatch-template">
+    <button type="button" class="color-swatch-btn">
+      <img src="" alt="Mẫu màu" class="color-swatch-btn__thumb hidden">
+      <span class="color-swatch-btn__dot hidden"></span>
+      <span class="color-swatch-btn__name"></span>
+    </button>
+  </template>
+
+  <template id="price-head-cell-template">
+    <th class="price-table__unit" scope="col"></th>
+  </template>
+
+  <template id="price-row-template">
+    <tr class="price-table__row">
+      <th class="price-table__variant" scope="row"></th>
+    </tr>
+  </template>
+
+  <template id="price-cell-template">
+    <td class="price-table__cell"></td>
+  </template>
+
+  <template id="color-palette-item-template">
+    <div class="color-palette__item">
+      <div class="color-palette__swatch-wrap">
+        <img src="" alt="Mẫu màu" class="color-palette__swatch hidden">
+        <span class="color-palette__dot hidden"></span>
+      </div>
+      <span class="color-palette__name"></span>
+    </div>
+  </template>
+
+  <script type="module" src="../../js/pages/manager-product-detail.js"></script>
+</body>
+</html>
