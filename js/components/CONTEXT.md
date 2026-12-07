@@ -17,6 +17,10 @@ List of critical architectural decisions:
   - *Currency Formatter (`format.js`)*: `formatVnd(amount)` transforms numeric values into Vietnamese currency strings (`150.000 đ`). Returns *"Liên hệ báo giá"* when amount is `null` or `undefined` to enforce permission-driven price masking.
   - *Debounce Utility (`debounce.js`)*: Standard debounce function used for search type-ahead suggestions (300ms delay) to minimize backend load.
   - *Storage Helper (`storage.js`)*: Encapsulates `localStorage` operations for auth tokens, user info, and UI preferences (e.g. catalog view mode).
+- **Shared Pagination Component (`js/components/pagination.js` & `assets/css/components/pagination.css`)**:
+  - *Unified Sliding Window*: Renders at most **4** page-number buttons on Desktop/Tablet (`>= 640px`) and **3** on Mobile (`< 640px`), automatically adapting on viewport media-query changes via `matchMedia`.
+  - *Optional Edge Controls*: Supports `showFirstLast: true` (enabled on Admin Users page) to render *"Về đầu"* and *"Về cuối"* buttons alongside standard `‹` / `›` controls.
+  - *Adopted Across*: `admin-users.js`, `admin-user-detail.js`, `my-orders.js`, `notifications.js`, `product-catalog.js`, `role-notifications.js`, `role-products.js`.
 - **Landing Page Controller (`index.html` & `js/pages/home.js`)**:
   - *Hero Banner*: Features factory roofing visual `assets/images/home/banner-home.png` with industrial blue gradient, headline *"Giải pháp tôn lợp mái cho mọi công trình"*, and CTA linking to catalog. Slider controls were removed per design spec.
   - *Four Commitment Cards*: Highlights product diversity, certified quality, fast delivery, and free technical advice.
@@ -46,6 +50,11 @@ List of critical architectural decisions:
 - ⚠️ Cart persistence: Cart state for guests is kept purely in `localStorage` without multi-device synchronization (deferred for V1).
 
 ## Refactor Log
+
+### 2026-12-07 | @antigravity
+- Created shared `js/components/pagination.js` (`renderPagination`) and `.pagination-btn--edge` in `pagination.css`; migrated all 7 paginated page scripts (`admin-users.js`, `admin-user-detail.js`, `my-orders.js`, `notifications.js`, `product-catalog.js`, `role-notifications.js`, `role-products.js`) to enforce max 4 buttons on desktop / 3 on mobile.
+- Hardened `js/components/confirm-modal.js` to build dialog text nodes via `createElement` + `textContent` (preventing XSS on initial render) and migrated `pages/customer/cart.html` + `js/pages/cart.js` to reuse `showConfirmModal()`.
+- Extended `confirm-modal.css` & `confirm-modal.js` with `type: 'success'` (green `#16a34a`) and `icon: 'lock' | 'unlock'` options, synchronizing all Lock/Unlock confirmations across `admin-users.js`, `admin-user-detail.js`, `role-products.js`, and `role-product-detail.js`.
 
 ### 2026-11-16 | @antigravity (Session #3)
 - Converted homepage footer in `index.html` to dynamic placeholder component.

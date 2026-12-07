@@ -79,6 +79,9 @@
               <button type="button" id="btn-toggle-lock-user" class="user-profile-summary__btn user-profile-summary__btn--lock">
                 <span>Khóa tài khoản</span>
               </button>
+              <button type="button" id="btn-delete-user" class="user-profile-summary__btn user-profile-summary__btn--delete">
+                <span>Xóa người dùng</span>
+              </button>
             </div>
           </div>
 
@@ -99,8 +102,8 @@
         <section class="user-tabs-card">
           <nav class="user-tabs-nav" role="tablist">
             <button type="button" class="user-tab-btn user-tab-btn--active" data-tab="tab-info" role="tab">Thông tin chi tiết</button>
-            <button type="button" class="user-tab-btn" data-tab="tab-orders" role="tab">Lịch sử đặt hàng</button>
-            <button type="button" class="user-tab-btn" data-tab="tab-addresses" role="tab">Địa chỉ đặt hàng</button>
+            <button type="button" class="user-tab-btn hidden" data-tab="tab-orders" role="tab">Lịch sử đặt hàng</button>
+            <button type="button" class="user-tab-btn hidden" data-tab="tab-addresses" role="tab">Địa chỉ đặt hàng</button>
           </nav>
 
           <!-- Tab 1: Thông tin chi tiết (Đã xóa Ghi chú theo yêu cầu) -->
@@ -129,7 +132,7 @@
                   <span id="info-phone">Chưa liên kết</span>
                 </span>
               </div>
-              <div class="user-info-row">
+              <div id="info-primary-address-row" class="user-info-row hidden">
                 <span class="user-info-row__label">Địa chỉ</span>
                 <span id="info-primary-address" class="user-info-row__value">Chưa có địa chỉ</span>
               </div>

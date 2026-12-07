@@ -14,6 +14,14 @@ export const adminUserApi = {
   },
 
   /**
+   * Gợi ý tìm kiếm người dùng tức thời từ RAM Backend
+   * GET /api/v1/admin/users/suggestions
+   */
+  getUserSuggestions(keyword, limit = 7) {
+    return client.get('/admin/users/suggestions', { keyword, limit });
+  },
+
+  /**
    * Lấy thông tin chi tiết hồ sơ người dùng theo ID
    * GET /api/v1/admin/users/{userId}
    */

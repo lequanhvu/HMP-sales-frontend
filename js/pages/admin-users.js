@@ -7,12 +7,17 @@ import { requireAdminAuth } from '../auth/auth.guard.js';
 import { adminUserApi } from '../api/admin-user.api.js';
 import { toast } from '../components/toast.js';
 import { showConfirmModal } from '../components/confirm-modal.js';
+import { debounce } from '../utils/debounce.js';
+import { renderPagination } from '../components/pagination.js';
 
 let currentPage = 0;
 let pageSize = 10;
 let searchKeyword = '';
 let selectedRole = '';
 let selectedStatus = '';
+let suggestionRequestSeq = 0;
+let activeSuggestionIndex = -1;
+let currentSuggestions = [];
 
 document.addEventListener('DOMContentLoaded', async () => {
   await initCommonLayout();
@@ -20,6 +25,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (!isAuthorized) return;
 
   initFilterForm();
+  initUserSearchSuggestions();
   initPageSizeInput();
   initSelectAllCheckbox();
   initModals();
@@ -39,6 +45,7 @@ function initFilterForm() {
 
   form?.addEventListener('submit', async (e) => {
     e.preventDefault();
+    hideUserSuggestions();
     searchKeyword = searchInput?.value.trim() || '';
     selectedRole = roleSelect?.value || '';
     selectedStatus = statusSelect?.value || '';
@@ -59,6 +66,7 @@ function initFilterForm() {
   });
 
   resetBtn?.addEventListener('click', async () => {
+    hideUserSuggestions();
     if (searchInput) searchInput.value = '';
     if (roleSelect) roleSelect.value = '';
     if (statusSelect) statusSelect.value = '';
@@ -68,6 +76,162 @@ function initFilterForm() {
     currentPage = 0;
     await loadUsers();
   });
+}
+
+function initUserSearchSuggestions() {
+  const searchBox = document.querySelector('.users-search-box');
+  const searchInput = document.getElementById('users-search-input');
+  const dropdown = document.getElementById('users-search-suggestions');
+  if (!searchBox || !searchInput || !dropdown) return;
+
+  const fetchSuggestionsDebounced = debounce(async (rawValue) => {
+    const term = rawValue.trim();
+    const isNumeric = /^\d+$/.test(term);
+    if (!term || (!isNumeric && term.length < 2)) {
+      hideUserSuggestions();
+      return;
+    }
+
+    const reqId = ++suggestionRequestSeq;
+    try {
+      const items = await adminUserApi.getUserSuggestions(term, 7);
+      if (reqId !== suggestionRequestSeq) return;
+      renderUserSuggestions(Array.isArray(items) ? items.slice(0, 7) : []);
+    } catch {
+      if (reqId === suggestionRequestSeq) {
+        hideUserSuggestions();
+      }
+    }
+  }, 300);
+
+  searchInput.addEventListener('input', () => {
+    fetchSuggestionsDebounced(searchInput.value);
+  });
+
+  searchInput.addEventListener('keydown', (e) => {
+    if (dropdown.classList.contains('hidden') || currentSuggestions.length === 0) {
+      if (e.key === 'Escape') hideUserSuggestions();
+      return;
+    }
+
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      activeSuggestionIndex = (activeSuggestionIndex + 1) % currentSuggestions.length;
+      updateActiveSuggestionHighlight();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      activeSuggestionIndex = activeSuggestionIndex <= 0
+        ? currentSuggestions.length - 1
+        : activeSuggestionIndex - 1;
+      updateActiveSuggestionHighlight();
+    } else if (e.key === 'Enter' && activeSuggestionIndex >= 0) {
+      e.preventDefault();
+      selectUserSuggestion(currentSuggestions[activeSuggestionIndex]);
+    } else if (e.key === 'Escape') {
+      hideUserSuggestions();
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!searchBox.contains(e.target)) {
+      hideUserSuggestions();
+    }
+  });
+}
+
+function renderUserSuggestions(items) {
+  const searchInput = document.getElementById('users-search-input');
+  const dropdown = document.getElementById('users-search-suggestions');
+  const itemTpl = document.getElementById('user-suggestion-item-template');
+  const emptyTpl = document.getElementById('user-suggestion-empty-template');
+  if (!dropdown || !itemTpl) return;
+
+  currentSuggestions = items;
+  activeSuggestionIndex = -1;
+  dropdown.replaceChildren();
+
+  if (items.length === 0) {
+    if (emptyTpl) {
+      dropdown.appendChild(emptyTpl.content.cloneNode(true));
+      dropdown.classList.remove('hidden');
+      searchInput?.setAttribute('aria-expanded', 'true');
+    } else {
+      hideUserSuggestions();
+    }
+    return;
+  }
+
+  const fragment = document.createDocumentFragment();
+  items.forEach((u, index) => {
+    const clone = itemTpl.content.cloneNode(true);
+    const li = clone.querySelector('.users-search-suggestion__item');
+    const nameEl = clone.querySelector('.users-search-suggestion__name');
+    const roleEl = clone.querySelector('.users-search-suggestion__role');
+    const metaEl = clone.querySelector('.users-search-suggestion__meta');
+
+    const roleCode = extractRoleCode(u);
+    nameEl.textContent = u.fullName || u.email || 'Chưa cập nhật';
+    roleEl.textContent = translateRoleBadge(roleCode);
+    roleEl.classList.add(
+      roleCode === 'ADMIN' ? 'users-search-suggestion__role--admin'
+        : roleCode === 'MANAGER' ? 'users-search-suggestion__role--manager'
+          : 'users-search-suggestion__role--customer'
+    );
+
+    const metaParts = [];
+    if (u.email) metaParts.push(u.email);
+    if (u.phone) metaParts.push(u.phone);
+    if ((u.status || '').toUpperCase() === 'LOCKED') metaParts.push('Bị khóa');
+    metaEl.textContent = metaParts.join(' • ');
+
+    li.addEventListener('mouseenter', () => {
+      activeSuggestionIndex = index;
+      updateActiveSuggestionHighlight();
+    });
+    li.addEventListener('click', () => {
+      selectUserSuggestion(u);
+    });
+
+    fragment.appendChild(clone);
+  });
+
+  dropdown.appendChild(fragment);
+  dropdown.classList.remove('hidden');
+  searchInput?.setAttribute('aria-expanded', 'true');
+}
+
+function updateActiveSuggestionHighlight() {
+  const dropdown = document.getElementById('users-search-suggestions');
+  if (!dropdown) return;
+  const rows = dropdown.querySelectorAll('.users-search-suggestion__item');
+  rows.forEach((el, idx) => {
+    const isActive = idx === activeSuggestionIndex;
+    el.classList.toggle('users-search-suggestion__item--active', isActive);
+    el.setAttribute('aria-selected', isActive ? 'true' : 'false');
+    if (isActive) el.scrollIntoView({ block: 'nearest' });
+  });
+}
+
+async function selectUserSuggestion(u) {
+  const searchInput = document.getElementById('users-search-input');
+  const chosenKeyword = u.email || u.fullName || u.phone || '';
+  if (searchInput) searchInput.value = chosenKeyword;
+  searchKeyword = chosenKeyword;
+  hideUserSuggestions();
+  currentPage = 0;
+  await loadUsers();
+}
+
+function hideUserSuggestions() {
+  const searchInput = document.getElementById('users-search-input');
+  const dropdown = document.getElementById('users-search-suggestions');
+  currentSuggestions = [];
+  activeSuggestionIndex = -1;
+  if (dropdown) {
+    dropdown.classList.add('hidden');
+    dropdown.replaceChildren();
+  }
+  searchInput?.setAttribute('aria-expanded', 'false');
 }
 
 function initPageSizeInput() {
@@ -122,17 +286,9 @@ async function loadStats() {
 
 function buildSearchParams() {
   const params = { page: currentPage, size: pageSize };
+  if (selectedRole) params.role = selectedRole;
   if (selectedStatus) params.status = selectedStatus;
-
-  if (searchKeyword) {
-    if (searchKeyword.includes('@')) {
-      params.email = searchKeyword;
-    } else if (/^\d+$/.test(searchKeyword)) {
-      params.phone = searchKeyword;
-    } else {
-      params.name = searchKeyword;
-    }
-  }
+  if (searchKeyword) params.keyword = searchKeyword;
   return params;
 }
 
@@ -144,12 +300,8 @@ async function loadUsers() {
 
   try {
     const res = await adminUserApi.listUsers(buildSearchParams());
-    let users = res?.result || res?.content || [];
+    const users = res?.result || res?.content || [];
     const meta = res?.meta || { page: currentPage, size: pageSize, totalElements: users.length, totalPages: 1 };
-
-    if (selectedRole) {
-      users = users.filter(u => extractRoleCode(u) === selectedRole);
-    }
 
     if (users.length === 0) {
       const emptyTpl = document.getElementById('users-empty-row-template');
@@ -216,7 +368,14 @@ async function loadUsers() {
       summaryEl.textContent = `Hiển thị ${fromNum} - ${toNum} trong tổng số ${total} người dùng`;
     }
 
-    renderPagination(meta, paginationEl);
+    renderPagination(paginationEl, meta, {
+      currentPage,
+      showFirstLast: true,
+      onPageChange: async (nextPage) => {
+        currentPage = nextPage;
+        await loadUsers();
+      }
+    });
   } catch (err) {
     toast.error(err.message || 'Không thể tải danh sách người dùng.');
   }
@@ -235,34 +394,6 @@ function translateRoleBadge(roleCode) {
   return 'Khách hàng';
 }
 
-function renderPagination(meta, container) {
-  if (!container) return;
-  const totalPages = meta.totalPages || 1;
-  const fragment = document.createDocumentFragment();
-
-  const makeBtn = (label, page, disabled, active) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = `pagination-btn ${active ? 'pagination-btn--active' : ''}`;
-    btn.textContent = label;
-    btn.disabled = disabled;
-    if (!disabled && !active) {
-      btn.addEventListener('click', async () => {
-        currentPage = page;
-        await loadUsers();
-      });
-    }
-    return btn;
-  };
-
-  fragment.appendChild(makeBtn('‹', currentPage - 1, currentPage === 0, false));
-  for (let i = 0; i < totalPages; i++) {
-    fragment.appendChild(makeBtn(String(i + 1), i, false, i === currentPage));
-  }
-  fragment.appendChild(makeBtn('›', currentPage + 1, currentPage >= totalPages - 1, false));
-  container.replaceChildren(fragment);
-}
-
 function handleToggleLockUser(userId, label, isCurrentlyActive) {
   showConfirmModal({
     title: isCurrentlyActive ? 'Khóa tài khoản' : 'Mở khóa tài khoản',
@@ -271,6 +402,8 @@ function handleToggleLockUser(userId, label, isCurrentlyActive) {
       : `Mở khóa tài khoản "${label}"?`,
     confirmText: isCurrentlyActive ? 'Khóa' : 'Mở khóa',
     cancelText: 'Hủy',
+    type: isCurrentlyActive ? 'danger' : 'success',
+    icon: isCurrentlyActive ? 'lock' : 'unlock',
     onConfirm: async () => {
       try {
         if (isCurrentlyActive) {

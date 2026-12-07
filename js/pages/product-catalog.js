@@ -24,6 +24,7 @@ import {
 import { formatVnd } from '../utils/format.js';
 import { debounce } from '../utils/debounce.js';
 import { translateSearchType } from '../utils/i18n.js';
+import { renderPagination as renderSharedPagination } from '../components/pagination.js';
 
 // Trạng thái cục bộ của trang
 let selectedCategoryId = null;
@@ -872,69 +873,12 @@ function renderPagination(meta) {
   const paginationWrap = document.getElementById('catalog-pagination-wrap');
   if (!paginationWrap) return;
 
-  const totalPages = meta.totalPages || 1;
-  const current = meta.page !== undefined ? meta.page : currentPage;
-
-  if (totalPages <= 1) {
-    paginationWrap.replaceChildren();
-    return;
-  }
-
-  const fragment = document.createDocumentFragment();
-
-  // Nút Trước (<)
-  const isFirst = current <= 0;
-  const prevBtn = document.createElement('button');
-  prevBtn.type = 'button';
-  prevBtn.className = 'pagination-btn';
-  prevBtn.id = 'btn-page-prev';
-  prevBtn.disabled = isFirst;
-  prevBtn.setAttribute('aria-label', 'Trang trước');
-  prevBtn.textContent = '<';
-  if (!isFirst) {
-    prevBtn.addEventListener('click', () => {
-      currentPage = current - 1;
+  renderSharedPagination(paginationWrap, meta, {
+    currentPage: meta?.page !== undefined ? meta.page : currentPage,
+    onPageChange: (nextPage) => {
+      currentPage = nextPage;
       loadProducts();
       window.scrollTo({ top: 300, behavior: 'smooth' });
-    });
-  }
-  fragment.appendChild(prevBtn);
-
-  // Các nút số trang: 1 2 3 ...
-  for (let i = 0; i < totalPages; i++) {
-    const isActive = i === current;
-    const pageBtn = document.createElement('button');
-    pageBtn.type = 'button';
-    pageBtn.className = isActive ? 'pagination-btn pagination-btn--active' : 'pagination-btn';
-    pageBtn.dataset.page = String(i);
-    pageBtn.textContent = String(i + 1);
-    pageBtn.addEventListener('click', () => {
-      if (i !== current) {
-        currentPage = i;
-        loadProducts();
-        window.scrollTo({ top: 300, behavior: 'smooth' });
-      }
-    });
-    fragment.appendChild(pageBtn);
-  }
-
-  // Nút Sau (>)
-  const isLast = current >= totalPages - 1;
-  const nextBtn = document.createElement('button');
-  nextBtn.type = 'button';
-  nextBtn.className = 'pagination-btn';
-  nextBtn.id = 'btn-page-next';
-  nextBtn.disabled = isLast;
-  nextBtn.setAttribute('aria-label', 'Trang sau');
-  nextBtn.textContent = '>';
-  if (!isLast) {
-    nextBtn.addEventListener('click', () => {
-      currentPage = current + 1;
-      loadProducts();
-      window.scrollTo({ top: 300, behavior: 'smooth' });
-    });
-  }
-  fragment.appendChild(nextBtn);
-
-  paginationWrap.replaceChildren(fragment);
+    }
+  });
 }

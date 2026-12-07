@@ -9,9 +9,9 @@ import { formatDate, formatDateTime, formatVnd } from '../utils/format.js';
 import { translateOrderStatus, getStatusBadgeClass } from '../utils/i18n.js';
 import { toast } from '../components/toast.js';
 import { showConfirmModal } from '../components/confirm-modal.js';
+import { renderPagination } from '../components/pagination.js';
 
-const ORDERS_PAGE_SIZE = 4; // Tối đa 4 đơn hàng / trang và tối đa 4 nút trang hiển thị
-const MAX_VISIBLE_ORDER_PAGES = 4;
+const ORDERS_PAGE_SIZE = 4; // Tối đa 4 đơn hàng / trang
 const ADDRESSES_PAGE_SIZE = 5;
 
 let currentUserId = null;
@@ -33,11 +33,15 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   initTabs();
-  await Promise.all([
-    loadUserProfile(),
-    loadUserAddresses(),
-    loadUserOrders()
-  ]);
+  await loadUserProfile();
+
+  const roleCode = String(currentUserData?.role || '').toUpperCase().replace('ROLE_', '');
+  if (roleCode === 'CUSTOMER') {
+    await Promise.all([
+      loadUserAddresses(),
+      loadUserOrders()
+    ]);
+  }
 });
 
 function initTabs() {
@@ -66,8 +70,11 @@ async function loadUserProfile() {
 function renderProfile(user) {
   const name = user.fullName || 'Chưa cập nhật';
   const roleCode = String(user.role || 'CUSTOMER').toUpperCase().replace('ROLE_', '');
+  const isCustomer = roleCode === 'CUSTOMER';
   const roleLabel = roleCode === 'ADMIN' ? 'Admin' : roleCode === 'MANAGER' ? 'Quản lý' : 'Khách hàng';
   const isActive = (user.status || 'ACTIVE').toUpperCase() === 'ACTIVE';
+
+  updateCustomerOnlySections(isCustomer);
 
   document.title = `${name} — Chi tiết người dùng HMP`;
   document.getElementById('summary-avatar').textContent = name.charAt(0).toUpperCase();
@@ -94,6 +101,11 @@ function renderProfile(user) {
     lockBtn.onclick = () => handleToggleLock(isActive, name);
   }
 
+  const deleteBtn = document.getElementById('btn-delete-user');
+  if (deleteBtn) {
+    deleteBtn.onclick = () => handleDeleteUser(name);
+  }
+
   document.getElementById('meta-user-id').textContent = `#${user.userId}`;
   document.getElementById('meta-created-at').textContent = user.createdAt ? formatDate(user.createdAt) : '-';
 
@@ -101,6 +113,28 @@ function renderProfile(user) {
   document.getElementById('info-email').textContent = user.email || '-';
   document.getElementById('info-phone').textContent = user.phone || 'Chưa liên kết';
   document.getElementById('info-role').textContent = roleLabel;
+}
+
+function updateCustomerOnlySections(isCustomer) {
+  const ordersTabBtn = document.querySelector('.user-tab-btn[data-tab="tab-orders"]');
+  const addressesTabBtn = document.querySelector('.user-tab-btn[data-tab="tab-addresses"]');
+  const ordersPane = document.getElementById('tab-orders');
+  const addressesPane = document.getElementById('tab-addresses');
+  const addressInfoRow = document.getElementById('info-primary-address-row');
+
+  ordersTabBtn?.classList.toggle('hidden', !isCustomer);
+  addressesTabBtn?.classList.toggle('hidden', !isCustomer);
+  addressInfoRow?.classList.toggle('hidden', !isCustomer);
+
+  if (!isCustomer) {
+    ordersPane?.classList.remove('user-tab-pane--active');
+    addressesPane?.classList.remove('user-tab-pane--active');
+    ordersTabBtn?.classList.remove('user-tab-btn--active');
+    addressesTabBtn?.classList.remove('user-tab-btn--active');
+
+    document.querySelector('.user-tab-btn[data-tab="tab-info"]')?.classList.add('user-tab-btn--active');
+    document.getElementById('tab-info')?.classList.add('user-tab-pane--active');
+  }
 }
 
 function handleToggleLock(isCurrentlyActive, name) {
@@ -111,6 +145,8 @@ function handleToggleLock(isCurrentlyActive, name) {
       : `Mở khóa lại tài khoản "${name}"?`,
     confirmText: isCurrentlyActive ? 'Khóa' : 'Mở khóa',
     cancelText: 'Hủy',
+    type: isCurrentlyActive ? 'danger' : 'success',
+    icon: isCurrentlyActive ? 'lock' : 'unlock',
     onConfirm: async () => {
       try {
         if (isCurrentlyActive) {
@@ -123,6 +159,26 @@ function handleToggleLock(isCurrentlyActive, name) {
         await loadUserProfile();
       } catch (err) {
         toast.error(err.message || 'Không thể cập nhật trạng thái tài khoản.');
+      }
+    }
+  });
+}
+
+function handleDeleteUser(name) {
+  showConfirmModal({
+    title: 'Xóa người dùng',
+    message: `Bạn có chắc chắn muốn xóa tài khoản "${name}"? Thao tác này không thể hoàn tác.`,
+    confirmText: 'Xóa',
+    cancelText: 'Hủy',
+    onConfirm: async () => {
+      try {
+        await adminUserApi.deleteUser(currentUserId);
+        toast.success('Đã xóa người dùng.');
+        setTimeout(() => {
+          window.location.href = './users.html';
+        }, 600);
+      } catch (err) {
+        toast.error(err.message || 'Không thể xóa người dùng.');
       }
     }
   });
@@ -175,7 +231,7 @@ async function loadUserOrders() {
     });
 
     tbody.replaceChildren(fragment);
-    renderPaginationBar(pagEl, meta, ordersPage, MAX_VISIBLE_ORDER_PAGES, async (nextPage) => {
+    renderPaginationBar(pagEl, meta, ordersPage, async (nextPage) => {
       ordersPage = nextPage;
       await loadUserOrders();
     });
@@ -232,7 +288,7 @@ async function loadUserAddresses() {
     });
 
     listEl.replaceChildren(fragment);
-    renderPaginationBar(pagEl, meta, addressesPage, null, async (nextPage) => {
+    renderPaginationBar(pagEl, meta, addressesPage, async (nextPage) => {
       addressesPage = nextPage;
       await loadUserAddresses();
     });
@@ -242,48 +298,19 @@ async function loadUserAddresses() {
 }
 
 /* ==========================================================================
-   PHÂN TRANG DÙNG CHUNG (pagination.css)
+   PHÂN TRANG DÙNG CHUNG (pagination.js + pagination.css)
    ========================================================================== */
 
-function renderPaginationBar(container, meta, current, maxVisiblePages, onPageSelect) {
+function renderPaginationBar(container, meta, current, onPageSelect) {
   if (!container || !meta || (meta.totalPages || 0) <= 1) {
+    container?.replaceChildren();
     container?.classList.add('hidden');
     return;
   }
 
-  const totalPages = meta.totalPages;
-  let start = 0;
-  let end = totalPages - 1;
-
-  if (maxVisiblePages && totalPages > maxVisiblePages) {
-    const half = Math.floor(maxVisiblePages / 2);
-    start = Math.max(0, current - half);
-    end = start + maxVisiblePages - 1;
-    if (end >= totalPages) {
-      end = totalPages - 1;
-      start = Math.max(0, end - maxVisiblePages + 1);
-    }
-  }
-
-  const fragment = document.createDocumentFragment();
-  const makeBtn = (label, page, disabled, active) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = `pagination-btn ${active ? 'pagination-btn--active' : ''}`;
-    btn.textContent = label;
-    btn.disabled = disabled;
-    if (!disabled && !active) {
-      btn.addEventListener('click', () => onPageSelect(page));
-    }
-    return btn;
-  };
-
-  fragment.appendChild(makeBtn('‹', current - 1, current === 0, false));
-  for (let i = start; i <= end; i++) {
-    fragment.appendChild(makeBtn(String(i + 1), i, false, i === current));
-  }
-  fragment.appendChild(makeBtn('›', current + 1, current >= totalPages - 1, false));
-
-  container.replaceChildren(fragment);
+  renderPagination(container, meta, {
+    currentPage: current,
+    onPageChange: onPageSelect
+  });
   container.classList.remove('hidden');
 }

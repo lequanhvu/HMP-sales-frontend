@@ -18,11 +18,11 @@ import { getProductDetail } from '../api/product.api.js';
 import { authState } from '../auth/auth.state.js';
 import { formatVnd, formatDateTime } from '../utils/format.js';
 import { toast } from '../components/toast.js';
+import { showConfirmModal } from '../components/confirm-modal.js';
 
 // Trạng thái cục bộ của trang
 let cartData = null;
 const selectedItemIds = new Set();
-let pendingAction = null; // { type: 'delete-item', itemId } hoặc { type: 'clear-cart' }
 
 const DEFAULT_EMPTY_IMAGE = '../../assets/images/empty-picture.png';
 
@@ -51,12 +51,6 @@ function initStaticEvents() {
   const chkSelectAllBottom = document.getElementById('checkbox-select-all-bottom');
   const btnClearCart = document.getElementById('btn-clear-cart');
   const btnCheckout = document.getElementById('btn-checkout');
-
-  // Modal xác nhận
-  const modalEl = document.getElementById('cart-confirm-modal');
-  const btnModalClose = document.getElementById('btn-modal-close');
-  const btnModalCancel = document.getElementById('btn-modal-cancel');
-  const btnModalConfirm = document.getElementById('btn-modal-confirm');
 
   // Đồng bộ chọn tất cả (Top & Bottom)
   const handleSelectAll = (checked) => {
@@ -114,72 +108,37 @@ function initStaticEvents() {
       window.location.href = './order.html?mode=cart';
     });
   }
+}
 
-  // Điều khiển Modal xác nhận thao tác
-  const closeModal = () => {
-    if (modalEl) modalEl.classList.remove('confirm-modal-overlay--open');
-    pendingAction = null;
-  };
-
-  if (modalEl) {
-    modalEl.addEventListener('click', (e) => {
-      if (e.target === modalEl) closeModal();
-    });
-  }
-
-  if (btnModalClose) btnModalClose.addEventListener('click', closeModal);
-  if (btnModalCancel) btnModalCancel.addEventListener('click', closeModal);
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && modalEl && modalEl.classList.contains('confirm-modal-overlay--open')) {
-      closeModal();
-    }
-  });
-
-  if (btnModalConfirm) {
-    btnModalConfirm.addEventListener('click', async () => {
-      if (!pendingAction) return;
-
+/**
+ * Mở modal xác nhận dùng chung
+ */
+function openConfirmModal(actionType, message, itemId = null) {
+  showConfirmModal({
+    title: 'Xác nhận thao tác',
+    message,
+    confirmText: 'Xác nhận xóa',
+    cancelText: 'Hủy',
+    type: 'danger',
+    onConfirm: async () => {
       try {
-        btnModalConfirm.disabled = true;
-        if (pendingAction.type === 'delete-item') {
-          await cartApi.removeFromCart(pendingAction.itemId);
-          selectedItemIds.delete(pendingAction.itemId);
+        if (actionType === 'delete-item') {
+          await cartApi.removeFromCart(itemId);
+          selectedItemIds.delete(itemId);
           toast.success('Đã xóa sản phẩm khỏi giỏ hàng.');
-        } else if (pendingAction.type === 'clear-cart') {
+        } else if (actionType === 'clear-cart') {
           await cartApi.clearCart();
           selectedItemIds.clear();
           toast.success('Đã dọn sạch giỏ hàng.');
         }
-
-        closeModal();
         window.dispatchEvent(new CustomEvent('hmp:cart-updated'));
         await loadCart();
       } catch (err) {
         console.error('Lỗi khi thao tác giỏ hàng:', err);
         toast.error(err.message || 'Thao tác không thành công.');
-        closeModal();
-      } finally {
-        btnModalConfirm.disabled = false;
       }
-    });
-  }
-}
-
-/**
- * Mở modal xác nhận
- */
-function openConfirmModal(actionType, message, itemId = null) {
-  pendingAction = { type: actionType, itemId };
-  const modalEl = document.getElementById('cart-confirm-modal');
-  const msgEl = document.getElementById('cart-modal-message');
-  const confirmBtn = document.getElementById('btn-modal-confirm');
-
-  if (msgEl) msgEl.textContent = message;
-  if (modalEl) {
-    modalEl.classList.add('confirm-modal-overlay--open');
-    if (confirmBtn) confirmBtn.focus();
-  }
+    }
+  });
 }
 
 /**

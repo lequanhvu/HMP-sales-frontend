@@ -59,7 +59,7 @@ export function showLogoutConfirm({
 }
 
 /**
- * Hiển thị popup xác nhận thao tác đa năng chuẩn HMP (Xóa địa chỉ, Hoàn tác hủy đơn, v.v.)
+ * Hiển thị popup xác nhận thao tác đa năng chuẩn HMP (Xóa, Khóa, Mở khóa, Hoàn tác, v.v.)
  * 
  * @param {Object} options
  * @param {string} [options.modalId='hmp-generic-confirm-modal']
@@ -67,7 +67,8 @@ export function showLogoutConfirm({
  * @param {string} options.message
  * @param {string} [options.confirmText='Xác nhận']
  * @param {string} [options.cancelText='Bỏ qua']
- * @param {'danger' | 'primary'} [options.type='danger']
+ * @param {'danger' | 'primary' | 'success'} [options.type='danger']
+ * @param {'trash' | 'lock' | 'unlock' | 'restore' | null} [options.icon=null]
  * @param {string} [options.iconSvg]
  * @param {Function} [options.onConfirm]
  */
@@ -78,21 +79,45 @@ export function showConfirmModal({
   confirmText = 'Xác nhận',
   cancelText = 'Bỏ qua',
   type = 'danger',
+  icon = null,
   iconSvg = null,
   onConfirm = () => {}
 } = {}) {
   ensureConfirmModalStyles();
 
-  const isPrimary = type === 'primary';
-  const iconWrapClass = isPrimary ? 'confirm-modal__icon-wrap confirm-modal__icon-wrap--primary' : 'confirm-modal__icon-wrap';
-  const confirmBtnClass = isPrimary ? 'confirm-modal__btn confirm-modal__btn--primary' : 'confirm-modal__btn confirm-modal__btn--confirm';
+  const iconWrapClass = type === 'primary'
+    ? 'confirm-modal__icon-wrap confirm-modal__icon-wrap--primary'
+    : type === 'success'
+      ? 'confirm-modal__icon-wrap confirm-modal__icon-wrap--success'
+      : 'confirm-modal__icon-wrap';
 
+  const confirmBtnClass = type === 'primary'
+    ? 'confirm-modal__btn confirm-modal__btn--primary'
+    : type === 'success'
+      ? 'confirm-modal__btn confirm-modal__btn--success'
+      : 'confirm-modal__btn confirm-modal__btn--confirm';
+
+  const resolvedIcon = icon || (type === 'primary' ? 'restore' : type === 'success' ? 'unlock' : 'trash');
   let defaultIcon = '';
-  if (isPrimary) {
+  if (resolvedIcon === 'restore') {
     defaultIcon = `
       <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
         <path d="M3 3v5h5"></path>
+      </svg>
+    `;
+  } else if (resolvedIcon === 'lock') {
+    defaultIcon = `
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+      </svg>
+    `;
+  } else if (resolvedIcon === 'unlock') {
+    defaultIcon = `
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+        <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
       </svg>
     `;
   } else {
@@ -113,23 +138,45 @@ export function showConfirmModal({
     overlay.className = 'confirm-modal-overlay';
     overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-modal', 'true');
-    overlay.innerHTML = `
-      <div class="confirm-modal-box">
-        <div class="${iconWrapClass}" id="${modalId}-icon-wrap">
-          ${finalIcon}
-        </div>
-        <h3 class="confirm-modal__title" id="${modalId}-title">${title}</h3>
-        <p class="confirm-modal__message" id="${modalId}-desc">${message}</p>
-        <div class="confirm-modal__actions">
-          <button type="button" class="confirm-modal__btn confirm-modal__btn--cancel" id="${modalId}-cancel-btn">
-            ${cancelText}
-          </button>
-          <button type="button" class="${confirmBtnClass}" id="${modalId}-confirm-btn">
-            ${confirmText}
-          </button>
-        </div>
-      </div>
-    `;
+    overlay.setAttribute('aria-labelledby', `${modalId}-title`);
+    overlay.setAttribute('aria-describedby', `${modalId}-desc`);
+
+    const box = document.createElement('div');
+    box.className = 'confirm-modal-box';
+
+    const iconWrap = document.createElement('div');
+    iconWrap.id = `${modalId}-icon-wrap`;
+    iconWrap.className = iconWrapClass;
+    iconWrap.innerHTML = finalIcon;
+
+    const titleEl = document.createElement('h3');
+    titleEl.id = `${modalId}-title`;
+    titleEl.className = 'confirm-modal__title';
+    titleEl.textContent = title;
+
+    const descEl = document.createElement('p');
+    descEl.id = `${modalId}-desc`;
+    descEl.className = 'confirm-modal__message';
+    descEl.textContent = message;
+
+    const actionsEl = document.createElement('div');
+    actionsEl.className = 'confirm-modal__actions';
+
+    const cancelBtnEl = document.createElement('button');
+    cancelBtnEl.type = 'button';
+    cancelBtnEl.id = `${modalId}-cancel-btn`;
+    cancelBtnEl.className = 'confirm-modal__btn confirm-modal__btn--cancel';
+    cancelBtnEl.textContent = cancelText;
+
+    const confirmBtnEl = document.createElement('button');
+    confirmBtnEl.type = 'button';
+    confirmBtnEl.id = `${modalId}-confirm-btn`;
+    confirmBtnEl.className = confirmBtnClass;
+    confirmBtnEl.textContent = confirmText;
+
+    actionsEl.append(cancelBtnEl, confirmBtnEl);
+    box.append(iconWrap, titleEl, descEl, actionsEl);
+    overlay.appendChild(box);
     document.body.appendChild(overlay);
   } else {
     const iconWrap = overlay.querySelector(`[id$="-icon-wrap"]`);

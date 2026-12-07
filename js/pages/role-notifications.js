@@ -7,6 +7,7 @@ import { initCommonLayout } from '../components/component-loader.js';
 import { notificationApi } from '../api/notification.api.js';
 import { formatDateTime, formatRelativeTime, getMilestoneGroup } from '../utils/format.js';
 import { toast } from '../components/toast.js';
+import { renderPagination as renderSharedPagination } from '../components/pagination.js';
 
 let currentPage = 0;
 const pageSize = 10;
@@ -212,35 +213,18 @@ function createNotificationCard(item) {
 function renderPagination() {
   const paginationEl = document.getElementById('notifications-pagination');
   if (!paginationEl || !paginationMeta || (paginationMeta.totalPages || 0) <= 1) {
+    paginationEl?.replaceChildren();
     paginationEl?.classList.add('hidden');
     return;
   }
 
-  const totalPages = paginationMeta.totalPages;
-  const fragment = document.createDocumentFragment();
-
-  const createBtn = (label, page, disabled, active) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = `pagination-btn ${active ? 'pagination-btn--active' : ''}`;
-    btn.textContent = label;
-    btn.disabled = disabled;
-    if (!disabled && !active) {
-      btn.addEventListener('click', async () => {
-        currentPage = page;
-        await loadNotifications();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      });
+  renderSharedPagination(paginationEl, paginationMeta, {
+    currentPage,
+    onPageChange: async (nextPage) => {
+      currentPage = nextPage;
+      await loadNotifications();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-    return btn;
-  };
-
-  fragment.appendChild(createBtn('‹', currentPage - 1, currentPage === 0, false));
-  for (let i = 0; i < totalPages; i++) {
-    fragment.appendChild(createBtn(String(i + 1), i, false, i === currentPage));
-  }
-  fragment.appendChild(createBtn('›', currentPage + 1, currentPage >= totalPages - 1, false));
-
-  paginationEl.replaceChildren(fragment);
+  });
   paginationEl.classList.remove('hidden');
 }

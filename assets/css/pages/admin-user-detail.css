@@ -213,6 +213,18 @@
   background-color: #15803d;
 }
 
+.user-profile-summary__btn--delete {
+  background-color: #ffffff;
+  color: #dc2626;
+  border: 1.5px solid #fca5a5;
+}
+
+.user-profile-summary__btn--delete:hover {
+  background-color: #fef2f2;
+  border-color: #dc2626;
+  color: #b91c1c;
+}
+
 /* Thẻ thông tin hệ thống bên trái */
 .user-meta-list {
   display: flex;

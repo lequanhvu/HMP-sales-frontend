@@ -10,6 +10,7 @@ import { formatDateTime, formatRelativeTime, getMilestoneGroup, escapeHtml } fro
 import { toast } from '../components/toast.js';
 import { storage } from '../utils/storage.js';
 import { showLogoutConfirm } from '../components/confirm-modal.js';
+import { renderPagination as renderSharedPagination } from '../components/pagination.js';
 
 // Trạng thái trang
 let currentPage = 0; // 0-indexed backend
@@ -474,91 +475,19 @@ function getNotificationTypeConfig(type) {
  */
 function renderPagination(meta) {
   const container = document.getElementById('notifications-pagination');
-  if (!container || !meta || meta.totalPages <= 1) {
-    if (container) container.classList.add('hidden');
+  if (!container || !meta || (meta.totalPages || 0) <= 1) {
+    container?.replaceChildren();
+    container?.classList.add('hidden');
     return;
   }
 
-  container.replaceChildren();
+  renderSharedPagination(container, meta, {
+    currentPage: meta.pageNumber ?? meta.page ?? currentPage,
+    onPageChange: async (nextPage) => {
+      currentPage = nextPage;
+      await loadNotifications();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  });
   container.classList.remove('hidden');
-
-  const { totalPages, pageNumber, hasPrevious, hasNext } = meta;
-
-  // Nút Trang trước (Previous)
-  const prevBtn = document.createElement('button');
-  prevBtn.type = 'button';
-  prevBtn.className = 'pagination-btn';
-  prevBtn.disabled = !hasPrevious;
-  prevBtn.innerHTML = `
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <polyline points="15 18 9 12 15 6"></polyline>
-    </svg>
-  `;
-  prevBtn.title = 'Trang trước';
-  prevBtn.addEventListener('click', async () => {
-    if (currentPage > 0) {
-      currentPage--;
-      await loadNotifications();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  });
-  container.appendChild(prevBtn);
-
-  // Danh sách các số trang
-  for (let i = 0; i < totalPages; i++) {
-    // Chỉ hiển thị tối đa 5 trang xung quanh trang hiện tại
-    if (totalPages > 7) {
-      if (i > 1 && i < pageNumber - 1) {
-        if (i === 2) {
-          const ellipsis = document.createElement('span');
-          ellipsis.className = 'pagination-btn';
-          ellipsis.textContent = '...';
-          container.appendChild(ellipsis);
-        }
-        continue;
-      }
-      if (i > pageNumber + 1 && i < totalPages - 2) {
-        if (i === pageNumber + 2) {
-          const ellipsis = document.createElement('span');
-          ellipsis.className = 'pagination-btn';
-          ellipsis.textContent = '...';
-          container.appendChild(ellipsis);
-        }
-        continue;
-      }
-    }
-
-    const pageBtn = document.createElement('button');
-    pageBtn.type = 'button';
-    pageBtn.className = `pagination-btn ${i === pageNumber ? 'pagination-btn--active' : ''}`;
-    pageBtn.textContent = String(i + 1);
-    pageBtn.addEventListener('click', async () => {
-      if (currentPage !== i) {
-        currentPage = i;
-        await loadNotifications();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-    });
-    container.appendChild(pageBtn);
-  }
-
-  // Nút Trang sau (Next)
-  const nextBtn = document.createElement('button');
-  nextBtn.type = 'button';
-  nextBtn.className = 'pagination-btn';
-  nextBtn.disabled = !hasNext;
-  nextBtn.innerHTML = `
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <polyline points="9 18 15 12 9 6"></polyline>
-    </svg>
-  `;
-  nextBtn.title = 'Trang tiếp';
-  nextBtn.addEventListener('click', async () => {
-    if (currentPage < totalPages - 1) {
-      currentPage++;
-      await loadNotifications();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  });
-  container.appendChild(nextBtn);
 }

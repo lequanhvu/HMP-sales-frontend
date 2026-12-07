@@ -12,6 +12,7 @@ import { toast } from '../components/toast.js';
 import { storage } from '../utils/storage.js';
 import { authState } from '../auth/auth.state.js';
 import { showLogoutConfirm, showConfirmModal } from '../components/confirm-modal.js';
+import { renderPagination as renderSharedPagination } from '../components/pagination.js';
 
 // Trạng thái tìm kiếm & phân trang
 let filterState = {
@@ -302,62 +303,20 @@ function renderPagination(meta) {
   const container = document.getElementById('orders-pagination');
   if (!container) return;
 
-  if (!meta || meta.totalPages <= 1) {
+  if (!meta || (meta.totalPages || 0) <= 1) {
+    container.replaceChildren();
     container.classList.add('hidden');
     return;
   }
 
+  renderSharedPagination(container, meta, {
+    currentPage: meta.page ?? filterState.page,
+    onPageChange: async (nextPage) => {
+      filterState.page = nextPage;
+      await loadOrders();
+    }
+  });
   container.classList.remove('hidden');
-  container.replaceChildren();
-
-  const currentPage = meta.page; // 0-indexed
-  const total = meta.totalPages;
-
-  // Nút Trước
-  const btnPrev = document.createElement('button');
-  btnPrev.type = 'button';
-  btnPrev.className = 'pagination-btn';
-  btnPrev.disabled = currentPage === 0;
-  btnPrev.textContent = '←';
-  btnPrev.setAttribute('aria-label', 'Trang trước');
-  btnPrev.addEventListener('click', async () => {
-    if (filterState.page > 0) {
-      filterState.page -= 1;
-      await loadOrders();
-    }
-  });
-  container.appendChild(btnPrev);
-
-  // Các số trang
-  for (let i = 0; i < total; i++) {
-    const btnPage = document.createElement('button');
-    btnPage.type = 'button';
-    btnPage.className = 'pagination-btn';
-    if (i === currentPage) {
-      btnPage.classList.add('pagination-btn--active');
-    }
-    btnPage.textContent = String(i + 1); // 1-indexed UI
-    btnPage.addEventListener('click', async () => {
-      filterState.page = i;
-      await loadOrders();
-    });
-    container.appendChild(btnPage);
-  }
-
-  // Nút Sau
-  const btnNext = document.createElement('button');
-  btnNext.type = 'button';
-  btnNext.className = 'pagination-btn';
-  btnNext.disabled = currentPage >= total - 1;
-  btnNext.textContent = '→';
-  btnNext.setAttribute('aria-label', 'Trang sau');
-  btnNext.addEventListener('click', async () => {
-    if (filterState.page < total - 1) {
-      filterState.page += 1;
-      await loadOrders();
-    }
-  });
-  container.appendChild(btnNext);
 }
 
 /* ==========================================================================

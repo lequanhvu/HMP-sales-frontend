@@ -358,6 +358,8 @@ function initManageActions() {
         message: isActive ? `Khóa sản phẩm "${productData.productName}"?` : `Mở khóa sản phẩm "${productData.productName}"?`,
         confirmText: isActive ? 'Khóa' : 'Mở khóa',
         cancelText: 'Hủy',
+        type: isActive ? 'danger' : 'success',
+        icon: isActive ? 'lock' : 'unlock',
         onConfirm: async () => {
           if (isActive) {
             await managerProductApi.lockProduct(productId);

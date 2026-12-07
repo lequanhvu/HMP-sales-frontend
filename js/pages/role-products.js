@@ -14,6 +14,7 @@ import { managerProductApi } from '../api/manager-product.api.js';
 import { client } from '../api/client.js';
 import { formatVnd } from '../utils/format.js';
 import { debounce } from '../utils/debounce.js';
+import { renderPagination as renderSharedPagination } from '../components/pagination.js';
 import { translateSearchType } from '../utils/i18n.js';
 import { toast } from '../components/toast.js';
 import { showConfirmModal } from '../components/confirm-modal.js';
@@ -358,6 +359,8 @@ async function handleToggleLockCategory() {
       : `Bạn có chắc muốn khóa danh mục "${name}"?`,
     confirmText: isLocked ? 'Mở khóa' : 'Khóa',
     cancelText: 'Hủy',
+    type: isLocked ? 'success' : 'danger',
+    icon: isLocked ? 'unlock' : 'lock',
     onConfirm: async () => {
       try {
         if (isLocked) {
@@ -375,6 +378,8 @@ async function handleToggleLockCategory() {
             message: `${err.message} Bạn có muốn khóa bắt buộc (bao gồm danh mục con và sản phẩm bên trong) không?`,
             confirmText: 'Khóa tất cả',
             cancelText: 'Hủy',
+            type: 'danger',
+            icon: 'lock',
             onConfirm: async () => {
               await managerProductApi.lockCategory(selectedCategoryId, true);
               toast.success('Đã khóa danh mục và toàn bộ cây con.');
@@ -535,33 +540,14 @@ function renderStateTemplate(tplId, container, errorMsg = null) {
 }
 
 function renderPagination(meta, container) {
-  if (!container || !meta || (meta.totalPages || 0) <= 1) return;
-  const tpl = document.getElementById('pagination-btn-template');
-  if (!tpl) return;
-
-  const fragment = document.createDocumentFragment();
-  const makeBtn = (label, page, disabled, active) => {
-    const clone = tpl.content.cloneNode(true);
-    const btn = clone.querySelector('.pagination-btn');
-    btn.textContent = label;
-    btn.disabled = disabled;
-    if (active) btn.classList.add('pagination-btn--active');
-    if (!disabled && !active) {
-      btn.addEventListener('click', async () => {
-        currentPage = page;
-        await loadProducts();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      });
+  renderSharedPagination(container, meta, {
+    currentPage,
+    onPageChange: async (nextPage) => {
+      currentPage = nextPage;
+      await loadProducts();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-    return clone;
-  };
-
-  fragment.appendChild(makeBtn('‹', currentPage - 1, currentPage === 0, false));
-  for (let i = 0; i < meta.totalPages; i++) {
-    fragment.appendChild(makeBtn(String(i + 1), i, false, i === currentPage));
-  }
-  fragment.appendChild(makeBtn('›', currentPage + 1, currentPage >= meta.totalPages - 1, false));
-  container.replaceChildren(fragment);
+  });
 }
 
 async function handleToggleLockProduct(productId, productName, isCurrentlyActive) {
@@ -572,6 +558,8 @@ async function handleToggleLockProduct(productId, productName, isCurrentlyActive
       : `Mở khóa lại sản phẩm "${productName}" để hiển thị cho khách hàng?`,
     confirmText: isCurrentlyActive ? 'Khóa' : 'Mở khóa',
     cancelText: 'Hủy',
+    type: isCurrentlyActive ? 'danger' : 'success',
+    icon: isCurrentlyActive ? 'lock' : 'unlock',
     onConfirm: async () => {
       try {
         if (isCurrentlyActive) {

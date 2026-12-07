@@ -61,6 +61,12 @@
   box-shadow: 0 4px 12px rgba(19, 81, 180, 0.15);
 }
 
+.confirm-modal__icon-wrap--success {
+  background-color: #dcfce7;
+  color: #16a34a;
+  box-shadow: 0 4px 12px rgba(22, 163, 74, 0.15);
+}
+
 .confirm-modal__title {
   font-size: 1.15rem;
   font-weight: 700;
@@ -127,4 +133,14 @@
 .confirm-modal__btn--primary:hover {
   background-color: var(--color-primary-hover, #0c3e8e);
   box-shadow: 0 4px 12px rgba(12, 62, 142, 0.35);
+}
+
+.confirm-modal__btn--success {
+  background-color: #16a34a;
+  color: #ffffff;
+}
+
+.confirm-modal__btn--success:hover {
+  background-color: #15803d;
+  box-shadow: 0 4px 12px rgba(22, 163, 74, 0.28);
 }
