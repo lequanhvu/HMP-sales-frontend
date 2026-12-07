@@ -53,8 +53,40 @@ export async function initRoleProductsPage({ authGuard }) {
   await Promise.all([
     loadBrands(),
     loadCategorySidebar(),
+    loadProductStats(),
     loadProducts()
   ]);
+
+  const editIdParam = urlParams.get('editId');
+  if (editIdParam) {
+    const cleanUrl = new URL(window.location.href);
+    cleanUrl.searchParams.delete('editId');
+    window.history.replaceState({}, '', cleanUrl.toString());
+    await openEditProductModal(parseInt(editIdParam, 10));
+  }
+}
+
+async function loadProductStats() {
+  try {
+    const [activeRes, lockedRes, featuredRes] = await Promise.all([
+      getProducts({ status: 'ACTIVE', page: 0, size: 1 }),
+      getProducts({ status: 'INACTIVE', page: 0, size: 1 }),
+      managerProductApi.getFeaturedProducts().catch(() => [])
+    ]);
+
+    const activeCount = Number(activeRes?.meta?.totalElements ?? 0);
+    const lockedCount = Number(lockedRes?.meta?.totalElements ?? 0);
+    const featuredCount = Array.isArray(featuredRes) ? featuredRes.length : 0;
+
+    const totalEl = document.getElementById('stat-total-products');
+    const lockedEl = document.getElementById('stat-locked-products');
+    const featuredEl = document.getElementById('stat-featured-products');
+    if (totalEl) totalEl.textContent = (activeCount + lockedCount).toLocaleString('vi-VN');
+    if (lockedEl) lockedEl.textContent = lockedCount.toLocaleString('vi-VN');
+    if (featuredEl) featuredEl.textContent = featuredCount.toLocaleString('vi-VN');
+  } catch {
+    /* Giữ mặc định 0 nếu chưa lấy được thống kê */
+  }
 }
 
 async function loadBrands() {
@@ -253,12 +285,12 @@ function flattenCategories(nodes, depth) {
   });
 }
 
-function buildCategoryNode(cat) {
+function buildCategoryNode(cat, depth = 0) {
   const id = cat.id || cat.categoryId;
   const name = cat.categoryName || cat.name;
   const hasChildren = Array.isArray(cat.children) && cat.children.length > 0;
 
-  if (hasChildren) {
+  if (hasChildren || depth === 0) {
     const tpl = document.getElementById('cat-parent-template');
     if (!tpl) return null;
     const clone = tpl.content.cloneNode(true);
@@ -266,14 +298,22 @@ function buildCategoryNode(cat) {
     btn.dataset.catId = String(id);
     clone.querySelector('.cat-tree__parent-name').textContent = name;
 
+    const toggleIcon = clone.querySelector('.cat-tree__toggle-icon');
     const childrenUl = clone.querySelector('.cat-tree__children');
-    cat.children.forEach(child => {
-      const childNode = buildCategoryNode(child);
-      if (childNode) childrenUl.appendChild(childNode);
-    });
+
+    if (hasChildren) {
+      cat.children.forEach(child => {
+        const childNode = buildCategoryNode(child, depth + 1);
+        if (childNode) childrenUl.appendChild(childNode);
+      });
+    } else {
+      btn.classList.add('cat-tree__parent-btn--leaf');
+      toggleIcon?.classList.add('hidden');
+      childrenUl?.remove();
+    }
 
     btn.addEventListener('click', async (e) => {
-      if (e.target.closest('.cat-tree__toggle-icon')) {
+      if (hasChildren && e.target.closest('.cat-tree__toggle-icon')) {
         btn.classList.toggle('cat-tree__parent-btn--expanded');
         childrenUl.classList.toggle('cat-tree__children--open');
         return;
@@ -333,7 +373,12 @@ function updateCategoryActionButtons() {
   if (lockBtn) {
     lockBtn.disabled = !hasSelected;
     const isLocked = selectedCategoryObj?.status === 'LOCKED';
-    lockBtn.textContent = isLocked ? 'Mở khóa' : 'Khóa';
+    const labelEl = lockBtn.querySelector('.btn-label');
+    if (labelEl) labelEl.textContent = isLocked ? 'Mở khóa' : 'Khóa';
+    lockBtn.classList.toggle('cat-sidebar-manage__btn--lock', !isLocked);
+    lockBtn.classList.toggle('cat-sidebar-manage__btn--unlock', isLocked);
+    lockBtn.querySelector('.icon-lock')?.classList.toggle('hidden', isLocked);
+    lockBtn.querySelector('.icon-unlock')?.classList.toggle('hidden', !isLocked);
   }
   if (delBtn) delBtn.disabled = !hasSelected;
 }
@@ -510,9 +555,12 @@ async function loadProducts() {
       const lockBtn = clone.querySelector('[data-action="toggle-lock"]');
       const deleteBtn = clone.querySelector('[data-action="delete"]');
 
-      lockBtn.textContent = isActive ? 'Khóa' : 'Mở khóa';
+      const lockLabel = lockBtn.querySelector('.btn-label');
+      if (lockLabel) lockLabel.textContent = isActive ? 'Khóa' : 'Mở khóa';
       lockBtn.classList.toggle('role-card-btn--lock', isActive);
       lockBtn.classList.toggle('role-card-btn--unlock', !isActive);
+      lockBtn.querySelector('.icon-lock')?.classList.toggle('hidden', !isActive);
+      lockBtn.querySelector('.icon-unlock')?.classList.toggle('hidden', isActive);
 
       editBtn.addEventListener('click', () => openEditProductModal(productId));
       lockBtn.addEventListener('click', () => handleToggleLockProduct(productId, item.productName, isActive));
@@ -569,7 +617,7 @@ async function handleToggleLockProduct(productId, productName, isCurrentlyActive
           await managerProductApi.unlockProduct(productId);
           toast.success('Đã mở khóa sản phẩm.');
         }
-        await loadProducts();
+        await Promise.all([loadProductStats(), loadProducts()]);
       } catch (err) {
         toast.error(err.message || 'Không thể cập nhật trạng thái sản phẩm.');
       }
@@ -587,7 +635,7 @@ async function handleDeleteProduct(productId, productName) {
       try {
         await managerProductApi.deleteProduct(productId);
         toast.success('Đã xóa sản phẩm.');
-        await loadProducts();
+        await Promise.all([loadProductStats(), loadProducts()]);
       } catch (err) {
         toast.error(err.message || 'Không thể xóa sản phẩm.');
       }
@@ -655,7 +703,7 @@ function initProductModal() {
         toast.success('Đã thêm sản phẩm mới.');
       }
       closeModal(modal);
-      await loadProducts();
+      await Promise.all([loadProductStats(), loadProducts()]);
     } catch (err) {
       toast.error(err.message || 'Không thể lưu sản phẩm.');
     } finally {
@@ -749,7 +797,6 @@ function initCategoryModal() {
     const submitBtn = document.getElementById('category-modal-submit');
     const parentId = document.getElementById('cat-parent-id').value;
     const categoryName = document.getElementById('cat-name').value.trim();
-    const displayOrder = parseInt(document.getElementById('cat-display-order').value || '0', 10);
 
     if (!categoryName) {
       toast.warning('Vui lòng nhập tên danh mục.');
@@ -759,13 +806,13 @@ function initCategoryModal() {
     try {
       submitBtn.disabled = true;
       if (editingCategoryId) {
-        await managerProductApi.updateCategory(editingCategoryId, { categoryName, displayOrder });
+        await managerProductApi.updateCategory(editingCategoryId, { categoryName });
         toast.success('Đã cập nhật danh mục.');
       } else if (parentId) {
-        await managerProductApi.createChildCategory(parentId, { categoryName, displayOrder });
+        await managerProductApi.createChildCategory(parentId, { categoryName });
         toast.success('Đã tạo danh mục con.');
       } else {
-        await managerProductApi.createRootCategory({ categoryName, displayOrder });
+        await managerProductApi.createRootCategory({ categoryName });
         toast.success('Đã tạo danh mục gốc.');
       }
       closeModal(modal);
@@ -787,13 +834,11 @@ function openCategoryModal(catObj) {
   if (editingCategoryId) {
     parentGroup?.classList.add('hidden');
     document.getElementById('cat-name').value = catObj.categoryName || catObj.name || '';
-    document.getElementById('cat-display-order').value = String(catObj.displayOrder ?? 0);
   } else {
     parentGroup?.classList.remove('hidden');
     populateSelectOptions(parentSelect, flatCategories, 'id', 'name', '-- Danh mục gốc --');
     if (selectedCategoryId) parentSelect.value = String(selectedCategoryId);
     document.getElementById('cat-name').value = '';
-    document.getElementById('cat-display-order').value = '0';
   }
 
   openModal(document.getElementById('category-form-modal'));

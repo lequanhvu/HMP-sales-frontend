@@ -6,6 +6,22 @@ import { client } from './client.js';
 
 export const managerProductApi = {
   /**
+   * Lấy chi tiết sản phẩm (bao gồm cả ACTIVE và INACTIVE)
+   * GET /api/v1/manager/products/{productId}
+   */
+  getProductDetail(productId) {
+    return client.get(`/manager/products/${productId}`);
+  },
+
+  /**
+   * Lấy danh sách sản phẩm nổi bật
+   * GET /api/v1/manager/featured-products
+   */
+  getFeaturedProducts() {
+    return client.get('/manager/featured-products');
+  },
+
+  /**
    * Lấy danh sách sản phẩm trong danh mục (bao gồm cả ACTIVE và INACTIVE)
    * GET /api/v1/manager/categories/{categoryId}/products
    */

@@ -371,6 +371,76 @@
   }
 }
 
+/* Top bar & nút hành động quản trị (Admin/Manager product-detail) */
+.role-detail-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.role-detail-topbar .breadcrumb {
+  margin-bottom: 0;
+}
+
+.role-detail-topbar__back-btn {
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.role-detail-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border: 1px solid transparent;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.role-detail-btn--edit {
+  background-color: #eff6ff;
+  color: #1d4ed8;
+  border-color: #bfdbfe;
+}
+
+.role-detail-btn--edit:hover {
+  background-color: #dbeafe;
+}
+
+.role-detail-btn--lock {
+  background-color: #fffbeb;
+  color: #b45309;
+  border-color: #fde68a;
+}
+
+.role-detail-btn--lock:hover {
+  background-color: #fef3c7;
+}
+
+.role-detail-btn--unlock {
+  background-color: #f0fdf4;
+  color: #15803d;
+  border-color: #bbf7d0;
+}
+
+.role-detail-btn--unlock:hover {
+  background-color: #dcfce7;
+}
+
+.role-detail-btn--delete {
+  background-color: #fef2f2;
+  color: #b91c1c;
+  border-color: #fecaca;
+}
+
+.role-detail-btn--delete:hover {
+  background-color: #fee2e2;
+}
+
 .product-input-row {
   display: flex;
   align-items: center;

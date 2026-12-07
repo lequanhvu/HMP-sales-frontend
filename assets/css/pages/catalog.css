@@ -281,6 +281,16 @@
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
 }
 
+.cat-tree__parent-btn--leaf {
+  color: #64748b;
+  font-weight: 500;
+}
+
+.cat-tree__parent-btn--leaf.cat-tree__parent-btn--active {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
 .cat-tree__toggle-icon {
   display: inline-flex;
   align-items: center;

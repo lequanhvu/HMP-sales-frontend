@@ -52,7 +52,7 @@ async function loadProduct(productId) {
 
   try {
     const [detail, colors] = await Promise.all([
-      getProductDetail(productId),
+      managerProductApi.getProductDetail(productId).catch(() => getProductDetail(productId)),
       getActiveColors().catch(() => [])
     ]);
     productData = detail;
@@ -191,18 +191,30 @@ function selectVariant(v) {
   renderColorsForVariant(v);
 }
 
+function getPriceEntries(prices) {
+  if (!prices) return [];
+  if (Array.isArray(prices)) {
+    return prices.map(p => [p.unitName || `Đơn vị #${p.unitId}`, p.price]);
+  }
+  if (typeof prices === 'object') {
+    return Object.entries(prices);
+  }
+  return [];
+}
+
 function updatePriceDisplay(v) {
   const amountEl = document.getElementById('product-price-amount');
   const unitEl = document.getElementById('product-price-unit');
-  const prices = v?.prices || productData?.prices || [];
-  const firstPrice = Array.isArray(prices) && prices.length > 0 ? prices[0] : null;
+  const entries = getPriceEntries(v?.prices || productData?.prices)
+    .filter(([, price]) => price !== null && price !== undefined);
+  const preferred = entries.find(([unit]) => /^m(é|e)t$|^m$/i.test(String(unit).trim())) || entries[0];
 
-  if (!firstPrice || firstPrice.price === null || firstPrice.price === undefined) {
+  if (!preferred || productData?.priceVisible === false) {
     amountEl.textContent = 'Liên hệ báo giá';
     unitEl.textContent = '';
   } else {
-    amountEl.textContent = formatVnd(firstPrice.price);
-    unitEl.textContent = firstPrice.unitName ? `/ ${firstPrice.unitName}` : '';
+    amountEl.textContent = formatVnd(preferred[1]);
+    unitEl.textContent = preferred[0] ? `/ ${preferred[0]}` : '';
   }
 }
 
@@ -225,9 +237,9 @@ function renderColorsForVariant(v) {
     const dot = clone.querySelector('.color-swatch-btn__dot');
     const nameEl = clone.querySelector('.color-swatch-btn__name');
 
-    const colorName = c.colorName || c.name || 'Màu chuẩn';
+    const colorName = typeof c === 'string' ? c : (c.colorName || c.name || 'Màu chuẩn');
     const matched = activeColorsMap.get(colorName.trim().toLowerCase());
-    const imgUrl = c.imageUrl || matched?.imageUrl;
+    const imgUrl = (typeof c === 'object' && c?.imageUrl) || matched?.imageUrl;
 
     nameEl.textContent = colorName;
     if (imgUrl) {
@@ -261,14 +273,16 @@ function renderPriceTable() {
     return;
   }
 
-  const unitSet = new Map();
+  const unitList = [];
   variants.forEach(v => {
-    (v.prices || []).forEach(p => {
-      if (p.unitId || p.unitName) unitSet.set(p.unitId || p.unitName, p.unitName || `Đơn vị #${p.unitId}`);
+    getPriceEntries(v.prices).forEach(([unitName]) => {
+      if (unitName && !unitList.includes(unitName)) {
+        unitList.push(unitName);
+      }
     });
   });
 
-  if (variants.length === 0 || unitSet.size === 0) {
+  if (variants.length === 0 || unitList.length === 0) {
     msgEl.textContent = 'Chưa có bảng giá chi tiết cho sản phẩm này.';
     msgEl.classList.remove('hidden');
     wrapEl.classList.add('hidden');
@@ -279,8 +293,8 @@ function renderPriceTable() {
   const rowTpl = document.getElementById('price-row-template');
   const cellTpl = document.getElementById('price-cell-template');
 
-  const unitEntries = Array.from(unitSet.entries());
-  unitEntries.forEach(([, uName]) => {
+  headEl.querySelectorAll('.price-table__unit').forEach(el => el.remove());
+  unitList.forEach((uName) => {
     const thClone = headTpl.content.cloneNode(true);
     thClone.querySelector('.price-table__unit').textContent = uName;
     headEl.appendChild(thClone);
@@ -292,11 +306,12 @@ function renderPriceTable() {
     const tr = rowClone.querySelector('.price-table__row');
     rowClone.querySelector('.price-table__variant').textContent = [v.thickness, v.typeValue].filter(Boolean).join(' - ') || v.variantCode || 'Biến thể';
 
-    unitEntries.forEach(([uId, uName]) => {
+    const priceMap = new Map(getPriceEntries(v.prices));
+    unitList.forEach((uName) => {
       const cellClone = cellTpl.content.cloneNode(true);
-      const pObj = (v.prices || []).find(p => (p.unitId || p.unitName) === uId || p.unitName === uName);
-      cellClone.querySelector('.price-table__cell').textContent = pObj && pObj.price !== null && pObj.price !== undefined
-        ? formatVnd(pObj.price)
+      const priceVal = priceMap.get(uName);
+      cellClone.querySelector('.price-table__cell').textContent = priceVal !== null && priceVal !== undefined
+        ? formatVnd(priceVal)
         : 'Liên hệ báo giá';
       tr.appendChild(cellClone);
     });
@@ -314,7 +329,7 @@ function renderColorPalette() {
   const uniqueColors = new Map();
   (productData?.variants || []).forEach(v => {
     (v.colors || []).forEach(c => {
-      const key = (c.colorName || c.name || '').trim();
+      const key = (typeof c === 'string' ? c : (c.colorName || c.name || '')).trim();
       if (key && !uniqueColors.has(key)) uniqueColors.set(key, c);
     });
   });
@@ -332,7 +347,7 @@ function renderColorPalette() {
     const dot = clone.querySelector('.color-palette__dot');
     clone.querySelector('.color-palette__name').textContent = name;
     const matched = activeColorsMap.get(name.toLowerCase());
-    const imgUrl = c.imageUrl || matched?.imageUrl;
+    const imgUrl = (typeof c === 'object' && c?.imageUrl) || matched?.imageUrl;
     if (imgUrl) {
       img.src = imgUrl;
       img.classList.remove('hidden');
@@ -345,13 +360,23 @@ function renderColorPalette() {
 }
 
 function initManageActions() {
+  const editBtn = document.getElementById('btn-role-edit-product');
   const lockBtn = document.getElementById('btn-role-toggle-lock');
   const deleteBtn = document.getElementById('btn-role-delete-product');
   const productId = productData.id || productData.productId;
   const isActive = (productData.status || 'ACTIVE').toUpperCase() === 'ACTIVE';
 
+  editBtn?.addEventListener('click', () => {
+    window.location.href = `./products.html?editId=${productId}`;
+  });
+
   if (lockBtn) {
-    lockBtn.textContent = isActive ? 'Khóa sản phẩm' : 'Mở khóa sản phẩm';
+    const labelEl = lockBtn.querySelector('.btn-label');
+    if (labelEl) labelEl.textContent = isActive ? 'Khóa sản phẩm' : 'Mở khóa sản phẩm';
+    lockBtn.classList.toggle('role-detail-btn--lock', isActive);
+    lockBtn.classList.toggle('role-detail-btn--unlock', !isActive);
+    lockBtn.querySelector('.icon-lock')?.classList.toggle('hidden', !isActive);
+    lockBtn.querySelector('.icon-unlock')?.classList.toggle('hidden', isActive);
     lockBtn.addEventListener('click', () => {
       showConfirmModal({
         title: isActive ? 'Khóa sản phẩm' : 'Mở khóa sản phẩm',
