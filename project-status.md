@@ -1,6 +1,6 @@
 # Project Status — Sales Website Frontend
 
-> Last updated: 2026-12-06 | By: @antigravity | Session: #36
+> Last updated: 2026-12-08 | By: @antigravity | Session: #37
 >
 > AI: update this file at the end of every session when asked.
 > Follow this exact format. Preserve full milestone checklists and project specifications.
@@ -8,6 +8,15 @@
 ---
 
 ## Completed
+- ✅ **Xây Dựng Trang Thêm / Cập Nhật Sản Phẩm Toàn Diện Dùng Chung Cho Admin & Manager (Session #37 - Completed)**:
+  - **Trang mới [`pages/product/form.html`](file:///d:/HMP/sales-frontend/pages/product/form.html), [`assets/css/pages/role-product-form.css`](file:///d:/HMP/sales-frontend/assets/css/pages/role-product-form.css), [`js/pages/role-product-form.js`](file:///d:/HMP/sales-frontend/js/pages/role-product-form.js)**:
+    - Dùng chung cho cả `ADMIN` và `MANAGER` thông qua `requireStaffAuth()` trong [`auth.guard.js`](file:///d:/HMP/sales-frontend/js/auth/auth.guard.js) và tự động nạp Header/Breadcrumb theo vai trò trong [`component-loader.js`](file:///d:/HMP/sales-frontend/js/components/component-loader.js).
+    - Hỗ trợ đầy đủ 3 khu vực: Thông tin cơ bản & Phân loại (`categoryId`, `productName`, `productTypeId`, `brandId`, `description`, công tắc *"Thêm vào danh sách nổi bật"*), Hình ảnh Cloudflare R2 (1 ảnh đại diện + tối đa 10 ảnh phụ), và Biến thể sản phẩm (bắt buộc ≥ 1 biến thể, phân trang tối đa 2 biến thể/trang qua `pagination.js` & `pagination.css`).
+    - Tối ưu UX: Searchable Combobox (nhập từ khóa lọc tiếng Việt không dấu + giới hạn chiều cao có thanh trượt) cho Danh mục, Loại sản phẩm kỹ thuật và Đơn vị tính; bỏ trường Mã biến thể trên UI; thêm ô tìm kiếm & giới hạn chiều cao danh sách Màu sắc áp dụng; chuyển Khổ rộng sang đơn vị `m`; thêm nút *"+ Thêm đơn giá"* mở modal overlay chọn đơn vị & nhập đơn giá VNĐ.
+    - Chế độ Tạo mới gửi 1 bước `multipart/form-data` (`variantsJson` + tệp ảnh); chế độ Cập nhật hỗ trợ lưu thông tin cơ bản (`PATCH`) và thao tác trực tiếp từng ảnh/biến thể (`POST`/`PATCH`/`DELETE`/`lock`/`unlock`).
+  - **Mở rộng API & Điều hướng**:
+    - Bổ sung các hàm API `getProductTypes`, upload/xóa ảnh, CRUD/khóa biến thể và sản phẩm nổi bật vào [`js/api/manager-product.api.js`](file:///d:/HMP/sales-frontend/js/api/manager-product.api.js).
+    - Gỡ bỏ modal sản phẩm cũ trên [`pages/admin/products.html`](file:///d:/HMP/sales-frontend/pages/admin/products.html) & [`pages/manager/products.html`](file:///d:/HMP/sales-frontend/pages/manager/products.html); cập nhật [`js/pages/role-products.js`](file:///d:/HMP/sales-frontend/js/pages/role-products.js) điều hướng sang `../product/form.html`.
 - ✅ **Nâng Cấp Giao Diện Cổng Admin & Quản Lý Đồng Bộ Chuẩn Khách Hàng (Session #36 - Completed)**:
   - **Tách Component Header Riêng cho Từng Role & Đồng Bộ Dropdown**:
     - Tạo riêng `pages/components/admin/header.html` (thay mục Cài đặt bằng icon bánh răng cưa sát bên chuông thông báo) và `pages/components/manager/header.html`, gỡ bỏ sidebar trái khỏi cả 2 role, đồng bộ dropdown Avatar có đầy đủ *Đăng xuất* như Khách hàng và thêm `<!-- </body> -->` tương thích Live Server.

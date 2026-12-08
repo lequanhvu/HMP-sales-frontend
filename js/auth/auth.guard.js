@@ -149,3 +149,20 @@ export async function requireManagerAuth(customRedirectPath = null) {
   }
   return true;
 }
+
+/**
+ * Kiểm tra xác thực quyền Nhân viên quản trị (Admin hoặc Manager) và trả về thông tin user.
+ * @returns {Promise<{role: string, id?: number, fullName?: string}|null>}
+ */
+export async function requireStaffAuth(customRedirectPath = null) {
+  const isAuth = await requireCustomerAuth(customRedirectPath);
+  if (!isAuth) return null;
+
+  const user = authState.getCurrentUser();
+  const role = (user?.role || '').toUpperCase();
+  if (role !== 'ADMIN' && role !== 'MANAGER') {
+    window.location.href = '../../index.html';
+    return null;
+  }
+  return user;
+}

@@ -399,8 +399,8 @@ function renderVariants(variants) {
     const titleEl = clone.querySelector('.variant-btn__title');
     const subTitleEl = clone.querySelector('.variant-btn__subtitle');
 
-    titleEl.textContent = variant.thickness ? `${variant.thickness} mm` : (variant.variantName || 'Quy cách');
-    subTitleEl.textContent = variant.typeValue || variant.variantCode || 'Tiêu chuẩn';
+    titleEl.textContent = variant.variantName || (variant.thickness ? `${variant.thickness} mm` : 'Quy cách');
+    subTitleEl.textContent = variant.typeValue || variant.variantCode || '';
 
     if (index === 0) {
       btn.classList.add('variant-btn--active');
@@ -437,16 +437,30 @@ function onVariantChanged(variant) {
  *
  * @param {Object|null} variant - Biến thể đang chọn (null nếu sản phẩm chưa có biến thể)
  */
-function renderVariantSpecs(variant) {
-  const specThickness = document.getElementById('spec-thickness');
-  const specWidth = document.getElementById('spec-width');
-  const specTypeValue = document.getElementById('spec-type-value');
-  const specVariantCode = document.getElementById('spec-variant-code');
+function setSpecRow(cellId, value) {
+  const cell = document.getElementById(cellId);
+  const row = cell?.closest('tr');
+  const hasVal = value !== null && value !== undefined && String(value).trim() !== '' && String(value).trim() !== '-';
+  if (cell) cell.textContent = hasVal ? String(value) : '';
+  if (row) row.classList.toggle('hidden', !hasVal);
+}
 
-  if (specThickness) specThickness.textContent = variant ? formatMillimeter(variant.thickness) : EMPTY_VALUE;
-  if (specWidth) specWidth.textContent = variant ? formatMillimeter(variant.width) : EMPTY_VALUE;
-  if (specTypeValue) specTypeValue.textContent = variant && variant.typeValue ? variant.typeValue : EMPTY_VALUE;
-  if (specVariantCode) specVariantCode.textContent = variant && variant.variantCode ? variant.variantCode : EMPTY_VALUE;
+function refreshSpecsTableVisibility() {
+  const table = document.querySelector('#tab-specs .specs-table');
+  const msgEl = document.getElementById('specs-table-message');
+  if (!table) return;
+  const visibleRows = table.querySelectorAll('tbody tr:not(.hidden)');
+  const isEmpty = visibleRows.length === 0;
+  table.classList.toggle('hidden', isEmpty);
+  if (msgEl) msgEl.classList.toggle('hidden', !isEmpty);
+}
+
+function renderVariantSpecs(variant) {
+  setSpecRow('spec-thickness', variant?.thickness ? formatMillimeter(variant.thickness) : null);
+  setSpecRow('spec-width', variant?.width ? `${variant.width} m` : null);
+  setSpecRow('spec-type-value', variant?.typeValue || null);
+  setSpecRow('spec-variant-code', variant?.variantCode || null);
+  refreshSpecsTableVisibility();
 }
 
 /**
@@ -1113,21 +1127,28 @@ function initActions() {
  */
 function renderDescription(product) {
   const descEl = document.getElementById('product-description-content');
-  if (descEl && product.description) {
+  if (descEl) {
     descEl.replaceChildren();
-    const paragraphs = product.description.split('\n').filter(p => p.trim().length > 0);
-    paragraphs.forEach(p => {
+    const rawDesc = (product.description || '').trim();
+    if (rawDesc) {
+      const paragraphs = rawDesc.split('\n').filter(p => p.trim().length > 0);
+      paragraphs.forEach(p => {
+        const pEl = document.createElement('p');
+        pEl.className = 'product-tab-paragraph';
+        pEl.textContent = p;
+        descEl.appendChild(pEl);
+      });
+    } else {
       const pEl = document.createElement('p');
       pEl.className = 'product-tab-paragraph';
-      pEl.textContent = p;
+      pEl.textContent = 'Chưa có mô tả chi tiết cho sản phẩm này.';
       descEl.appendChild(pEl);
-    });
+    }
   }
 
-  const specBrand = document.getElementById('spec-brand');
-  const specCategory = document.getElementById('spec-category');
-  if (specBrand) specBrand.textContent = product.brandName || 'Chính hãng';
-  if (specCategory) specCategory.textContent = product.categoryName || 'Tôn sóng lợp mái';
+  setSpecRow('spec-brand', product.brandName || null);
+  setSpecRow('spec-category', product.categoryName || null);
+  refreshSpecsTableVisibility();
 }
 
 /**

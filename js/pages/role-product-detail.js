@@ -106,8 +106,9 @@ function renderProductInfo() {
   document.getElementById('product-title').textContent = name;
   document.getElementById('product-category-text').textContent = category;
 
-  document.getElementById('spec-brand').textContent = brand;
-  document.getElementById('spec-category').textContent = category;
+  setSpecRow('spec-brand', productData.brandName || null);
+  setSpecRow('spec-category', productData.categoryName || null);
+  refreshSpecsTableVisibility();
 
   const descEl = document.getElementById('product-description-content');
   if (descEl) {
@@ -167,7 +168,7 @@ function renderVariants() {
   variants.forEach((v, idx) => {
     const clone = tpl.content.cloneNode(true);
     const btn = clone.querySelector('.variant-btn');
-    clone.querySelector('.variant-btn__title').textContent = v.thickness ? `${v.thickness}` : (v.variantCode || `Biến thể #${idx + 1}`);
+    clone.querySelector('.variant-btn__title').textContent = v.variantName || (v.thickness ? `${v.thickness} mm` : (v.variantCode || `Biến thể #${idx + 1}`));
     clone.querySelector('.variant-btn__subtitle').textContent = v.typeValue || '';
     if (idx === 0) btn.classList.add('variant-btn--active');
     btn.addEventListener('click', () => {
@@ -181,12 +182,31 @@ function renderVariants() {
   selectVariant(variants[0]);
 }
 
+function setSpecRow(cellId, value) {
+  const cell = document.getElementById(cellId);
+  const row = cell?.closest('tr');
+  const hasVal = value !== null && value !== undefined && String(value).trim() !== '' && String(value).trim() !== '-';
+  if (cell) cell.textContent = hasVal ? String(value) : '';
+  if (row) row.classList.toggle('hidden', !hasVal);
+}
+
+function refreshSpecsTableVisibility() {
+  const table = document.querySelector('#tab-specs .specs-table');
+  const msgEl = document.getElementById('specs-table-message');
+  if (!table) return;
+  const visibleRows = table.querySelectorAll('tbody tr:not(.hidden)');
+  const isEmpty = visibleRows.length === 0;
+  table.classList.toggle('hidden', isEmpty);
+  if (msgEl) msgEl.classList.toggle('hidden', !isEmpty);
+}
+
 function selectVariant(v) {
   selectedVariant = v;
-  document.getElementById('spec-thickness').textContent = v?.thickness || '-';
-  document.getElementById('spec-width').textContent = v?.width ? `${v.width} mm` : '-';
-  document.getElementById('spec-type-value').textContent = v?.typeValue || '-';
-  document.getElementById('spec-variant-code').textContent = v?.variantCode || '-';
+  setSpecRow('spec-thickness', v?.thickness ? `${v.thickness} mm` : null);
+  setSpecRow('spec-width', v?.width ? `${v.width} m` : null);
+  setSpecRow('spec-type-value', v?.typeValue || null);
+  setSpecRow('spec-variant-code', v?.variantCode || null);
+  refreshSpecsTableVisibility();
   updatePriceDisplay(v);
   renderColorsForVariant(v);
 }
@@ -304,7 +324,7 @@ function renderPriceTable() {
   variants.forEach(v => {
     const rowClone = rowTpl.content.cloneNode(true);
     const tr = rowClone.querySelector('.price-table__row');
-    rowClone.querySelector('.price-table__variant').textContent = [v.thickness, v.typeValue].filter(Boolean).join(' - ') || v.variantCode || 'Biến thể';
+    rowClone.querySelector('.price-table__variant').textContent = v.variantName || [v.thickness, v.typeValue].filter(Boolean).join(' - ') || v.variantCode || 'Biến thể';
 
     const priceMap = new Map(getPriceEntries(v.prices));
     unitList.forEach((uName) => {
@@ -367,7 +387,7 @@ function initManageActions() {
   const isActive = (productData.status || 'ACTIVE').toUpperCase() === 'ACTIVE';
 
   editBtn?.addEventListener('click', () => {
-    window.location.href = `./products.html?editId=${productId}`;
+    window.location.href = `../product/form.html?id=${encodeURIComponent(productId)}&returnTo=detail`;
   });
 
   if (lockBtn) {

@@ -663,16 +663,13 @@
   line-height: 1.7;
 }
 
-/* Thông báo trong tab (không có quyền xem giá / không có dữ liệu) */
+/* Thông báo trong tab (không có quyền xem giá / không có dữ liệu) — đồng bộ kiểu Mô tả sản phẩm */
 .tab-message {
   margin: 0;
-  padding: 0.9rem 1.1rem;
-  border-radius: var(--radius-md);
-  background-color: #fef3c7;
-  border: 1px solid #fde68a;
-  color: #92400e;
-  font-size: 0.9rem;
-  font-weight: 500;
+  padding: 0;
+  color: var(--color-text-muted, #64748b);
+  font-size: 0.95rem;
+  line-height: 1.7;
 }
 
 /* Bảng giá: hàng ngang là đơn vị tính, hàng dọc là biến thể sản phẩm */

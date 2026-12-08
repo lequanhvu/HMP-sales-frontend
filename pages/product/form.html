@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Thêm mới hoặc cập nhật thông tin sản phẩm tôn thép HMP">
+  <title>Quản Lý Sản Phẩm — Tôn Việt HMP</title>
+
+  <!-- CSS Lớp Nền tảng (Base) -->
+  <link rel="stylesheet" href="../../assets/css/base/variables.css">
+  <link rel="stylesheet" href="../../assets/css/base/reset.css">
+  <link rel="stylesheet" href="../../assets/css/base/global.css">
+
+  <!-- CSS Thành phần Dùng chung (Components) -->
+  <link rel="stylesheet" href="../../assets/css/components/button.css">
+  <link rel="stylesheet" href="../../assets/css/components/header.css?v=20261206_03">
+  <link rel="stylesheet" href="../../assets/css/components/footer.css">
+  <link rel="stylesheet" href="../../assets/css/components/pagination.css">
+  <link rel="stylesheet" href="../../assets/css/components/toast.css">
+  <link rel="stylesheet" href="../../assets/css/components/breadcrumb.css">
+  <link rel="stylesheet" href="../../assets/css/components/confirm-modal.css">
+
+  <!-- CSS Trang Form Sản phẩm -->
+  <link rel="stylesheet" href="../../assets/css/pages/role-product-form.css?v=20261209_02">
+</head>
+<body>
+
+  <!-- ==================== HEADER THEO VAI TRÒ ==================== -->
+  <div id="site-header" data-component="header" data-role="manager"></div>
+
+  <!-- ==================== NỘI DUNG CHÍNH ==================== -->
+  <main class="main-content p-form-page">
+    <div class="container">
+
+      <!-- Breadcrumb -->
+      <nav class="breadcrumb" id="p-form-breadcrumb" aria-label="Breadcrumb">
+        <a href="../manager/dashboard.html" class="breadcrumb__link" id="bc-dashboard-link">Quản lý</a>
+        <span class="breadcrumb__separator">/</span>
+        <a href="../manager/products.html" class="breadcrumb__link" id="bc-products-link">Quản lý sản phẩm</a>
+        <span class="breadcrumb__separator hidden" id="bc-detail-sep">/</span>
+        <a href="#" class="breadcrumb__link hidden" id="bc-detail-link">Chi tiết sản phẩm</a>
+        <span class="breadcrumb__separator">/</span>
+        <span class="breadcrumb__current" id="bc-current-title">Thêm sản phẩm mới</span>
+      </nav>
+
+      <!-- Banner Xanh Đồng Bộ -->
+      <section class="p-form-banner">
+        <div class="p-form-banner__left">
+          <div class="p-form-banner__icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+              <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+              <line x1="12" y1="22.08" x2="12" y2="12"></line>
+            </svg>
+          </div>
+          <div>
+            <h1 class="p-form-banner__title" id="p-form-title">Thêm sản phẩm mới</h1>
+            <p class="p-form-banner__subtitle" id="p-form-subtitle">Điền đầy đủ thông tin, loại sản phẩm, hình ảnh và biến thể tôn thép</p>
+          </div>
+        </div>
+        <div class="p-form-banner__actions">
+          <button type="button" id="btn-clear-draft" class="p-form-banner__clear-btn hidden">
+            Xóa bản nháp
+          </button>
+          <a href="../manager/products.html" id="btn-back-products" class="p-form-banner__back-btn">
+            <span>← Quay lại</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Trạng thái Loading -->
+      <div id="p-form-loading" class="p-form-loading hidden" aria-live="polite">
+        <div class="p-form-spinner"></div>
+        <p>Đang tải dữ liệu sản phẩm...</p>
+      </div>
+
+      <!-- Form Chính -->
+      <form id="product-main-form" class="p-form-layout" novalidate>
+
+        <!-- KHU VỰC 1: THÔNG TIN CƠ BẢN & PHÂN LOẠI -->
+        <section class="p-form-card">
+          <div class="p-form-card__header">
+            <h2 class="p-form-card__title">1. Thông tin cơ bản &amp; Phân loại</h2>
+            <span class="p-form-card__hint">Các trường có dấu <span class="p-form-required">*</span> là bắt buộc</span>
+          </div>
+
+          <div class="p-form-grid">
+            <div class="p-form-group">
+              <label for="pf-category-search" class="p-form-label">
+                Danh mục <span class="p-form-required">*</span>
+              </label>
+              <div class="p-form-combobox" id="pf-category-combobox">
+                <input type="hidden" id="pf-category-id">
+                <div class="p-form-combobox__input-wrap">
+                  <input type="text" id="pf-category-search" class="p-form-control p-form-combobox__input"
+                         placeholder="Nhập từ khóa để tìm danh mục..." autocomplete="off">
+                  <button type="button" class="p-form-combobox__toggle" aria-label="Mở danh sách danh mục">▾</button>
+                </div>
+                <ul id="pf-category-list" class="p-form-combobox__list hidden" role="listbox"></ul>
+              </div>
+            </div>
+
+            <div class="p-form-group">
+              <label for="pf-product-type-search" class="p-form-label">
+                Loại sản phẩm kỹ thuật <span class="p-form-required">*</span>
+              </label>
+              <div class="p-form-combobox" id="pf-product-type-combobox">
+                <input type="hidden" id="pf-product-type-id">
+                <div class="p-form-combobox__input-wrap">
+                  <input type="text" id="pf-product-type-search" class="p-form-control p-form-combobox__input"
+                         placeholder="Nhập từ khóa để tìm loại sản phẩm..." autocomplete="off">
+                  <button type="button" class="p-form-combobox__toggle" aria-label="Mở danh sách loại sản phẩm">▾</button>
+                </div>
+                <ul id="pf-product-type-list" class="p-form-combobox__list hidden" role="listbox"></ul>
+              </div>
+              <p id="pf-product-type-note" class="p-form-help hidden"></p>
+            </div>
+
+            <div class="p-form-group p-form-group--full">
+              <label for="pf-product-name" class="p-form-label">
+                Tên sản phẩm <span class="p-form-required">*</span>
+              </label>
+              <input type="text" id="pf-product-name" class="p-form-control" maxlength="250"
+                     placeholder="VD: Tôn Hoa Sen 11 sóng vuông mạ màu" required>
+            </div>
+
+            <div class="p-form-group">
+              <label for="pf-brand-id" class="p-form-label">Thương hiệu</label>
+              <select id="pf-brand-id" class="p-form-control">
+                <option value="">-- Chọn thương hiệu (không bắt buộc) --</option>
+              </select>
+            </div>
+
+            <div class="p-form-group p-form-featured-box">
+              <label class="p-form-label">Sản phẩm nổi bật (Trang chủ)</label>
+              <div class="p-form-featured-row">
+                <label class="p-form-switch">
+                  <input type="checkbox" id="pf-is-featured">
+                  <span class="p-form-switch__label">Thêm vào danh sách nổi bật</span>
+                </label>
+                <div id="pf-featured-order-wrap" class="p-form-featured-order hidden">
+                  <label for="pf-featured-order" class="p-form-sub-label">Thứ tự:</label>
+                  <input type="number" id="pf-featured-order" class="p-form-control p-form-control--sm"
+                         min="0" step="1" value="1">
+                </div>
+              </div>
+            </div>
+
+            <div class="p-form-group p-form-group--full">
+              <label for="pf-description" class="p-form-label">Mô tả sản phẩm</label>
+              <textarea id="pf-description" class="p-form-control p-form-textarea" rows="4"
+                        placeholder="Nhập mô tả chi tiết về quy cách, ưu điểm, tiêu chuẩn kỹ thuật của sản phẩm..."></textarea>
+            </div>
+          </div>
+
+          <div id="pf-edit-basic-actions" class="p-form-section-actions hidden">
+            <button type="button" id="btn-save-basic-info" class="btn btn--primary">
+              Lưu thông tin cơ bản
+            </button>
+          </div>
+        </section>
+
+        <!-- KHU VỰC 2: HÌNH ẢNH SẢN PHẨM (CLOUDFLARE R2) -->
+        <section class="p-form-card">
+          <div class="p-form-card__header">
+            <h2 class="p-form-card__title">2. Hình ảnh sản phẩm</h2>
+            <span class="p-form-card__hint">Tối đa 1 ảnh đại diện và 10 ảnh phụ (JPEG, PNG, WEBP, GIF ≤ 5MB/ảnh)</span>
+          </div>
+
+          <div class="p-form-images-grid">
+            <!-- Ảnh đại diện -->
+            <div class="p-form-image-block">
+              <div class="p-form-image-block__top">
+                <h3 class="p-form-image-block__title">Ảnh đại diện (Tối đa 1 ảnh)</h3>
+                <label for="pf-primary-image-input" class="btn btn--outline btn--sm p-form-upload-label">
+                  Chọn ảnh đại diện
+                </label>
+                <input type="file" id="pf-primary-image-input" class="hidden"
+                       accept="image/jpeg,image/png,image/webp,image/gif">
+              </div>
+              <div id="pf-primary-image-preview" class="p-form-primary-preview">
+                <p class="p-form-empty-hint">Chưa có ảnh đại diện</p>
+              </div>
+            </div>
+
+            <!-- Ảnh phụ -->
+            <div class="p-form-image-block">
+              <div class="p-form-image-block__top">
+                <h3 class="p-form-image-block__title">Ảnh phụ (Tối đa 10 ảnh)</h3>
+                <label for="pf-secondary-images-input" class="btn btn--outline btn--sm p-form-upload-label">
+                  + Thêm ảnh phụ
+                </label>
+                <input type="file" id="pf-secondary-images-input" class="hidden"
+                       accept="image/jpeg,image/png,image/webp,image/gif" multiple>
+              </div>
+              <div id="pf-secondary-images-grid" class="p-form-secondary-grid">
+                <p class="p-form-empty-hint">Chưa có ảnh phụ</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- KHU VỰC 3: BIẾN THỂ SẢN PHẨM (BẮT BUỘC >= 1, PHÂN TRANG 2/TRANG) -->
+        <section class="p-form-card">
+          <div class="p-form-card__header">
+            <div>
+              <h2 class="p-form-card__title">
+                3. Biến thể sản phẩm <span class="p-form-required">*</span>
+              </h2>
+              <p class="p-form-card__subhint">Sản phẩm bắt buộc phải có ít nhất 1 biến thể (hiển thị tối đa 2 biến thể mỗi trang)</p>
+            </div>
+            <button type="button" id="btn-add-variant" class="btn btn--outline btn--sm">
+              + Thêm biến thể
+            </button>
+          </div>
+
+          <div id="pf-variants-list" class="p-form-variants-list"></div>
+          <div id="pf-variants-pagination" class="pagination-list p-form-variants-pagination"></div>
+
+          <div id="pf-edit-variants-actions" class="p-form-section-actions hidden">
+            <button type="button" id="btn-save-all-variants" class="btn btn--primary">
+              Lưu danh sách biến thể
+            </button>
+          </div>
+        </section>
+
+        <!-- THANH HÀNH ĐỘNG CHÍNH (CHẾ ĐỘ TẠO MỚI) -->
+        <div id="pf-create-footer" class="p-form-footer-actions">
+          <a href="../manager/products.html" id="btn-cancel-create" class="btn btn--outline">Hủy bỏ</a>
+          <button type="submit" id="btn-submit-create" class="btn btn--primary btn--lg">
+            Tạo sản phẩm mới
+          </button>
+        </div>
+      </form>
+
+    </div>
+  </main>
+
+  <!-- ==================== MODAL OVERLAY THÊM ĐƠN GIÁ ==================== -->
+  <div id="price-add-modal" class="p-form-modal-overlay" aria-hidden="true">
+    <div class="p-form-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="price-modal-title">
+      <div class="p-form-modal-header">
+        <h3 id="price-modal-title" class="p-form-modal-title">Thêm đơn giá theo đơn vị tính</h3>
+        <button type="button" id="pm-close-btn" class="p-form-modal-close" aria-label="Đóng">&times;</button>
+      </div>
+      <div class="p-form-modal-body">
+        <div class="p-form-group">
+          <label for="pm-unit-search" class="p-form-label">
+            Đơn vị tính <span class="p-form-required">*</span>
+          </label>
+          <div class="p-form-combobox" id="pm-unit-combobox">
+            <input type="hidden" id="pm-unit-id">
+            <div class="p-form-combobox__input-wrap">
+              <input type="text" id="pm-unit-search" class="p-form-control p-form-combobox__input"
+                     placeholder="Nhập từ khóa tìm đơn vị tính..." autocomplete="off">
+              <button type="button" class="p-form-combobox__toggle" aria-label="Mở danh sách đơn vị">▾</button>
+            </div>
+            <ul id="pm-unit-list" class="p-form-combobox__list hidden" role="listbox"></ul>
+          </div>
+        </div>
+        <div class="p-form-group">
+          <label for="pm-price-input" class="p-form-label">
+            Đơn giá (VNĐ) <span class="p-form-required">*</span>
+          </label>
+          <input type="number" id="pm-price-input" class="p-form-control" min="0" step="1000"
+                 placeholder="VD: 125000">
+        </div>
+      </div>
+      <div class="p-form-modal-footer">
+        <button type="button" id="pm-cancel-btn" class="btn btn--outline">Hủy</button>
+        <button type="button" id="pm-confirm-btn" class="btn btn--primary">Xác nhận</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FOOTER DÙNG CHUNG ==================== -->
+  <div id="site-footer" data-component="footer"></div>
+
+  <!-- ==================== TEMPLATES ==================== -->
+  <template id="pf-image-thumb-template">
+    <div class="p-form-thumb">
+      <img class="p-form-thumb__img" src="" alt="Ảnh sản phẩm">
+      <button type="button" class="p-form-thumb__remove" title="Xóa ảnh" aria-label="Xóa ảnh">×</button>
+    </div>
+  </template>
+
+  <template id="pf-variant-card-template">
+    <article class="p-form-variant-card">
+      <div class="p-form-variant-card__header">
+        <div class="p-form-variant-card__title-wrap">
+          <span class="p-form-variant-card__badge">Biến thể #<span class="v-index">1</span></span>
+          <span class="p-form-variant-card__status hidden"></span>
+        </div>
+        <div class="p-form-variant-card__actions">
+          <button type="button" class="btn btn--outline btn--sm v-btn-lock hidden">Khóa</button>
+          <button type="button" class="btn btn--primary btn--sm v-btn-save hidden">Lưu biến thể</button>
+          <button type="button" class="btn btn--danger btn--sm v-btn-remove">Xóa biến thể</button>
+        </div>
+      </div>
+
+      <div class="p-form-variant-grid">
+        <div class="p-form-group">
+          <label class="p-form-label">Tên biến thể <span class="p-form-required">*</span></label>
+          <input type="text" class="p-form-control v-input-name" maxlength="150"
+                 placeholder="VD: 11 sóng 0.40mm" required>
+        </div>
+        <div class="p-form-group">
+          <label class="p-form-label">Loại sóng / Quy cách</label>
+          <input type="text" class="p-form-control v-input-type" placeholder="VD: 11 sóng vuông">
+        </div>
+        <div class="p-form-group">
+          <label class="p-form-label">Độ dày (mm)</label>
+          <input type="number" class="p-form-control v-input-thickness" step="0.01" min="0"
+                 placeholder="VD: 0.40">
+        </div>
+        <div class="p-form-group">
+          <label class="p-form-label">Khổ rộng (m)</label>
+          <input type="number" class="p-form-control v-input-width" step="0.01" min="0"
+                 placeholder="VD: 1.07">
+        </div>
+      </div>
+
+      <div class="p-form-variant-subgrid">
+        <div class="p-form-subbox">
+          <div class="p-form-subbox__header">
+            <h4 class="p-form-subbox__title">Màu sắc áp dụng</h4>
+          </div>
+          <input type="search" class="p-form-control p-form-control--sm p-form-color-search v-color-search"
+                 placeholder="Tìm màu sắc theo tên...">
+          <div class="p-form-colors-list v-colors-container"></div>
+        </div>
+        <div class="p-form-subbox">
+          <div class="p-form-subbox__header">
+            <h4 class="p-form-subbox__title">Bảng giá theo đơn vị tính (VNĐ)</h4>
+            <button type="button" class="btn btn--outline btn--sm v-btn-add-price">+ Thêm đơn giá</button>
+          </div>
+          <div class="p-form-prices-list v-prices-container"></div>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <template id="pf-color-checkbox-template">
+    <label class="p-form-color-chip">
+      <input type="checkbox" class="p-form-color-chip__input">
+      <img class="p-form-color-chip__img hidden" src="" alt="">
+      <span class="p-form-color-chip__name"></span>
+    </label>
+  </template>
+
+  <template id="pf-price-row-template">
+    <div class="p-form-price-row">
+      <span class="p-form-price-row__unit"></span>
+      <div class="p-form-price-row__controls">
+        <input type="number" class="p-form-control p-form-control--sm p-form-price-row__input"
+               min="0" step="1000" placeholder="Nhập giá (VNĐ)">
+        <button type="button" class="p-form-price-row__remove" title="Xóa đơn giá" aria-label="Xóa đơn giá">×</button>
+      </div>
+    </div>
+  </template>
+
+  <!-- ==================== SCRIPTS ==================== -->
+  <script type="module" src="../../js/pages/role-product-form.js?v=20261209_02"></script>
+</body>
+</html>

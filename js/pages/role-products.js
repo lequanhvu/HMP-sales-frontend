@@ -7,11 +7,9 @@ import { initCommonLayout } from '../components/component-loader.js';
 import {
   getCategoriesTree,
   getProducts,
-  getProductDetail,
   getSearchSuggestions
 } from '../api/product.api.js';
 import { managerProductApi } from '../api/manager-product.api.js';
-import { client } from '../api/client.js';
 import { formatVnd } from '../utils/format.js';
 import { debounce } from '../utils/debounce.js';
 import { renderPagination as renderSharedPagination } from '../components/pagination.js';
@@ -30,8 +28,6 @@ let keyword = '';
 let viewMode = 'grid';
 let categoriesCache = [];
 let flatCategories = [];
-let brandsCache = [];
-let editingProductId = null;
 let editingCategoryId = null;
 
 export async function initRoleProductsPage({ authGuard }) {
@@ -47,11 +43,10 @@ export async function initRoleProductsPage({ authGuard }) {
   initViewToggle();
   initSearch();
   initCategoryManageButtons();
-  initProductModal();
+  initProductNavigation();
   initCategoryModal();
 
   await Promise.all([
-    loadBrands(),
     loadCategorySidebar(),
     loadProductStats(),
     loadProducts()
@@ -59,10 +54,7 @@ export async function initRoleProductsPage({ authGuard }) {
 
   const editIdParam = urlParams.get('editId');
   if (editIdParam) {
-    const cleanUrl = new URL(window.location.href);
-    cleanUrl.searchParams.delete('editId');
-    window.history.replaceState({}, '', cleanUrl.toString());
-    await openEditProductModal(parseInt(editIdParam, 10));
+    window.location.href = `../product/form.html?id=${encodeURIComponent(editIdParam)}`;
   }
 }
 
@@ -86,15 +78,6 @@ async function loadProductStats() {
     if (featuredEl) featuredEl.textContent = featuredCount.toLocaleString('vi-VN');
   } catch {
     /* Giữ mặc định 0 nếu chưa lấy được thống kê */
-  }
-}
-
-async function loadBrands() {
-  try {
-    const res = await client.get('/brands');
-    brandsCache = Array.isArray(res) ? res : (res?.result || []);
-  } catch {
-    brandsCache = [];
   }
 }
 
@@ -562,7 +545,9 @@ async function loadProducts() {
       lockBtn.querySelector('.icon-lock')?.classList.toggle('hidden', !isActive);
       lockBtn.querySelector('.icon-unlock')?.classList.toggle('hidden', isActive);
 
-      editBtn.addEventListener('click', () => openEditProductModal(productId));
+      editBtn.addEventListener('click', () => {
+        window.location.href = `../product/form.html?id=${encodeURIComponent(productId)}`;
+      });
       lockBtn.addEventListener('click', () => handleToggleLockProduct(productId, item.productName, isActive));
       deleteBtn.addEventListener('click', () => handleDeleteProduct(productId, item.productName));
 
@@ -644,71 +629,13 @@ async function handleDeleteProduct(productId, productName) {
 }
 
 /* ==========================================================================
-   MODAL THÊM / SỬA SẢN PHẨM & DANH MỤC
+   ĐIỀU HƯỚNG THÊM / SỬA SẢN PHẨM & MODAL DANH MỤC
    ========================================================================== */
 
-function initProductModal() {
-  const modal = document.getElementById('product-form-modal');
-  const form = document.getElementById('product-form');
-
-  document.getElementById('btn-open-add-product')?.addEventListener('click', openAddProductModal);
-  document.getElementById('product-modal-close')?.addEventListener('click', () => closeModal(modal));
-  document.getElementById('product-modal-cancel')?.addEventListener('click', () => closeModal(modal));
-  modal?.addEventListener('click', (e) => { if (e.target === modal) closeModal(modal); });
-
-  form?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const submitBtn = document.getElementById('product-modal-submit');
-    const categoryId = document.getElementById('prod-category-id').value;
-    const productName = document.getElementById('prod-name').value.trim();
-    const brandId = document.getElementById('prod-brand-id').value;
-    const description = document.getElementById('prod-description').value.trim();
-    const fileInput = document.getElementById('prod-primary-image');
-
-    if (!productName || !brandId) {
-      toast.warning('Vui lòng nhập đầy đủ tên sản phẩm và thương hiệu.');
-      return;
-    }
-
-    try {
-      submitBtn.disabled = true;
-      if (editingProductId) {
-        await managerProductApi.updateProduct(editingProductId, {
-          productName,
-          brandId: Number(brandId),
-          categoryId: categoryId ? Number(categoryId) : undefined,
-          description
-        });
-        toast.success('Đã cập nhật sản phẩm.');
-      } else {
-        if (!categoryId) {
-          toast.warning('Vui lòng chọn danh mục cho sản phẩm.');
-          return;
-        }
-        const file = fileInput?.files?.[0];
-        if (file) {
-          const fd = new FormData();
-          fd.append('productName', productName);
-          fd.append('brandId', brandId);
-          if (description) fd.append('description', description);
-          fd.append('primaryImage', file);
-          await managerProductApi.createProduct(categoryId, fd);
-        } else {
-          await managerProductApi.createProduct(categoryId, {
-            productName,
-            brandId: Number(brandId),
-            description
-          });
-        }
-        toast.success('Đã thêm sản phẩm mới.');
-      }
-      closeModal(modal);
-      await Promise.all([loadProductStats(), loadProducts()]);
-    } catch (err) {
-      toast.error(err.message || 'Không thể lưu sản phẩm.');
-    } finally {
-      submitBtn.disabled = false;
-    }
+function initProductNavigation() {
+  document.getElementById('btn-open-add-product')?.addEventListener('click', () => {
+    const query = selectedCategoryId ? `?categoryId=${encodeURIComponent(selectedCategoryId)}` : '';
+    window.location.href = `../product/form.html${query}`;
   });
 }
 
@@ -729,59 +656,6 @@ function populateSelectOptions(selectEl, items, valueKey, labelKey, placeholder)
     fragment.appendChild(opt);
   });
   selectEl.replaceChildren(fragment);
-}
-
-function openAddProductModal() {
-  editingProductId = null;
-  document.getElementById('product-modal-title').textContent = 'Thêm sản phẩm mới';
-  document.getElementById('prod-name').value = '';
-  document.getElementById('prod-description').value = '';
-  document.getElementById('prod-primary-image').value = '';
-  document.getElementById('product-image-upload-group')?.classList.remove('hidden');
-
-  const catSelect = document.getElementById('prod-category-id');
-  populateSelectOptions(catSelect, flatCategories, 'id', 'name', '-- Chọn danh mục --');
-  if (selectedCategoryId) catSelect.value = String(selectedCategoryId);
-
-  const brandSelect = document.getElementById('prod-brand-id');
-  populateSelectOptions(
-    brandSelect,
-    brandsCache.map(b => ({ id: b.id || b.brandId, name: b.brandName || b.name })),
-    'id',
-    'name',
-    '-- Chọn thương hiệu --'
-  );
-
-  openModal(document.getElementById('product-form-modal'));
-}
-
-async function openEditProductModal(productId) {
-  editingProductId = productId;
-  document.getElementById('product-modal-title').textContent = 'Cập nhật sản phẩm';
-  document.getElementById('product-image-upload-group')?.classList.add('hidden');
-
-  const catSelect = document.getElementById('prod-category-id');
-  populateSelectOptions(catSelect, flatCategories, 'id', 'name', '-- Chọn danh mục --');
-
-  const brandSelect = document.getElementById('prod-brand-id');
-  populateSelectOptions(
-    brandSelect,
-    brandsCache.map(b => ({ id: b.id || b.brandId, name: b.brandName || b.name })),
-    'id',
-    'name',
-    '-- Chọn thương hiệu --'
-  );
-
-  try {
-    const detail = await getProductDetail(productId);
-    document.getElementById('prod-name').value = detail.productName || '';
-    document.getElementById('prod-description').value = detail.description || '';
-    if (detail.categoryId) catSelect.value = String(detail.categoryId);
-    if (detail.brandId) brandSelect.value = String(detail.brandId);
-    openModal(document.getElementById('product-form-modal'));
-  } catch (err) {
-    toast.error(err.message || 'Không thể tải thông tin sản phẩm.');
-  }
 }
 
 function initCategoryModal() {

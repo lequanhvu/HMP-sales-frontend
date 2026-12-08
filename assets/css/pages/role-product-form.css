@@ -1,0 +1,756 @@
+/* ==========================================================================
+   role-product-form.css — Giao diện Trang Thêm / Cập nhật Sản phẩm (Admin & Manager)
+   Mobile-first, BEM, sử dụng CSS variables từ variables.css
+   ========================================================================== */
+
+.p-form-page {
+  padding-top: 1.25rem;
+  padding-bottom: 3rem;
+}
+
+/* ---------- Banner Xanh ---------- */
+.p-form-banner {
+  background: linear-gradient(135deg, #0052b4 0%, #0066cc 55%, #0077ed 100%);
+  border-radius: var(--radius-lg, 16px);
+  padding: 1.35rem 1.5rem;
+  margin-bottom: 1.5rem;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  box-shadow: 0 10px 25px rgba(0, 102, 204, 0.18);
+}
+
+.p-form-banner__left {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.p-form-banner__icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background-color: rgba(255, 255, 255, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.p-form-banner__title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  margin: 0 0 0.25rem;
+  line-height: 1.25;
+}
+
+.p-form-banner__subtitle {
+  margin: 0;
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.p-form-banner__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.p-form-banner__clear-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.6rem 1rem;
+  border-radius: 999px;
+  background-color: rgba(239, 68, 68, 0.22);
+  border: 1px solid rgba(254, 202, 202, 0.55);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.p-form-banner__clear-btn:hover {
+  background-color: rgba(220, 38, 38, 0.45);
+}
+
+.p-form-banner__back-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.6rem 1.1rem;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+}
+
+.p-form-banner__back-btn:hover {
+  background-color: rgba(255, 255, 255, 0.28);
+}
+
+/* ---------- Loading ---------- */
+.p-form-loading {
+  background-color: #ffffff;
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: var(--radius-lg, 16px);
+  padding: 2.5rem 1rem;
+  text-align: center;
+  color: var(--color-text-muted, #64748b);
+  margin-bottom: 1.5rem;
+}
+
+.p-form-spinner {
+  width: 34px;
+  height: 34px;
+  border: 3px solid #e2e8f0;
+  border-top-color: var(--color-primary, #0066cc);
+  border-radius: 50%;
+  margin: 0 auto 0.75rem;
+  animation: pFormSpin 0.8s linear infinite;
+}
+
+@keyframes pFormSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* ---------- Layout & Card ---------- */
+.p-form-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.p-form-card {
+  background-color: #ffffff;
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: var(--radius-lg, 16px);
+  padding: 1.25rem;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
+.p-form-card__header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding-bottom: 0.9rem;
+  margin-bottom: 1.15rem;
+  border-bottom: 1px solid var(--color-border, #e2e8f0);
+}
+
+.p-form-card__title {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--color-text-main, #0f172a);
+}
+
+.p-form-card__hint {
+  font-size: 0.85rem;
+  color: var(--color-text-muted, #64748b);
+}
+
+.p-form-card__subhint {
+  margin: 0.25rem 0 0;
+  font-size: 0.85rem;
+  color: var(--color-text-muted, #64748b);
+}
+
+.p-form-required {
+  color: #dc2626;
+  font-weight: 700;
+}
+
+/* ---------- Inputs & Grid ---------- */
+.p-form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+.p-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.p-form-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text-main, #1e293b);
+}
+
+.p-form-sub-label {
+  font-size: 0.85rem;
+  color: var(--color-text-muted, #475569);
+}
+
+.p-form-control {
+  width: 100%;
+  padding: 0.625rem 0.85rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  color: var(--color-text-main, #0f172a);
+  background-color: #ffffff;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.p-form-control:focus {
+  outline: none;
+  border-color: var(--color-primary, #0066cc);
+  box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.14);
+}
+
+.p-form-control--sm {
+  padding: 0.45rem 0.7rem;
+  font-size: 0.88rem;
+}
+
+.p-form-textarea {
+  resize: vertical;
+  min-height: 96px;
+}
+
+.p-form-help {
+  margin: 0.15rem 0 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  background-color: #f0f7ff;
+  border: 1px solid #bfdbfe;
+  color: #1e40af;
+  font-size: 0.84rem;
+}
+
+.p-form-featured-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  min-height: 42px;
+}
+
+.p-form-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.p-form-featured-order {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.p-form-featured-order .p-form-control--sm {
+  width: 90px;
+}
+
+.p-form-section-actions {
+  margin-top: 1.25rem;
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* ---------- Hình ảnh ---------- */
+.p-form-images-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+.p-form-image-block {
+  border: 1px dashed #cbd5e1;
+  border-radius: 12px;
+  padding: 1rem;
+  background-color: #f8fafc;
+}
+
+.p-form-image-block__top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+}
+
+.p-form-image-block__title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.p-form-upload-label {
+  cursor: pointer;
+}
+
+.p-form-primary-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 150px;
+}
+
+.p-form-secondary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+  gap: 0.75rem;
+  min-height: 110px;
+}
+
+.p-form-empty-hint {
+  grid-column: 1 / -1;
+  margin: 0;
+  align-self: center;
+  text-align: center;
+  font-size: 0.88rem;
+  color: #94a3b8;
+}
+
+.p-form-thumb {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  background-color: #ffffff;
+}
+
+.p-form-primary-preview .p-form-thumb {
+  max-width: 180px;
+}
+
+.p-form-thumb__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.p-form-thumb__remove {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: none;
+  background-color: rgba(15, 23, 42, 0.72);
+  color: #ffffff;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.p-form-thumb__remove:hover {
+  background-color: #dc2626;
+}
+
+/* ---------- Biến thể ---------- */
+.p-form-variants-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.p-form-variant-card {
+  border: 1px solid #dbe4f0;
+  border-radius: 14px;
+  padding: 1rem;
+  background-color: #f8fafc;
+}
+
+.p-form-variant-card__header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.p-form-variant-card__title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.p-form-variant-card__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  background-color: #dbeafe;
+  color: #1d4ed8;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.p-form-variant-card__status {
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.p-form-variant-card__status--active {
+  background-color: #dcfce7;
+  color: #15803d;
+}
+
+.p-form-variant-card__status--locked {
+  background-color: #fef3c7;
+  color: #b45309;
+}
+
+.p-form-variant-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.p-form-variant-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.85rem;
+  margin-bottom: 1rem;
+}
+
+.p-form-variant-subgrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+.p-form-subbox {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.p-form-subbox__header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.p-form-subbox__title {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #334155;
+}
+
+.p-form-color-search {
+  width: 100%;
+}
+
+.p-form-colors-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 0.5rem;
+  max-height: 165px;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+
+.p-form-color-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  background-color: #ffffff;
+  cursor: pointer;
+  font-size: 0.84rem;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.p-form-color-chip:has(.p-form-color-chip__input:checked) {
+  border-color: var(--color-primary, #0066cc);
+  background-color: #eff6ff;
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+.p-form-color-chip__img {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid #e2e8f0;
+}
+
+.p-form-prices-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.p-form-price-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.p-form-price-row__unit {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #334155;
+  min-width: 85px;
+}
+
+.p-form-price-row__controls {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex: 1;
+}
+
+.p-form-price-row__remove {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid #fecaca;
+  background-color: #fef2f2;
+  color: #dc2626;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.p-form-price-row__remove:hover {
+  background-color: #dc2626;
+  color: #ffffff;
+}
+
+.p-form-variants-pagination {
+  margin-top: 1.25rem;
+}
+
+/* ---------- Searchable Combobox ---------- */
+.p-form-combobox {
+  position: relative;
+  width: 100%;
+}
+
+.p-form-combobox__input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.p-form-combobox__input {
+  padding-right: 2.25rem;
+}
+
+.p-form-combobox__toggle {
+  position: absolute;
+  right: 0.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: transparent;
+  color: #64748b;
+  font-size: 0.9rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.p-form-combobox__list {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 40;
+  margin: 0;
+  padding: 0.35rem;
+  list-style: none;
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.p-form-combobox__item {
+  padding: 0.55rem 0.75rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  color: #1e293b;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.p-form-combobox__item:hover {
+  background-color: #f1f5f9;
+}
+
+.p-form-combobox__item--active {
+  background-color: #eff6ff;
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+.p-form-combobox__empty {
+  padding: 0.65rem 0.75rem;
+  font-size: 0.86rem;
+  color: #94a3b8;
+  text-align: center;
+}
+
+/* ---------- Modal Overlay Thêm Đơn Giá ---------- */
+.p-form-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background-color: rgba(15, 23, 42, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.p-form-modal-overlay--open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.p-form-modal-dialog {
+  width: 100%;
+  max-width: 460px;
+  background-color: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.22);
+  overflow: visible;
+}
+
+.p-form-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.p-form-modal-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.p-form-modal-close {
+  border: none;
+  background: transparent;
+  font-size: 1.4rem;
+  line-height: 1;
+  color: #64748b;
+  cursor: pointer;
+}
+
+.p-form-modal-body {
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.p-form-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding: 0.9rem 1.25rem;
+  border-top: 1px solid #e2e8f0;
+}
+
+/* ---------- Footer Actions ---------- */
+.p-form-footer-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.85rem;
+  padding-top: 0.5rem;
+}
+
+/* ---------- Responsive ---------- */
+@media (min-width: 768px) {
+  .p-form-banner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .p-form-banner__back-btn {
+    align-self: center;
+  }
+
+  .p-form-card {
+    padding: 1.5rem 1.75rem;
+  }
+
+  .p-form-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .p-form-group--full {
+    grid-column: 1 / -1;
+  }
+
+  .p-form-images-grid {
+    grid-template-columns: 1fr 2fr;
+  }
+
+  .p-form-variant-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .p-form-variant-subgrid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 992px) {
+  .p-form-variant-grid {
+    grid-template-columns: 2fr 1.2fr 1fr 1fr;
+  }
+}

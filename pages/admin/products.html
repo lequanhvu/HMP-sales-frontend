@@ -229,44 +229,6 @@
     </div>
   </main>
 
-  <!-- ==================== MODAL THÊM / SỬA SẢN PHẨM ==================== -->
-  <div id="product-form-modal" class="role-modal-overlay" aria-hidden="true">
-    <div class="role-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="product-modal-title">
-      <div class="role-modal-header">
-        <h3 id="product-modal-title" class="role-modal-title">Thêm sản phẩm mới</h3>
-        <button type="button" id="product-modal-close" class="role-modal-close" aria-label="Đóng">&times;</button>
-      </div>
-      <form id="product-form">
-        <div class="role-modal-body">
-          <div class="role-form-group" id="product-category-select-group">
-            <label for="prod-category-id" class="role-form-label">Danh mục *</label>
-            <select id="prod-category-id" class="role-form-select" required></select>
-          </div>
-          <div class="role-form-group">
-            <label for="prod-name" class="role-form-label">Tên sản phẩm *</label>
-            <input type="text" id="prod-name" class="role-form-input" maxlength="200" required placeholder="Ví dụ: Tôn Hoa Sen 11 sóng vuông">
-          </div>
-          <div class="role-form-group">
-            <label for="prod-brand-id" class="role-form-label">Thương hiệu *</label>
-            <select id="prod-brand-id" class="role-form-select" required></select>
-          </div>
-          <div class="role-form-group">
-            <label for="prod-description" class="role-form-label">Mô tả sản phẩm</label>
-            <textarea id="prod-description" class="role-form-textarea" rows="3" placeholder="Mô tả thông số, ứng dụng..."></textarea>
-          </div>
-          <div class="role-form-group" id="product-image-upload-group">
-            <label for="prod-primary-image" class="role-form-label">Ảnh đại diện (tải lên R2, tối đa 5MB)</label>
-            <input type="file" id="prod-primary-image" class="role-form-input" accept="image/jpeg,image/png,image/webp,image/gif">
-          </div>
-        </div>
-        <div class="role-modal-footer">
-          <button type="button" id="product-modal-cancel" class="btn btn--outline">Hủy</button>
-          <button type="submit" id="product-modal-submit" class="btn btn--primary">Lưu sản phẩm</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <!-- ==================== MODAL THÊM / SỬA DANH MỤC ==================== -->
   <div id="category-form-modal" class="role-modal-overlay" aria-hidden="true">
     <div class="role-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="category-modal-title">

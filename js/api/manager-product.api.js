@@ -115,5 +115,101 @@ export const managerProductApi = {
    */
   deleteCategory(categoryId, force = false) {
     return client.delete(`/manager/categories/${categoryId}?force=${Boolean(force)}`);
+  },
+
+  /**
+   * Lấy danh sách loại sản phẩm kỹ thuật (ProductType)
+   * GET /api/v1/product-types
+   */
+  getProductTypes() {
+    return client.get('/product-types');
+  },
+
+  /**
+   * Tải lên 1 ảnh sản phẩm (multipart/form-data)
+   * POST /api/v1/manager/products/{productId}/images
+   */
+  uploadProductImage(productId, formData) {
+    return client.post(`/manager/products/${productId}/images`, formData);
+  },
+
+  /**
+   * Tải lên hàng loạt ảnh phụ sản phẩm (multipart/form-data)
+   * POST /api/v1/manager/products/{productId}/images/batch
+   */
+  uploadProductImagesBatch(productId, formData) {
+    return client.post(`/manager/products/${productId}/images/batch`, formData);
+  },
+
+  /**
+   * Xóa mềm 1 ảnh sản phẩm
+   * DELETE /api/v1/manager/products/{productId}/images/{imageId}
+   */
+  deleteProductImage(productId, imageId) {
+    return client.delete(`/manager/products/${productId}/images/${imageId}`);
+  },
+
+  /**
+   * Thêm biến thể mới cho sản phẩm
+   * POST /api/v1/manager/products/{productId}/variants
+   */
+  addVariant(productId, payload) {
+    return client.post(`/manager/products/${productId}/variants`, payload);
+  },
+
+  /**
+   * Cập nhật biến thể sản phẩm
+   * PATCH /api/v1/manager/products/{productId}/variants/{variantId}
+   */
+  updateVariant(productId, variantId, payload) {
+    return client.patch(`/manager/products/${productId}/variants/${variantId}`, payload);
+  },
+
+  /**
+   * Khóa biến thể sản phẩm
+   * POST /api/v1/manager/products/{productId}/variants/{variantId}/lock
+   */
+  lockVariant(productId, variantId) {
+    return client.post(`/manager/products/${productId}/variants/${variantId}/lock`, {});
+  },
+
+  /**
+   * Mở khóa biến thể sản phẩm
+   * POST /api/v1/manager/products/{productId}/variants/{variantId}/unlock
+   */
+  unlockVariant(productId, variantId) {
+    return client.post(`/manager/products/${productId}/variants/${variantId}/unlock`, {});
+  },
+
+  /**
+   * Xóa mềm biến thể sản phẩm
+   * DELETE /api/v1/manager/products/{productId}/variants/{variantId}
+   */
+  deleteVariant(productId, variantId) {
+    return client.delete(`/manager/products/${productId}/variants/${variantId}`);
+  },
+
+  /**
+   * Thêm sản phẩm vào danh sách nổi bật
+   * POST /api/v1/manager/featured-products
+   */
+  addFeaturedProduct(payload) {
+    return client.post('/manager/featured-products', payload);
+  },
+
+  /**
+   * Cập nhật thông tin sản phẩm nổi bật
+   * PUT /api/v1/manager/featured-products/{featuredId}
+   */
+  updateFeaturedProduct(featuredId, payload) {
+    return client.put(`/manager/featured-products/${featuredId}`, payload);
+  },
+
+  /**
+   * Xóa mềm sản phẩm khỏi danh sách nổi bật
+   * DELETE /api/v1/manager/featured-products/{featuredId}
+   */
+  deleteFeaturedProduct(featuredId) {
+    return client.delete(`/manager/featured-products/${featuredId}`);
   }
 };

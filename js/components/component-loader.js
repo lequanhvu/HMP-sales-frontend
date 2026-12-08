@@ -138,6 +138,14 @@ function highlightActiveNav(headerEl) {
     } else {
       activeNavKey = 'manager-dashboard';
     }
+  } else if (path.includes('/pages/product/form.html')) {
+    if (headerEl.querySelector('.nav__link[data-nav="admin-products"]')) {
+      activeNavKey = 'admin-products';
+    } else if (headerEl.querySelector('.nav__link[data-nav="manager-products"]')) {
+      activeNavKey = 'manager-products';
+    } else {
+      activeNavKey = 'product';
+    }
   } else if (path.includes('catalog.html') || path.includes('detail.html') || path.includes('/product/')) {
     activeNavKey = 'product';
   } else if (path.includes('/introduction/') || path.includes('introduction.html') || hash === '#about-section') {
