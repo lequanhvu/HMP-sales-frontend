@@ -166,7 +166,7 @@
    3. SIDEBAR CÂY DANH MỤC ĐỘNG
    ========================================================================== */
 .catalog-sidebar {
-  background: var(--color-bg-surface);
+  background-color: var(--color-surface, #ffffff);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   padding: 1.25rem 0.85rem;
@@ -383,17 +383,21 @@
   gap: 1.25rem;
 }
 
-/* Thanh công cụ lọc & sắp xếp */
+/* Thanh công cụ lọc & tìm kiếm (bám dính theo thanh cuộn trang) */
 .catalog-toolbar {
+  position: sticky;
+  top: calc(76px + 0.75rem);
+  z-index: 50;
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 0.75rem;
-  background: var(--color-bg-surface);
+  background-color: var(--color-bg, #f4f7fb);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   padding: 0.65rem 1rem;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
 }
 
 /* Ô tìm kiếm sản phẩm + danh sách gợi ý */
@@ -655,7 +659,7 @@
 
 /* Thẻ sản phẩm chuẩn mẫu tham khảo */
 .catalog-card {
-  background: var(--color-bg-surface);
+  background-color: var(--color-surface, #ffffff);
   border: 1px solid #eef2f6;
   border-radius: var(--radius-lg);
   overflow: hidden;

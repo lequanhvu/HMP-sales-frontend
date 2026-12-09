@@ -232,7 +232,16 @@ function renderProductHeader(product) {
   const statusTextEl = document.getElementById('product-status-text');
 
   if (titleEl) titleEl.textContent = product.productName;
-  if (brandTagEl) brandTagEl.textContent = product.brandName || 'Chính Hãng';
+  if (brandTagEl) {
+    const brandName = typeof product.brandName === 'string' ? product.brandName.trim() : '';
+    if (brandName) {
+      brandTagEl.textContent = brandName;
+      brandTagEl.classList.remove('hidden');
+    } else {
+      brandTagEl.textContent = '';
+      brandTagEl.classList.add('hidden');
+    }
+  }
   if (categoryTextEl) categoryTextEl.textContent = product.categoryName || 'Tôn sóng lợp mái';
   
   if (statusTextEl) {

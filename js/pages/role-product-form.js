@@ -394,14 +394,11 @@ async function setupEditMode(productId) {
     const featuredArr = Array.isArray(featuredList) ? featuredList : [];
     currentFeaturedRecord = featuredArr.find(f => (f.productId || f.product?.id) === productId) || null;
     const featuredCheckbox = document.getElementById('pf-is-featured');
-    const orderInput = document.getElementById('pf-featured-order');
     if (currentFeaturedRecord) {
       featuredCheckbox.checked = currentFeaturedRecord.status === 'ACTIVE';
-      orderInput.value = String(currentFeaturedRecord.displayOrder ?? 1);
     } else {
       featuredCheckbox.checked = false;
     }
-    toggleFeaturedOrderInput();
 
     existingImages = Array.isArray(detail.images) ? detail.images : [];
     renderImagePreviews();
@@ -428,7 +425,6 @@ async function setupEditMode(productId) {
 }
 
 function bindStaticEvents() {
-  document.getElementById('pf-is-featured')?.addEventListener('change', toggleFeaturedOrderInput);
   document.getElementById('pf-primary-image-input')?.addEventListener('change', handlePrimaryImageSelect);
   document.getElementById('pf-secondary-images-input')?.addEventListener('change', handleSecondaryImagesSelect);
 
@@ -484,11 +480,6 @@ function updateProductTypeNote(typeId) {
     noteEl.textContent = '';
     noteEl.classList.add('hidden');
   }
-}
-
-function toggleFeaturedOrderInput() {
-  const checked = document.getElementById('pf-is-featured')?.checked;
-  document.getElementById('pf-featured-order-wrap')?.classList.toggle('hidden', !checked);
 }
 
 /* ==================== QUẢN LÝ HÌNH ẢNH ==================== */
@@ -654,8 +645,72 @@ function confirmDeleteImage(imageId) {
 
 /* ==================== MODAL THÊM ĐƠN GIÁ ==================== */
 
+/**
+ * Định dạng số nguyên thành chuỗi phân tách hàng nghìn bằng dấu chấm (VD: 165000 -> "165.000").
+ *
+ * @param {number|string|null|undefined} value giá trị cần định dạng
+ * @returns {string} chuỗi đã định dạng hoặc chuỗi rỗng nếu không có chữ số
+ */
+function formatPriceInputDisplay(value) {
+  if (value === null || value === undefined || value === '') return '';
+  const digits = typeof value === 'number'
+    ? (Number.isFinite(value) && value >= 0 ? String(Math.trunc(value)) : '')
+    : String(value).replace(/\D/g, '');
+  if (!digits) return '';
+  const normalized = digits.replace(/^0+(?=\d)/, '');
+  return normalized.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+
+/**
+ * Chuyển đổi chuỗi đơn giá đã định dạng dấu chấm thành số nguyên sạch.
+ *
+ * @param {string} formattedValue giá trị trong ô nhập
+ * @returns {number|null} số nguyên không âm hoặc null nếu rỗng
+ */
+function parsePriceInputValue(formattedValue) {
+  const digits = String(formattedValue ?? '').replace(/\D/g, '');
+  if (!digits) return null;
+  const num = parseInt(digits, 10);
+  return Number.isNaN(num) ? null : num;
+}
+
+/**
+ * Gắn sự kiện tự động định dạng dấu chấm hàng nghìn ngay khi người dùng nhập giá.
+ *
+ * @param {HTMLInputElement|null} input phần tử input đơn giá
+ */
+function bindPriceInputFormatter(input) {
+  if (!input || input.dataset.priceFormatterBound === 'true') return;
+  input.dataset.priceFormatterBound = 'true';
+
+  input.addEventListener('input', () => {
+    const raw = input.value;
+    const selectionStart = input.selectionStart ?? raw.length;
+    const digitsBeforeCursor = raw.slice(0, selectionStart).replace(/\D/g, '').length;
+
+    const formatted = formatPriceInputDisplay(raw);
+    if (input.value !== formatted) {
+      input.value = formatted;
+    }
+
+    if (typeof input.setSelectionRange === 'function') {
+      let nextPos = 0;
+      let counted = 0;
+      while (nextPos < formatted.length && counted < digitsBeforeCursor) {
+        if (/\d/.test(formatted[nextPos])) {
+          counted++;
+        }
+        nextPos++;
+      }
+      input.setSelectionRange(nextPos, nextPos);
+    }
+  });
+}
+
 function initPriceModal() {
   const modal = document.getElementById('price-add-modal');
+  const modalPriceInput = document.getElementById('pm-price-input');
+  bindPriceInputFormatter(modalPriceInput);
   const closeModalFn = () => {
     modal?.classList.remove('p-form-modal-overlay--open');
     modal?.setAttribute('aria-hidden', 'true');
@@ -671,22 +726,22 @@ function initPriceModal() {
   document.getElementById('pm-confirm-btn')?.addEventListener('click', () => {
     if (!activePriceTargetCard) return;
     const unitId = modalUnitCombobox?.getValue();
-    const priceRaw = document.getElementById('pm-price-input')?.value.trim();
+    const parsedPrice = parsePriceInputValue(modalPriceInput?.value);
 
     if (!unitId) {
       toast.warning('Vui lòng chọn đơn vị tính.');
       document.getElementById('pm-unit-search')?.focus();
       return;
     }
-    if (priceRaw === '' || Number.isNaN(Number(priceRaw)) || Number(priceRaw) < 0) {
+    if (parsedPrice === null || parsedPrice < 0) {
       toast.warning('Vui lòng nhập đơn giá hợp lệ (>= 0).');
-      document.getElementById('pm-price-input')?.focus();
+      modalPriceInput?.focus();
       return;
     }
 
     const unitObj = unitsCache.find(u => String(u.id || u.unitId) === String(unitId));
     const unitName = unitObj ? (unitObj.unitName || unitObj.name) : `Đơn vị #${unitId}`;
-    upsertPriceRow(activePriceTargetCard.querySelector('.v-prices-container'), unitId, unitName, parseInt(priceRaw, 10));
+    upsertPriceRow(activePriceTargetCard.querySelector('.v-prices-container'), unitId, unitName, parsedPrice);
     closeModalFn();
   });
 }
@@ -834,7 +889,7 @@ function upsertPriceRow(container, unitId, unitName, priceValue) {
 
   const existingInput = container.querySelector(`.p-form-price-row__input[data-unit-id="${unitId}"]`);
   if (existingInput) {
-    existingInput.value = String(priceValue);
+    existingInput.value = formatPriceInputDisplay(priceValue);
     scheduleDraftSave();
     return;
   }
@@ -847,7 +902,8 @@ function upsertPriceRow(container, unitId, unitName, priceValue) {
 
   label.textContent = unitName;
   input.dataset.unitId = String(unitId);
-  input.value = String(priceValue);
+  input.value = formatPriceInputDisplay(priceValue);
+  bindPriceInputFormatter(input);
 
   removeBtn.addEventListener('click', () => {
     row.remove();
@@ -916,13 +972,10 @@ function collectVariantPayload(card) {
 
   const prices = {};
   card.querySelectorAll('.p-form-price-row__input').forEach(input => {
-    const val = input.value.trim();
+    const num = parsePriceInputValue(input.value);
     const unitId = input.dataset.unitId;
-    if (val !== '' && unitId) {
-      const num = parseInt(val, 10);
-      if (!Number.isNaN(num) && num >= 0) {
-        prices[unitId] = num;
-      }
+    if (num !== null && num >= 0 && unitId) {
+      prices[unitId] = num;
     }
   });
 
@@ -1110,10 +1163,9 @@ async function handleCreateProductSubmit(e) {
     const created = await managerProductApi.createProduct(basic.categoryId, fd);
 
     if (created?.id && document.getElementById('pf-is-featured')?.checked) {
-      const displayOrder = parseInt(document.getElementById('pf-featured-order')?.value || '1', 10) || 1;
       await managerProductApi.addFeaturedProduct({
         productId: created.id,
-        displayOrder,
+        displayOrder: 0,
         status: 'ACTIVE'
       });
     }
@@ -1182,18 +1234,17 @@ async function handleSaveAllVariants() {
 
 async function syncFeaturedStatus(productId) {
   const isFeatured = document.getElementById('pf-is-featured')?.checked;
-  const displayOrder = parseInt(document.getElementById('pf-featured-order')?.value || '1', 10) || 1;
 
   if (isFeatured) {
     if (currentFeaturedRecord) {
       await managerProductApi.updateFeaturedProduct(currentFeaturedRecord.id, {
-        displayOrder,
+        displayOrder: 0,
         status: 'ACTIVE'
       });
     } else {
       currentFeaturedRecord = await managerProductApi.addFeaturedProduct({
         productId,
-        displayOrder,
+        displayOrder: 0,
         status: 'ACTIVE'
       });
     }
@@ -1230,7 +1281,6 @@ function saveDraftNow() {
   try {
     const basic = readBasicFormFields();
     const isFeatured = Boolean(document.getElementById('pf-is-featured')?.checked);
-    const featuredOrder = document.getElementById('pf-featured-order')?.value || '1';
     const variantCards = Array.from(document.querySelectorAll('#pf-variants-list .p-form-variant-card'));
     const variants = variantCards.map(card => ({
       id: card.dataset.variantId || null,
@@ -1238,7 +1288,7 @@ function saveDraftNow() {
     }));
 
     const draft = {
-      basic: { ...basic, isFeatured, featuredOrder },
+      basic: { ...basic, isFeatured },
       currentVariantPage,
       variants,
       deletedVariantIds: pendingDeletedVariantIds,
@@ -1357,8 +1407,6 @@ function applyBasicDraft(basic, fallbackCategoryId) {
   }
   document.getElementById('pf-brand-id').value = basic.brandId ? String(basic.brandId) : '';
   document.getElementById('pf-is-featured').checked = Boolean(basic.isFeatured);
-  document.getElementById('pf-featured-order').value = String(basic.featuredOrder || '1');
-  toggleFeaturedOrderInput();
 }
 
 function applyVariantDraftToCard(card, vDraft) {

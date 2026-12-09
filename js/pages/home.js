@@ -69,10 +69,17 @@ async function loadFeaturedProducts() {
       const clone = cardTemplate.content.cloneNode(true);
       const productId = item.productId || item.id;
 
-      // 1. Gán thương hiệu / danh mục
+      // 1. Gán thương hiệu (ẩn nếu sản phẩm không có thương hiệu)
       const brandEl = clone.querySelector('.product-card__brand');
       if (brandEl) {
-        brandEl.textContent = item.brandName || item.categoryName || 'Chính hãng';
+        const brandName = typeof item.brandName === 'string' ? item.brandName.trim() : '';
+        if (brandName) {
+          brandEl.textContent = brandName;
+          brandEl.classList.remove('hidden');
+        } else {
+          brandEl.textContent = '';
+          brandEl.classList.add('hidden');
+        }
       }
 
       // 2. Gán tên sản phẩm & đường link

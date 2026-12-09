@@ -823,10 +823,17 @@ async function loadProducts() {
         linkEl.href = detailUrl;
       }
 
-      // Quy cách / thương hiệu
+      // Thương hiệu (ẩn nếu sản phẩm không có thương hiệu)
       const specEl = clone.querySelector('.catalog-card__spec');
       if (specEl) {
-        specEl.textContent = product.brandName || product.categoryName || 'Quy cách tiêu chuẩn';
+        const brandName = typeof product.brandName === 'string' ? product.brandName.trim() : '';
+        if (brandName) {
+          specEl.textContent = brandName;
+          specEl.classList.remove('hidden');
+        } else {
+          specEl.textContent = '';
+          specEl.classList.add('hidden');
+        }
       }
 
       // Nút hành động: "Liên hệ" (hoặc đơn giá nếu có quyền xem giá)

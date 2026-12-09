@@ -138,11 +138,6 @@
                   <input type="checkbox" id="pf-is-featured">
                   <span class="p-form-switch__label">Thêm vào danh sách nổi bật</span>
                 </label>
-                <div id="pf-featured-order-wrap" class="p-form-featured-order hidden">
-                  <label for="pf-featured-order" class="p-form-sub-label">Thứ tự:</label>
-                  <input type="number" id="pf-featured-order" class="p-form-control p-form-control--sm"
-                         min="0" step="1" value="1">
-                </div>
               </div>
             </div>
 
@@ -262,8 +257,8 @@
           <label for="pm-price-input" class="p-form-label">
             Đơn giá (VNĐ) <span class="p-form-required">*</span>
           </label>
-          <input type="number" id="pm-price-input" class="p-form-control" min="0" step="1000"
-                 placeholder="VD: 125000">
+          <input type="text" id="pm-price-input" class="p-form-control" inputmode="numeric"
+                 placeholder="VD: 125.000" autocomplete="off">
         </div>
       </div>
       <div class="p-form-modal-footer">
@@ -294,7 +289,15 @@
         <div class="p-form-variant-card__actions">
           <button type="button" class="btn btn--outline btn--sm v-btn-lock hidden">Khóa</button>
           <button type="button" class="btn btn--primary btn--sm v-btn-save hidden">Lưu biến thể</button>
-          <button type="button" class="btn btn--danger btn--sm v-btn-remove">Xóa biến thể</button>
+          <button type="button" class="btn btn--sm p-form-btn-danger-soft v-btn-remove">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+              <path d="M10 11v6"></path>
+              <path d="M14 11v6"></path>
+            </svg>
+            <span>Xóa biến thể</span>
+          </button>
         </div>
       </div>
 
@@ -352,8 +355,8 @@
     <div class="p-form-price-row">
       <span class="p-form-price-row__unit"></span>
       <div class="p-form-price-row__controls">
-        <input type="number" class="p-form-control p-form-control--sm p-form-price-row__input"
-               min="0" step="1000" placeholder="Nhập giá (VNĐ)">
+        <input type="text" class="p-form-control p-form-control--sm p-form-price-row__input"
+               inputmode="numeric" placeholder="Nhập giá (VNĐ)" autocomplete="off">
         <button type="button" class="p-form-price-row__remove" title="Xóa đơn giá" aria-label="Xóa đơn giá">×</button>
       </div>
     </div>

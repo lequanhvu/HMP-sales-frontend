@@ -89,7 +89,7 @@ function showError(msg) {
 
 function renderProductInfo() {
   const name = productData.productName || 'Sản phẩm';
-  const brand = productData.brandName || 'Chính hãng';
+  const brand = typeof productData.brandName === 'string' ? productData.brandName.trim() : '';
   const category = productData.categoryName || 'Tôn sóng lợp mái';
   const isActive = (productData.status || 'ACTIVE').toUpperCase() === 'ACTIVE';
 
@@ -101,7 +101,16 @@ function renderProductInfo() {
     if (productData.categoryId) breadCat.href = `./products.html?categoryId=${productData.categoryId}`;
   }
 
-  document.getElementById('product-brand-tag').textContent = brand;
+  const brandTagEl = document.getElementById('product-brand-tag');
+  if (brandTagEl) {
+    if (brand) {
+      brandTagEl.textContent = brand;
+      brandTagEl.classList.remove('hidden');
+    } else {
+      brandTagEl.textContent = '';
+      brandTagEl.classList.add('hidden');
+    }
+  }
   document.getElementById('product-status-text').textContent = isActive ? 'Đang bán' : 'Đã khóa';
   document.getElementById('product-title').textContent = name;
   document.getElementById('product-category-text').textContent = category;

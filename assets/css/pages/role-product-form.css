@@ -247,16 +247,6 @@
   font-weight: 500;
 }
 
-.p-form-featured-order {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.p-form-featured-order .p-form-control--sm {
-  width: 90px;
-}
-
 .p-form-section-actions {
   margin-top: 1.25rem;
   display: flex;
@@ -426,6 +416,23 @@
   gap: 0.5rem;
 }
 
+.p-form-btn-danger-soft {
+  background-color: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 600;
+  transition: background-color 0.15s ease;
+}
+
+.p-form-btn-danger-soft:hover {
+  background-color: #fee2e2;
+  color: #b91c1c;
+}
+
 .p-form-variant-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -536,22 +543,22 @@
 .p-form-price-row__remove {
   width: 28px;
   height: 28px;
-  border-radius: 8px;
-  border: 1px solid #fecaca;
-  background-color: #fef2f2;
-  color: #dc2626;
-  font-size: 1rem;
+  border: none;
+  background: transparent;
+  color: #475569;
+  font-size: 1.4rem;
+  font-weight: 500;
   line-height: 1;
   cursor: pointer;
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  transition: color 0.15s ease;
 }
 
 .p-form-price-row__remove:hover {
-  background-color: #dc2626;
-  color: #ffffff;
+  color: #0f172a;
 }
 
 .p-form-variants-pagination {

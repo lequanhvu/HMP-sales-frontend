@@ -157,8 +157,18 @@ function initSearch() {
     e.preventDefault();
     hideSuggestions(dropdown, input);
     keyword = input.value.trim();
+    clearBtn?.classList.toggle('hidden', !keyword);
     selectedCategoryId = null;
     selectedCategoryObj = null;
+    if (keyword) {
+      clearSidebarActive();
+      const infoEl = document.getElementById('role-products-context-info');
+      const bannerCat = document.getElementById('banner-current-cat');
+      if (infoEl) infoEl.textContent = `Kết quả tìm kiếm: "${keyword}"`;
+      if (bannerCat) bannerCat.textContent = 'Kết quả tìm kiếm';
+    } else {
+      highlightSelectedCategory(null);
+    }
     updateCategoryActionButtons();
     currentPage = 0;
     await loadProducts();
@@ -185,18 +195,36 @@ function renderSuggestions(items, dropdown, input) {
     clone.querySelector('.catalog-search__option-meta').textContent = item.extra || '';
     clone.querySelector('.catalog-search__option-type').textContent = translateSearchType(item.type);
 
-    li.addEventListener('click', async () => {
+    li.addEventListener('mousedown', async (e) => {
+      e.preventDefault();
       hideSuggestions(dropdown, input);
+      const chosenText = item.label || item.name || '';
+      const clearBtn = document.getElementById('catalog-search-clear');
+
       if (item.type === 'CATEGORY' && item.id) {
-        selectedCategoryId = item.id;
+        const catId = Number(item.id);
+        const matched = flatCategories.find(c => Number(c.id) === catId);
+        selectedCategoryId = catId;
+        selectedCategoryObj = matched ? matched.raw : { id: catId, categoryName: chosenText };
         keyword = '';
-        input.value = '';
+        input.value = chosenText;
+        clearBtn?.classList.toggle('hidden', !chosenText.trim());
+        highlightSelectedCategory(catId);
+        updateCategoryActionButtons();
         currentPage = 0;
         await loadProducts();
       } else {
-        input.value = item.label || item.name || '';
-        keyword = input.value.trim();
+        input.value = chosenText;
+        clearBtn?.classList.toggle('hidden', !chosenText.trim());
+        keyword = chosenText.trim();
         selectedCategoryId = null;
+        selectedCategoryObj = null;
+        clearSidebarActive();
+        const infoEl = document.getElementById('role-products-context-info');
+        const bannerCat = document.getElementById('banner-current-cat');
+        if (infoEl) infoEl.textContent = keyword ? `Kết quả tìm kiếm: "${keyword}"` : 'Đang hiển thị: Tất cả sản phẩm';
+        if (bannerCat) bannerCat.textContent = keyword ? 'Kết quả tìm kiếm' : 'Sản phẩm';
+        updateCategoryActionButtons();
         currentPage = 0;
         await loadProducts();
       }
@@ -326,15 +354,41 @@ async function selectCategory(id, catObj) {
   await loadProducts();
 }
 
-function highlightSelectedCategory(catId) {
+function clearSidebarActive() {
   document.querySelectorAll('.cat-tree__parent-btn, .cat-tree__child-btn').forEach(btn => {
     btn.classList.remove('cat-tree__parent-btn--active', 'cat-tree__child-btn--active');
+  });
+}
+
+function openParentBranches(targetBtn) {
+  let parentUl = targetBtn.closest('.cat-tree__children');
+  while (parentUl) {
+    parentUl.classList.add('cat-tree__children--open');
+    const parentBtn = parentUl.previousElementSibling;
+    if (parentBtn && parentBtn.classList.contains('cat-tree__parent-btn')) {
+      parentBtn.classList.add('cat-tree__parent-btn--expanded');
+    }
+    parentUl = parentUl.parentElement?.closest('.cat-tree__children') || null;
+  }
+}
+
+function highlightSelectedCategory(catId) {
+  clearSidebarActive();
+  document.querySelectorAll('.cat-tree__parent-btn, .cat-tree__child-btn').forEach(btn => {
     const btnId = btn.dataset.catId ? parseInt(btn.dataset.catId, 10) : null;
     if (btnId === catId) {
       if (btn.classList.contains('cat-tree__parent-btn')) {
         btn.classList.add('cat-tree__parent-btn--active');
+        const childrenUl = btn.nextElementSibling;
+        if (catId !== null && childrenUl && childrenUl.classList.contains('cat-tree__children')) {
+          btn.classList.add('cat-tree__parent-btn--expanded');
+          childrenUl.classList.add('cat-tree__children--open');
+        }
       } else {
         btn.classList.add('cat-tree__child-btn--active');
+      }
+      if (catId !== null) {
+        openParentBranches(btn);
       }
     }
   });
@@ -524,11 +578,18 @@ async function loadProducts() {
       titleLink.href = detailUrl;
       titleLink.textContent = item.productName || 'Sản phẩm';
 
-      const brandName = item.brandName || '';
+      const brandName = typeof item.brandName === 'string' ? item.brandName.trim() : '';
       const priceText = (item.price !== null && item.price !== undefined)
         ? formatVnd(item.price)
         : (item.priceVisible === false ? 'Liên hệ báo giá' : '');
-      specEl.textContent = [brandName, priceText].filter(Boolean).join(' • ') || 'Tôn thép HMP';
+      const specText = [brandName, priceText].filter(Boolean).join(' • ');
+      if (specText) {
+        specEl.textContent = specText;
+        specEl.classList.remove('hidden');
+      } else {
+        specEl.textContent = '';
+        specEl.classList.add('hidden');
+      }
 
       actionBtn.href = detailUrl;
       actionBtn.textContent = 'Xem chi tiết';
