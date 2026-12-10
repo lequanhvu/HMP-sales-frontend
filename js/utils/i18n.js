@@ -391,6 +391,31 @@ export const PERMISSION_MAP = {
 };
 
 /**
+ * Tên tham số cấu hình hệ thống (SystemSetting key)
+ */
+export const SETTING_KEY_MAP = {
+  ORDER_CUSTOMER_CANCELLATION_WINDOW_MINUTES: 'Thời gian cho phép khách hủy đơn (phút)',
+  ORDER_UNDO_CANCEL_WINDOW_MINUTES: 'Thời gian cho phép hoàn tác hủy đơn (phút)',
+  STORE_NAME: 'Tên xưởng / cửa hàng',
+  STORE_ADDRESS: 'Địa chỉ xưởng / cửa hàng',
+  STORE_MAX_DELIVERY_RADIUS_KM: 'Bán kính giao hàng tối đa (km)',
+  STORE_HOTLINE: 'Số điện thoại liên hệ',
+  STORE_LATITUDE: 'Vĩ độ xưởng',
+  STORE_LONGITUDE: 'Kinh độ xưởng',
+  STORE_EMAIL: 'Email liên hệ'
+};
+
+/**
+ * Kiểu dữ liệu tham số cấu hình (SystemSetting dataType)
+ */
+export const SETTING_DATA_TYPE_MAP = {
+  INT: 'Số nguyên',
+  DECIMAL: 'Số thập phân',
+  STRING: 'Văn bản',
+  BOOLEAN: 'Đúng / Sai'
+};
+
+/**
  * Trạng thái chung / Fallback chung (General Status)
  */
 export const GENERAL_STATUS_MAP = {
@@ -420,6 +445,8 @@ const ENUM_GROUP_MAPS = {
   search: SEARCH_TYPE_MAP,
   notification: NOTIFICATION_TYPE_MAP,
   permission: PERMISSION_MAP,
+  settingKey: SETTING_KEY_MAP,
+  settingDataType: SETTING_DATA_TYPE_MAP,
   general: GENERAL_STATUS_MAP
 };
 
@@ -490,6 +517,14 @@ export function translatePermission(perm) {
 
 export function translateGeneralStatus(status) {
   return translateEnum(status, 'general');
+}
+
+export function translateSettingKey(key) {
+  return translateEnum(key, 'settingKey');
+}
+
+export function translateSettingDataType(dataType) {
+  return translateEnum(dataType, 'settingDataType');
 }
 
 /**

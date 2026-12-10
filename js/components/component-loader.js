@@ -129,12 +129,22 @@ function highlightActiveNav(headerEl) {
       activeNavKey = 'admin-products';
     } else if (path.includes('users.html') || path.includes('user-detail.html')) {
       activeNavKey = 'admin-users';
+    } else if (path.includes('settings.html')) {
+      activeNavKey = 'admin-settings';
+      const settingsBtn = document.getElementById('header-settings-btn');
+      if (settingsBtn) {
+        settingsBtn.classList.add('header__notification-btn--active');
+      }
+    } else if (path.includes('profile.html')) {
+      activeNavKey = 'admin-profile';
     } else {
       activeNavKey = 'admin-dashboard';
     }
   } else if (path.includes('/pages/manager/')) {
     if (path.includes('products.html') || path.includes('product-detail.html')) {
       activeNavKey = 'manager-products';
+    } else if (path.includes('profile.html')) {
+      activeNavKey = 'manager-profile';
     } else {
       activeNavKey = 'manager-dashboard';
     }

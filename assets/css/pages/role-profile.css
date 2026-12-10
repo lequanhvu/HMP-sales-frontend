@@ -1,0 +1,10 @@
+/* ==========================================================================
+   TRANG HỒ SƠ ADMIN & MANAGER (Kế thừa profile.css)
+   ========================================================================== */
+
+.otp-code-input {
+  text-align: center;
+  font-size: 1.4rem;
+  letter-spacing: 0.35rem;
+  font-weight: 700;
+}
