@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Xem thông tin công nợ và lịch sử thanh toán của bạn tại Tôn Việt HMP">
+  <title>Công Nợ Của Tôi — Tôn Việt HMP</title>
+
+  <link rel="stylesheet" href="../../assets/css/base/variables.css">
+  <link rel="stylesheet" href="../../assets/css/base/reset.css">
+  <link rel="stylesheet" href="../../assets/css/base/global.css">
+
+  <link rel="stylesheet" href="../../assets/css/components/button.css">
+  <link rel="stylesheet" href="../../assets/css/components/header.css?v=20261206_02">
+  <link rel="stylesheet" href="../../assets/css/components/footer.css">
+  <link rel="stylesheet" href="../../assets/css/components/sidebar.css">
+  <link rel="stylesheet" href="../../assets/css/components/pagination.css">
+  <link rel="stylesheet" href="../../assets/css/components/toast.css">
+  <link rel="stylesheet" href="../../assets/css/components/breadcrumb.css">
+
+  <link rel="stylesheet" href="../../assets/css/pages/customer-debts.css">
+</head>
+<body>
+  <div id="site-header" data-component="header"></div>
+
+  <main class="main-content customer-debts-page">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../index.html" class="breadcrumb__link">Trang chủ</a>
+        <span class="breadcrumb__separator">/</span>
+        <span class="breadcrumb__current">Công nợ của tôi</span>
+      </nav>
+
+      <div class="customer-debts-layout">
+        <div id="customer-sidebar" data-component="customer-sidebar"></div>
+
+        <section class="c-debts-panel">
+          <div class="c-debts-header">
+            <div>
+              <h1 class="c-debts-title">Công nợ của tôi</h1>
+              <p class="c-debts-subtitle">Theo dõi số tiền còn lại và lịch sử các lần thanh toán đã được xác nhận</p>
+            </div>
+            <div class="c-debts-tabs">
+              <button type="button" class="c-debts-tab c-debts-tab--active" data-completed="">Tất cả</button>
+              <button type="button" class="c-debts-tab" data-completed="false">Chưa tất toán</button>
+              <button type="button" class="c-debts-tab" data-completed="true">Đã tất toán</button>
+            </div>
+          </div>
+
+          <div id="c-debts-list" class="c-debts-list"></div>
+
+          <div id="c-debts-empty" class="c-debt-empty hidden">
+            <p>Bạn chưa có bản ghi công nợ nào.</p>
+          </div>
+
+          <div id="c-debts-pagination" class="pagination c-debts-pagination"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <template id="c-debt-card-template">
+    <article class="c-debt-card">
+      <div class="c-debt-card__top">
+        <span class="c-debt-card__code">Công nợ #0</span>
+        <span class="c-debt-card__date">-</span>
+      </div>
+      <div class="c-debt-card__metrics">
+        <div>
+          <span class="c-debt-metric__label">Nợ gốc</span>
+          <span class="c-debt-metric__val c-debt-val-original">0 ₫</span>
+        </div>
+        <div>
+          <span class="c-debt-metric__label">Đã thanh toán</span>
+          <span class="c-debt-metric__val c-debt-metric__val--paid c-debt-val-paid">0 ₫</span>
+        </div>
+        <div>
+          <span class="c-debt-metric__label">Còn lại</span>
+          <span class="c-debt-metric__val c-debt-metric__val--remaining c-debt-val-remaining">0 ₫</span>
+        </div>
+      </div>
+      <div class="c-debt-card__footer">
+        <span class="c-debt-badge c-debt-badge--pending">-</span>
+        <button type="button" class="btn btn--outline c-debt-detail-btn">Xem lịch sử thanh toán</button>
+      </div>
+    </article>
+  </template>
+
+  <template id="c-payment-item-template">
+    <div class="c-payment-item">
+      <div>
+        <div class="c-payment-item__amount">+ 0 ₫</div>
+        <div class="c-payment-item__meta">-</div>
+      </div>
+      <a href="#" target="_blank" rel="noopener noreferrer" class="c-payment-item__proof hidden">Xem chứng từ</a>
+    </div>
+  </template>
+
+  <div id="c-debt-detail-modal" class="c-debt-modal-overlay">
+    <div class="c-debt-modal-dialog">
+      <div class="c-debt-modal-header">
+        <h3 id="cd-modal-title" class="c-debt-modal-title">Chi tiết công nợ</h3>
+        <button type="button" id="c-debt-modal-close" class="c-debt-modal-close">&times;</button>
+      </div>
+      <div class="c-debt-modal-body">
+        <div class="c-debt-card__metrics">
+          <div>
+            <span class="c-debt-metric__label">Nợ gốc</span>
+            <strong id="cd-modal-original">0 ₫</strong>
+          </div>
+          <div>
+            <span class="c-debt-metric__label">Đã trả</span>
+            <strong id="cd-modal-paid" class="c-debt-metric__val--paid">0 ₫</strong>
+          </div>
+          <div>
+            <span class="c-debt-metric__label">Còn lại</span>
+            <strong id="cd-modal-remaining" class="c-debt-metric__val--remaining">0 ₫</strong>
+          </div>
+        </div>
+        <h4 class="c-debt-modal-title">Lịch sử thanh toán</h4>
+        <div id="cd-modal-payments" class="c-debt-modal-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="site-footer" data-component="footer"></div>
+
+  <script type="module" src="../../js/pages/customer-debts.js"></script>
+</body>
+</html>

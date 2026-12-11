@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Quản lý, theo dõi, tính giá và xử lý đơn hàng HMP — Quản lý">
+  <title>Quản Lý Đơn Hàng — Quản lý HMP</title>
+
+  <link rel="stylesheet" href="../../assets/css/base/variables.css">
+  <link rel="stylesheet" href="../../assets/css/base/reset.css">
+  <link rel="stylesheet" href="../../assets/css/base/global.css">
+
+  <link rel="stylesheet" href="../../assets/css/components/button.css">
+  <link rel="stylesheet" href="../../assets/css/components/header.css?v=20261206_02">
+  <link rel="stylesheet" href="../../assets/css/components/footer.css">
+  <link rel="stylesheet" href="../../assets/css/components/pagination.css">
+  <link rel="stylesheet" href="../../assets/css/components/toast.css">
+  <link rel="stylesheet" href="../../assets/css/components/breadcrumb.css">
+  <link rel="stylesheet" href="../../assets/css/components/confirm-modal.css">
+
+  <link rel="stylesheet" href="../../assets/css/pages/role-orders.css">
+</head>
+<body>
+  <div id="site-header" data-component="header" data-role="manager"></div>
+
+  <main class="main-content orders-page">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="./dashboard.html" class="breadcrumb__link">Quản lý</a>
+        <span class="breadcrumb__separator">/</span>
+        <span class="breadcrumb__current">Quản lý đơn hàng</span>
+      </nav>
+
+      <section class="role-orders-banner">
+        <div class="role-orders-banner__left">
+          <div class="role-orders-banner__icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path>
+              <rect x="9" y="3" width="6" height="4" rx="1"></rect>
+              <line x1="9" y1="12" x2="15" y2="12"></line>
+              <line x1="9" y1="16" x2="13" y2="16"></line>
+            </svg>
+          </div>
+          <div>
+            <h1 class="role-orders-banner__title">Quản lý đơn hàng</h1>
+            <p class="role-orders-banner__subtitle">Theo dõi, tính giá, phê duyệt và xử lý đơn hàng trong hệ thống</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="role-orders-stats">
+        <div class="orders-stat-card">
+          <div class="orders-stat-card__left">
+            <div class="orders-stat-card__icon orders-stat-card__icon--blue">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path>
+                <rect x="9" y="3" width="6" height="4" rx="1"></rect>
+              </svg>
+            </div>
+            <div>
+              <span id="stat-total-orders" class="orders-stat-card__value">0</span>
+              <span class="orders-stat-card__label">Tổng đơn hàng</span>
+            </div>
+          </div>
+          <svg class="orders-stat-card__spark" viewBox="0 0 90 36" fill="none">
+            <path d="M2 30 C18 28, 25 14, 42 18 C58 22, 68 6, 88 12" stroke="#3b82f6" stroke-width="2" fill="none"></path>
+          </svg>
+        </div>
+
+        <div class="orders-stat-card">
+          <div class="orders-stat-card__left">
+            <div class="orders-stat-card__icon orders-stat-card__icon--amber">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+            </div>
+            <div>
+              <span id="stat-pending-orders" class="orders-stat-card__value">0</span>
+              <span class="orders-stat-card__label">Chờ xác nhận</span>
+            </div>
+          </div>
+          <svg class="orders-stat-card__spark" viewBox="0 0 90 36" fill="none">
+            <path d="M2 30 C16 24, 30 14, 48 16 C65 18, 72 8, 88 11" stroke="#f59e0b" stroke-width="2" fill="none"></path>
+          </svg>
+        </div>
+
+        <div class="orders-stat-card">
+          <div class="orders-stat-card__left">
+            <div class="orders-stat-card__icon orders-stat-card__icon--cyan">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <rect x="1" y="3" width="15" height="13"></rect>
+                <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+                <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                <circle cx="18.5" cy="18.5" r="2.5"></circle>
+              </svg>
+            </div>
+            <div>
+              <span id="stat-shipping-orders" class="orders-stat-card__value">0</span>
+              <span class="orders-stat-card__label">Đang giao hàng</span>
+            </div>
+          </div>
+          <svg class="orders-stat-card__spark" viewBox="0 0 90 36" fill="none">
+            <path d="M2 28 C20 26, 30 16, 48 18 C64 20, 72 8, 88 10" stroke="#0891b2" stroke-width="2" fill="none"></path>
+          </svg>
+        </div>
+
+        <div class="orders-stat-card">
+          <div class="orders-stat-card__left">
+            <div class="orders-stat-card__icon orders-stat-card__icon--green">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+              </svg>
+            </div>
+            <div>
+              <span id="stat-completed-orders" class="orders-stat-card__value">0</span>
+              <span class="orders-stat-card__label">Đã hoàn thành</span>
+            </div>
+          </div>
+          <svg class="orders-stat-card__spark" viewBox="0 0 90 36" fill="none">
+            <path d="M2 28 C20 26, 30 16, 48 18 C64 20, 72 8, 88 10" stroke="#10b981" stroke-width="2" fill="none"></path>
+          </svg>
+        </div>
+      </section>
+
+      <section class="orders-panel">
+        <div class="orders-filters">
+          <div class="orders-filter-search">
+            <svg class="orders-filter-search__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="filter-keyword" class="orders-filter-input orders-filter-input--search" placeholder="Tìm kiếm theo mã đơn, khách hàng...">
+          </div>
+          <select id="filter-status" class="orders-filter-select" aria-label="Lọc theo trạng thái">
+            <option value="">Tất cả trạng thái</option>
+            <option value="PENDING">Chờ xác nhận</option>
+            <option value="CONFIRMED">Đã xác nhận</option>
+            <option value="PROCESSING">Đang xử lý</option>
+            <option value="SHIPPING">Đang giao hàng</option>
+            <option value="COMPLETED">Đã hoàn thành</option>
+            <option value="CANCELLED">Đã hủy</option>
+          </select>
+          <div class="orders-filter-dates">
+            <input type="date" id="filter-date-from" class="orders-filter-input" aria-label="Từ ngày">
+            <span class="orders-filter-dates__sep">—</span>
+            <input type="date" id="filter-date-to" class="orders-filter-input" aria-label="Đến ngày">
+          </div>
+          <div class="orders-filter-actions">
+            <button type="button" id="btn-filter-search" class="btn btn--primary">Tìm kiếm</button>
+            <button type="button" id="btn-filter-reset" class="btn btn--outline">Đặt lại</button>
+          </div>
+        </div>
+
+        <div id="orders-table-wrap" class="orders-table-wrap">
+          <table class="orders-table">
+            <thead>
+              <tr>
+                <th>STT</th>
+                <th>Mã đơn</th>
+                <th>Khách hàng</th>
+                <th>Ngày tạo</th>
+                <th>Tổng tiền</th>
+                <th>Đã trả</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="orders-table-body"></tbody>
+          </table>
+        </div>
+
+        <div id="orders-empty" class="orders-empty hidden">
+          <p>Không tìm thấy đơn hàng nào phù hợp với điều kiện lọc.</p>
+        </div>
+
+        <div class="orders-footer">
+          <span id="orders-meta-text" class="orders-footer__meta">Đang tải dữ liệu...</span>
+          <div id="orders-pagination" class="pagination-controls orders-pagination"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <template id="order-row-template">
+    <tr>
+      <td class="orders-table__stt">1</td>
+      <td class="orders-table__code">#0</td>
+      <td>
+        <span class="orders-table__customer-name">Khách hàng</span>
+        <span class="orders-table__customer-phone"></span>
+      </td>
+      <td class="orders-table__date">-</td>
+      <td class="orders-table__money orders-table__total">-</td>
+      <td class="orders-table__paid">0</td>
+      <td><span class="order-badge badge--default">-</span></td>
+      <td>
+        <div class="orders-table__actions">
+          <a href="#" class="orders-icon-btn orders-icon-btn--view" title="Xem chi tiết" aria-label="Xem chi tiết">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </a>
+          <a href="#" class="orders-icon-btn orders-icon-btn--edit" title="Chỉnh sửa / Tính giá" aria-label="Chỉnh sửa / Tính giá">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+            </svg>
+          </a>
+          <button type="button" class="orders-icon-btn orders-icon-btn--lock" title="Hủy / Khóa đơn" aria-label="Hủy / Khóa đơn">
+            <svg class="orders-icon-svg--lock" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <svg class="orders-icon-svg--unlock hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
+            </svg>
+          </button>
+        </div>
+      </td>
+    </tr>
+  </template>
+
+  <div id="site-footer" data-component="footer"></div>
+
+  <script type="module" src="../../js/pages/role-orders.js"></script>
+</body>
+</html>

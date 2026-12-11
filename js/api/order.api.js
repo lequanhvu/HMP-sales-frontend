@@ -73,5 +73,88 @@ export const orderApi = {
    */
   createAddress(data) {
     return client.post('/me/addresses', data);
+  },
+
+  // =========================================================================
+  // API QUẢN LÝ ĐƠN HÀNG (ADMIN & MANAGER)
+  // =========================================================================
+
+  /**
+   * Lấy danh sách toàn bộ đơn hàng cho Admin / Manager
+   * @param {Object} params - { orderId, dateFrom, dateTo, customerName, customerPhone, customerEmail, status, page, size }
+   * @returns {Promise<Object>}
+   */
+  getManagerOrders(params = {}) {
+    const searchParams = new URLSearchParams();
+    Object.entries(params).forEach(([key, val]) => {
+      if (val !== undefined && val !== null && val !== '') {
+        searchParams.append(key, val);
+      }
+    });
+    const qs = searchParams.toString();
+    return client.get(qs ? `/manager/orders?${qs}` : '/manager/orders');
+  },
+
+  /**
+   * Xem chi tiết đơn hàng bất kỳ (Admin / Manager)
+   * @param {number|string} orderId
+   * @returns {Promise<Object>}
+   */
+  getManagerOrderById(orderId) {
+    return client.get(`/manager/orders/${orderId}`);
+  },
+
+  /**
+   * Tính giá & chiết khấu đơn hàng (chỉ áp dụng khi PENDING, có đối chiếu expected*)
+   * @param {number|string} orderId
+   * @param {Object} payload - { discountAmount, expectedSubtotalAmount, expectedTotalAmount, items, note }
+   * @returns {Promise<Object>}
+   */
+  calculateOrderPrice(orderId, payload) {
+    return client.post(`/manager/orders/${orderId}/calculate`, payload);
+  },
+
+  /**
+   * Xác nhận chốt giá đơn hàng (PENDING -> CONFIRMED)
+   * @param {number|string} orderId
+   * @returns {Promise<Object>}
+   */
+  confirmManagerOrder(orderId) {
+    return client.post(`/manager/orders/${orderId}/confirm`);
+  },
+
+  /**
+   * Cập nhật trạng thái tiến trình đơn hàng (CONFIRMED -> PROCESSING -> SHIPPING -> COMPLETED)
+   * @param {number|string} orderId
+   * @param {string} status
+   * @param {string} [reason]
+   * @returns {Promise<Object>}
+   */
+  updateManagerOrderStatus(orderId, status, reason = '') {
+    return client.patch(`/manager/orders/${orderId}/status`, {
+      status,
+      reason: reason || null
+    });
+  },
+
+  /**
+   * Hủy đơn hàng từ phía Quản lý / Admin
+   * @param {number|string} orderId
+   * @param {string} [reason]
+   * @returns {Promise<Object>}
+   */
+  cancelManagerOrder(orderId, reason = '') {
+    return client.post(`/manager/orders/${orderId}/cancel`, {
+      reason: reason || null
+    });
+  },
+
+  /**
+   * Hoàn tác hủy đơn hàng (chỉ áp dụng đơn do Quản lý/Admin hủy)
+   * @param {number|string} orderId
+   * @returns {Promise<Object>}
+   */
+  undoCancelManagerOrder(orderId) {
+    return client.post(`/manager/orders/${orderId}/undo-cancel`);
   }
 };

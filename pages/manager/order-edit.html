@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Chỉnh sửa và tính giá đơn hàng HMP — Quản lý">
+  <title>Chỉnh Sửa Giá Đơn Hàng — Quản lý HMP</title>
+
+  <link rel="stylesheet" href="../../assets/css/base/variables.css">
+  <link rel="stylesheet" href="../../assets/css/base/reset.css">
+  <link rel="stylesheet" href="../../assets/css/base/global.css">
+
+  <link rel="stylesheet" href="../../assets/css/components/button.css">
+  <link rel="stylesheet" href="../../assets/css/components/header.css?v=20261206_02">
+  <link rel="stylesheet" href="../../assets/css/components/footer.css">
+  <link rel="stylesheet" href="../../assets/css/components/toast.css">
+  <link rel="stylesheet" href="../../assets/css/components/breadcrumb.css">
+
+  <link rel="stylesheet" href="../../assets/css/pages/role-order-detail.css">
+</head>
+<body>
+  <div id="site-header" data-component="header" data-role="manager"></div>
+
+  <main class="main-content order-detail-page">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="./dashboard.html" class="breadcrumb__link">Quản lý</a>
+        <span class="breadcrumb__separator">/</span>
+        <a href="./orders.html" class="breadcrumb__link">Quản lý đơn hàng</a>
+        <span class="breadcrumb__separator">/</span>
+        <span class="breadcrumb__current">Chỉnh sửa giá đơn hàng</span>
+      </nav>
+
+      <section class="od-banner">
+        <div class="od-banner__left">
+          <a id="oe-back-detail" href="./orders.html" class="od-banner__back">← Chi tiết đơn</a>
+          <div>
+            <div class="od-banner__title-row">
+              <h1 id="oe-title" class="od-banner__title">Chỉnh sửa giá đơn hàng</h1>
+              <span id="oe-status-badge" class="order-badge badge--default">-</span>
+            </div>
+            <p id="oe-meta" class="od-banner__meta">Ngày đặt: -</p>
+          </div>
+        </div>
+        <div class="od-banner__actions">
+          <a href="./orders.html" class="btn od-btn-light">Danh sách đơn</a>
+          <button type="button" id="btn-oe-save" class="btn btn--primary">Tính &amp; Lưu giá</button>
+        </div>
+      </section>
+
+      <section class="od-card">
+        <div class="od-card__header">
+          <h2 class="od-card__title">Bảng nhập đơn giá &amp; chiết khấu</h2>
+        </div>
+
+        <p id="oe-locked-alert" class="od-payment-item__meta hidden">
+          Đơn hàng này không còn ở trạng thái Chờ xác nhận (PENDING) nên không thể chỉnh sửa giá.
+        </p>
+
+        <div class="od-table-wrap">
+          <table class="od-table">
+            <thead>
+              <tr>
+                <th>STT</th>
+                <th>Sản phẩm</th>
+                <th>Quy cách / Phân loại</th>
+                <th>ĐVT</th>
+                <th>SL</th>
+                <th>Đơn giá (VNĐ)</th>
+                <th>Giảm giá dòng (VNĐ)</th>
+                <th>Thành tiền</th>
+              </tr>
+            </thead>
+            <tbody id="oe-items-body"></tbody>
+          </table>
+        </div>
+
+        <div class="od-summary-box">
+          <div class="od-calc-notes">
+            <div>
+              <label for="oe-order-discount" class="od-form-label">Giảm giá toàn đơn (VNĐ)</label>
+              <input type="number" id="oe-order-discount" class="od-form-control" min="0" step="1000" value="0">
+            </div>
+            <div>
+              <label for="oe-discount-note" class="od-form-label">Ghi chú tính giá</label>
+              <textarea id="oe-discount-note" class="od-form-control" rows="2" placeholder="Nhập ghi chú chiết khấu (nếu có)..."></textarea>
+            </div>
+          </div>
+
+          <div class="od-totals">
+            <div class="od-totals__row">
+              <span>Tạm tính</span>
+              <strong id="oe-subtotal-display">-</strong>
+            </div>
+            <div class="od-totals__row">
+              <span>Giảm giá đơn hàng</span>
+              <strong id="oe-discount-display">0 ₫</strong>
+            </div>
+            <div class="od-totals__row od-totals__row--grand">
+              <span>Tổng cộng thanh toán</span>
+              <span id="oe-total-display">-</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <template id="oe-item-row-template">
+    <tr>
+      <td class="od-item__stt">1</td>
+      <td class="od-item__name">-</td>
+      <td class="od-item__specs">-</td>
+      <td class="od-item__unit">-</td>
+      <td class="od-item__qty">0</td>
+      <td><input type="number" class="od-price-input oe-input-unit-price" min="0" step="1000" placeholder="Tự động"></td>
+      <td><input type="number" class="od-price-input oe-input-item-discount" min="0" step="1000" value="0"></td>
+      <td class="od-item__total">-</td>
+    </tr>
+  </template>
+
+  <div id="site-footer" data-component="footer"></div>
+
+  <script type="module" src="../../js/pages/role-order-edit.js"></script>
+</body>
+</html>

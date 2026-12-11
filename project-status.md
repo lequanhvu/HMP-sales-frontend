@@ -1,6 +1,6 @@
 # Project Status — Sales Website Frontend
 
-> Last updated: 2026-12-08 | By: @antigravity | Session: #37
+> Last updated: 2026-12-11 | By: @antigravity | Session: #38
 >
 > AI: update this file at the end of every session when asked.
 > Follow this exact format. Preserve full milestone checklists and project specifications.
@@ -8,6 +8,16 @@
 ---
 
 ## Completed
+- ✅ **Xây Dựng Phân Hệ Quản Lý Đơn Hàng & Quản Lý Công Nợ Khách Hàng (Session #38 - Completed)**:
+  - **Quản lý Đơn hàng dùng chung Admin & Manager ([`pages/admin/orders.html`](file:///d:/HMP/sales-frontend/pages/admin/orders.html), [`pages/manager/orders.html`](file:///d:/HMP/sales-frontend/pages/manager/orders.html), [`order-detail.html`](file:///d:/HMP/sales-frontend/pages/admin/order-detail.html))**:
+    - Đồng bộ liên kết `"Đơn hàng"` và `"Công nợ"` trên [`admin/header.html`](file:///d:/HMP/sales-frontend/pages/components/admin/header.html), [`manager/header.html`](file:///d:/HMP/sales-frontend/pages/components/manager/header.html) và [`component-loader.js`](file:///d:/HMP/sales-frontend/js/components/component-loader.js).
+    - Mở rộng [`js/api/order.api.js`](file:///d:/HMP/sales-frontend/js/api/order.api.js) với 7 API `/manager/orders/**`.
+    - [`role-orders.js`](file:///d:/HMP/sales-frontend/js/pages/role-orders.js): 4 thẻ thống kê, 7 tabs trạng thái, tìm kiếm theo mã đơn/tên/SĐT/email, lọc ngày `dateFrom`–`dateTo`, bảng hiển thị cột `Tổng tiền` & `Đã trả`, phân trang `pagination.js`.
+    - [`role-order-detail.js`](file:///d:/HMP/sales-frontend/js/pages/role-order-detail.js): Stepper 4 bước, tính giá live preview (`Gross`, `ItemTotal`, `SubtotalAmount`, `TotalAmount`) gửi kèm `expected*` xuống Backend đối chiếu chống sửa giá, xác nhận chốt giá, chuyển trạng thái, hủy/hoàn tác hủy và tích hợp khối **Thông tin thanh toán & Công nợ** trực tiếp.
+  - **Quản lý Công nợ Khách hàng ([`js/api/debt.api.js`](file:///d:/HMP/sales-frontend/js/api/debt.api.js))**:
+    - Admin & Manager ([`pages/admin/debts.html`](file:///d:/HMP/sales-frontend/pages/admin/debts.html), [`pages/manager/debts.html`](file:///d:/HMP/sales-frontend/pages/manager/debts.html), [`role-debts.js`](file:///d:/HMP/sales-frontend/js/pages/role-debts.js)): khởi tạo công nợ (`paidAmount >= 0`), ghi nhận thanh toán (`CASH` / `BANK_TRANSFER`) kèm upload ảnh chứng từ lên R2, xem lịch sử thanh toán.
+    - Khách hàng ([`pages/customer/debts.html`](file:///d:/HMP/sales-frontend/pages/customer/debts.html), [`customer-debts.js`](file:///d:/HMP/sales-frontend/js/pages/customer-debts.js), [`customer/sidebar.html`](file:///d:/HMP/sales-frontend/pages/components/customer/sidebar.html)): chế độ chỉ đọc xem danh sách công nợ và lịch sử thanh toán kèm ảnh chứng từ.
+    - Bổ sung dịch `PaymentMethod` và `DeliveryMethod` trong [`js/utils/i18n.js`](file:///d:/HMP/sales-frontend/js/utils/i18n.js).
 - ✅ **Xây Dựng Trang Thêm / Cập Nhật Sản Phẩm Toàn Diện Dùng Chung Cho Admin & Manager (Session #37 - Completed)**:
   - **Trang mới [`pages/product/form.html`](file:///d:/HMP/sales-frontend/pages/product/form.html), [`assets/css/pages/role-product-form.css`](file:///d:/HMP/sales-frontend/assets/css/pages/role-product-form.css), [`js/pages/role-product-form.js`](file:///d:/HMP/sales-frontend/js/pages/role-product-form.js)**:
     - Dùng chung cho cả `ADMIN` và `MANAGER` thông qua `requireStaffAuth()` trong [`auth.guard.js`](file:///d:/HMP/sales-frontend/js/auth/auth.guard.js) và tự động nạp Header/Breadcrumb theo vai trò trong [`component-loader.js`](file:///d:/HMP/sales-frontend/js/components/component-loader.js).
@@ -418,9 +428,9 @@ _Nothing._
   - [x] Biểu đồ Bar chart SVG "Doanh thu 30 ngày gần nhất" (dữ liệu tĩnh)
   - [x] Danh sách "Đơn hàng mới nhất" (lấy động từ `GET /api/v1/manager/orders?size=4`)
   - [x] Sidebar xanh navy 4 mục, avatar đồng bộ `avatar-empty.jpg`
-- [ ] Quản lý đơn hàng (`pages/admin/orders.html`): Xem danh sách đơn `PENDING`, form nhập đơn giá / chiết khấu và tính giá (`/calculate`), nút xác nhận đơn (`/confirm`), cập nhật trạng thái đơn (`/status`)
-- [ ] Quản lý danh mục & sản phẩm (`pages/admin/products.html`): Thêm danh mục con, tạo sản phẩm, upload ảnh
-- [ ] Quản lý Master data (`pages/admin/master-data.html`): Quản trị thương hiệu, đơn vị tính, màu sắc (upload ảnh mẫu màu 1 bước)
+- [x] Quản lý đơn hàng (`pages/admin/orders.html`, `pages/manager/orders.html`, `order-detail.html`): Xem danh sách đơn, tính giá / chiết khấu đối chiếu (`expected*`), duyệt đơn (`/confirm`), cập nhật trạng thái (`/status`), hủy & hoàn tác hủy, và quản lý công nợ đơn hàng
+- [x] Quản lý danh mục & sản phẩm (`pages/admin/products.html`): Thêm danh mục con, tạo sản phẩm, upload ảnh
+- [x] Quản lý Master data (`pages/admin/master-data.html`): Quản trị thương hiệu, đơn vị tính, màu sắc (upload ảnh mẫu màu 1 bước)
 
 ---
 

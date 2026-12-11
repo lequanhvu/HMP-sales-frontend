@@ -20,6 +20,8 @@ Phân hệ Điều hành Kinh doanh (`pages/manager/`) dành cho Quản lý (`MA
   - `products.html`: Bố cục giống `pages/product/catalog.html` nhưng bổ sung quản trị Danh mục và Sản phẩm (Thêm/Sửa/Khóa/Mở khóa/Xóa).
   - `product-detail.html`: Bố cục giống `pages/product/detail.html` nhưng loại bỏ phần đặt hàng, giỏ hàng, liên hệ và nhập số liệu kích thước; thay bằng nút Khóa/Mở khóa và Xóa sản phẩm.
 - **Trang Thông Báo (`notifications.html`)**: Trang thông báo riêng cho Quản lý (`js/pages/manager-notifications.js`), phân nhóm theo mốc thời gian, lọc *Tất cả / Chưa đọc / Đơn hàng*, đánh dấu đã đọc và phân trang.
+- **Trang Quản Lý Đơn Hàng (`orders.html` & `order-detail.html`)**: Dùng chung `role-orders.js` và `role-order-detail.js` với giao diện bảng, bộ lọc đa tiêu chí, tính giá live preview đối chiếu `expected*`, chốt giá, chuyển trạng thái, hủy/hoàn tác hủy và tích hợp công nợ ngay trong chi tiết đơn.
+- **Trang Quản Lý Công Nợ (`debts.html`)**: Dùng chung `role-debts.js` để khởi tạo công nợ (`paidAmount >= 0`), ghi nhận thanh toán (`CASH` / `BANK_TRANSFER`) và upload ảnh chứng từ R2.
 - **Khối Thẻ Chỉ Số Trạng Thái Đơn Hàng (Metric Cards Grid 3 Cột)**:
   1. **Đơn chờ xác nhận**: Thẻ nền cam nhạt, lấy động từ `GET /api/v1/manager/orders?status=PENDING&size=1` (`totalElements`), icon đồng hồ cát.
   2. **Đang xử lý**: Thẻ nền đỏ/hồng nhạt, lấy động từ `GET /api/v1/manager/orders?status=PROCESSING&size=1` (`totalElements`), icon cuộn tôn/xưởng sản xuất.

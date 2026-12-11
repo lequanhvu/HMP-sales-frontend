@@ -1,0 +1,529 @@
+/* ==========================================================================
+   role-order-detail.css — Chi tiết đơn hàng (chỉ đọc) & Chỉnh sửa giá tách biệt
+   Banner chuẩn trang người dùng (banner-user.png) + bố cục 97% theo mẫu
+   ========================================================================== */
+
+.order-detail-page {
+  background-color: var(--color-bg, #f4f7fb);
+  min-height: calc(100vh - 80px);
+  padding: 1.5rem 0 3.5rem;
+}
+
+/* 1. Banner chuẩn trang người dùng */
+.od-banner {
+  background-color: #e8f1fc;
+  background-image:
+    linear-gradient(180deg, rgba(244, 247, 251, 0) 62%, #f4f7fb 100%),
+    linear-gradient(90deg, rgba(240, 247, 255, 0.9) 0%, rgba(240, 247, 255, 0.55) 52%, rgba(255, 255, 255, 0) 100%),
+    url('../../images/manger/banner-user.png');
+  background-size: cover;
+  background-position: center right;
+  border-radius: var(--radius-lg, 16px);
+  padding: 1.4rem 1.75rem 1.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+@media (min-width: 992px) {
+  .od-banner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.od-banner__left {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.od-banner__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.95rem;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #1e293b;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+}
+
+.od-banner__back:hover {
+  background: #f8fafc;
+}
+
+.od-banner__title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.od-banner__title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #0c3e8e;
+}
+
+.od-banner__meta {
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+  color: #475569;
+  font-weight: 500;
+}
+
+.od-banner__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.od-btn-light {
+  background: #ffffff;
+  color: #1e293b;
+  border: 1px solid #cbd5e1;
+}
+
+.od-btn-light:hover {
+  background: #f8fafc;
+}
+
+.od-btn-danger-outline {
+  background: #ffffff;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+}
+
+.od-btn-danger-outline:hover {
+  background: #fef2f2;
+}
+
+/* 2. Bố cục 2 cột (Trái: Stepper + Sản phẩm + Công nợ | Phải: Giao nhận + Lịch sử) */
+.od-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+@media (min-width: 992px) {
+  .od-grid {
+    grid-template-columns: 2.15fr 1fr;
+    align-items: start;
+  }
+}
+
+.od-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.od-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 1.2rem 1.35rem;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
+.od-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.od-card__title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+/* Stepper ngang gọn trong cột trái */
+.od-stepper-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 0.9rem 1.15rem;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
+.od-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.od-step {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: #94a3b8;
+}
+
+.od-step__arrow {
+  color: #94a3b8;
+  font-size: 0.95rem;
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .od-step__arrow {
+    display: inline;
+  }
+}
+
+.od-step--done {
+  color: #1351b4;
+}
+
+.od-step--current {
+  color: #b45309;
+}
+
+.od-step__num {
+  width: 26px;
+  height: 26px;
+  border-radius: 9999px;
+  background: #e2e8f0;
+  color: #475569;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.od-step--done .od-step__num {
+  background: #1351b4;
+  color: #ffffff;
+}
+
+.od-step--current .od-step__num {
+  background: #f59e0b;
+  color: #ffffff;
+}
+
+.od-step__label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.od-step__time {
+  display: block;
+  font-size: 0.74rem;
+  color: #64748b;
+}
+
+/* Bảng sản phẩm */
+.od-table-wrap {
+  overflow-x: auto;
+}
+
+.od-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 640px;
+}
+
+.od-table th {
+  background: #f8fafc;
+  color: #475569;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.7rem 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.od-table td {
+  padding: 0.8rem 0.75rem;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: 0.875rem;
+  color: #1e293b;
+  vertical-align: top;
+}
+
+.od-item__name {
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.od-item__specs {
+  font-size: 0.82rem;
+  color: #059669;
+}
+
+.od-price-input {
+  width: 115px;
+  height: 34px;
+  padding: 0 0.55rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  text-align: right;
+}
+
+.od-price-input:focus {
+  outline: none;
+  border-color: #1351b4;
+}
+
+/* Khối tổng kết bên phải dưới bảng */
+.od-summary-wrap {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1rem;
+}
+
+.od-totals {
+  width: 100%;
+  max-width: 340px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 0.95rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.od-totals__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.88rem;
+  color: #475569;
+}
+
+.od-totals__row--grand {
+  padding-top: 0.5rem;
+  border-top: 1px solid #cbd5e1;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #1351b4;
+}
+
+.od-summary-box {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e2e8f0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 768px) {
+  .od-summary-box {
+    grid-template-columns: 1.2fr 1fr;
+    align-items: start;
+  }
+}
+
+.od-calc-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.od-calc-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 0.85rem;
+}
+
+/* Thanh thông tin thanh toán & công nợ (giống ảnh mẫu) */
+.od-debt-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  justify-content: space-between;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 0.9rem 1rem;
+  margin-bottom: 0.9rem;
+}
+
+@media (min-width: 768px) {
+  .od-debt-bar {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+.od-debt-inline {
+  display: flex;
+  align-items: center;
+  gap: 1.15rem;
+  flex-wrap: wrap;
+  font-size: 0.9rem;
+  color: #334155;
+}
+
+.od-debt-metric__value { font-weight: 700; color: #0f172a; }
+.od-debt-metric__value--paid { font-weight: 700; color: #059669; }
+.od-debt-metric__value--remaining { font-weight: 700; color: #dc2626; }
+
+.od-payment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.od-payment-item {
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 0.7rem 0.9rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.od-payment-item__amount { font-weight: 700; color: #059669; }
+.od-payment-item__meta { font-size: 0.8rem; color: #64748b; }
+.od-payment-item__proof { font-size: 0.8rem; font-weight: 600; color: #1351b4; text-decoration: underline; }
+
+/* Thông tin giao nhận & Lịch sử */
+.od-info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+  color: #334155;
+}
+
+.od-info-list strong { color: #0f172a; }
+
+.od-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.od-timeline-item {
+  position: relative;
+  padding-left: 1.15rem;
+  border-left: 2px solid #cbd5e1;
+}
+
+.od-timeline-item::before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  top: 4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #1351b4;
+}
+
+.od-timeline-item__title { font-weight: 600; font-size: 0.875rem; color: #0f172a; }
+.od-timeline-item__time { font-size: 0.78rem; color: #64748b; }
+.od-timeline-item__reason { font-size: 0.82rem; color: #475569; margin-top: 0.15rem; }
+
+.od-form-label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #475569;
+  margin-bottom: 0.25rem;
+}
+
+.od-form-control {
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  color: #0f172a;
+}
+
+/* Modal */
+.od-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 1000;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.od-modal-overlay--open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.od-modal-dialog {
+  background: #ffffff;
+  border-radius: 16px;
+  width: 100%;
+  max-width: 480px;
+  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.2);
+  overflow: hidden;
+}
+
+.od-modal-header {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.od-modal-title { margin: 0; font-size: 1.05rem; font-weight: 700; color: #0f172a; }
+.od-modal-close { border: none; background: transparent; font-size: 1.35rem; color: #64748b; cursor: pointer; }
+.od-modal-body { padding: 1.25rem; display: flex; flex-direction: column; gap: 0.85rem; }
+.od-modal-footer { padding: 0.9rem 1.25rem; border-top: 1px solid #e2e8f0; display: flex; justify-content: flex-end; gap: 0.6rem; }
+
+.order-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.badge--warning { background: #fef3c7; color: #b45309; }
+.badge--info { background: #dbeafe; color: #1d4ed8; }
+.badge--primary { background: #e0f2fe; color: #0369a1; }
+.badge--success { background: #dcfce7; color: #15803d; }
+.badge--danger { background: #fee2e2; color: #b91c1c; }
+.badge--default { background: #f1f5f9; color: #475569; }
+
+.hidden { display: none !important; }
+
+@media print {
+  #site-header, #site-footer, .breadcrumb, .od-banner__actions, .od-banner__back {
+    display: none !important;
+  }
+}

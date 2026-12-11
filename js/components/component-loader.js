@@ -125,7 +125,11 @@ function highlightActiveNav(headerEl) {
     }
     return;
   } else if (path.includes('/pages/admin/')) {
-    if (path.includes('products.html') || path.includes('product-detail.html')) {
+    if (path.includes('orders.html') || path.includes('order-detail.html') || path.includes('order-edit.html')) {
+      activeNavKey = 'admin-orders';
+    } else if (path.includes('debts.html')) {
+      activeNavKey = 'admin-debts';
+    } else if (path.includes('products.html') || path.includes('product-detail.html')) {
       activeNavKey = 'admin-products';
     } else if (path.includes('users.html') || path.includes('user-detail.html')) {
       activeNavKey = 'admin-users';
@@ -141,7 +145,11 @@ function highlightActiveNav(headerEl) {
       activeNavKey = 'admin-dashboard';
     }
   } else if (path.includes('/pages/manager/')) {
-    if (path.includes('products.html') || path.includes('product-detail.html')) {
+    if (path.includes('orders.html') || path.includes('order-detail.html') || path.includes('order-edit.html')) {
+      activeNavKey = 'manager-orders';
+    } else if (path.includes('debts.html')) {
+      activeNavKey = 'manager-debts';
+    } else if (path.includes('products.html') || path.includes('product-detail.html')) {
       activeNavKey = 'manager-products';
     } else if (path.includes('profile.html')) {
       activeNavKey = 'manager-profile';

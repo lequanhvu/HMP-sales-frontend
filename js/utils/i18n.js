@@ -431,6 +431,22 @@ export const GENERAL_STATUS_MAP = {
 };
 
 /**
+ * Phương thức thanh toán công nợ (PaymentMethod)
+ */
+export const PAYMENT_METHOD_MAP = {
+  CASH: 'Tiền mặt',
+  BANK_TRANSFER: 'Chuyển khoản'
+};
+
+/**
+ * Phương thức nhận hàng (DeliveryMethod)
+ */
+export const DELIVERY_METHOD_MAP = {
+  SHIPPING: 'Giao hàng tận nơi',
+  PICKUP: 'Tự bốc tại xưởng'
+};
+
+/**
  * Gom toàn bộ Enum Maps theo nhóm nghiệp vụ
  */
 const ENUM_GROUP_MAPS = {
@@ -447,6 +463,8 @@ const ENUM_GROUP_MAPS = {
   permission: PERMISSION_MAP,
   settingKey: SETTING_KEY_MAP,
   settingDataType: SETTING_DATA_TYPE_MAP,
+  paymentMethod: PAYMENT_METHOD_MAP,
+  deliveryMethod: DELIVERY_METHOD_MAP,
   general: GENERAL_STATUS_MAP
 };
 
@@ -525,6 +543,14 @@ export function translateSettingKey(key) {
 
 export function translateSettingDataType(dataType) {
   return translateEnum(dataType, 'settingDataType');
+}
+
+export function translatePaymentMethod(method) {
+  return translateEnum(method, 'paymentMethod');
+}
+
+export function translateDeliveryMethod(method) {
+  return translateEnum(method, 'deliveryMethod');
 }
 
 /**

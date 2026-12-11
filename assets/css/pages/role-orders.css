@@ -1,0 +1,421 @@
+/* ==========================================================================
+   role-orders.css — Quản lý đơn hàng dùng chung Admin & Manager
+   Banner chuẩn giao diện người dùng (banner-user.png) + bố cục bảng theo mẫu
+   ========================================================================== */
+
+.orders-page {
+  background-color: var(--color-bg, #f4f7fb);
+  min-height: calc(100vh - 80px);
+  padding: 1.5rem 0 3.5rem;
+}
+
+.orders-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* 1. BANNER QUẢN LÝ ĐƠN HÀNG (Giống giao diện người dùng: banner-user.png) */
+.role-orders-banner {
+  background-color: #e8f1fc;
+  background-image:
+    linear-gradient(180deg, rgba(244, 247, 251, 0) 58%, #f4f7fb 100%),
+    linear-gradient(90deg, rgba(240, 247, 255, 0.88) 0%, rgba(240, 247, 255, 0.5) 48%, rgba(255, 255, 255, 0) 100%),
+    url('../../images/manger/banner-user.png');
+  background-size: cover;
+  background-position: center right;
+  border-radius: var(--radius-lg, 16px);
+  padding: 2rem 2rem 4rem;
+  min-height: 190px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.role-orders-banner__left {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.role-orders-banner__icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background-color: #1351b4;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(19, 81, 180, 0.25);
+}
+
+.role-orders-banner__title {
+  font-size: 1.7rem;
+  font-weight: 800;
+  color: #0c3e8e;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.role-orders-banner__subtitle {
+  font-size: 0.925rem;
+  color: #334155;
+  font-weight: 500;
+  margin: 0.25rem 0 0;
+}
+
+/* 2. 4 THẺ THỐNG KÊ (Xếp chồng nhẹ lên mép dưới banner giống giao diện người dùng) */
+.role-orders-stats {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.1rem;
+  margin-top: -3rem;
+  position: relative;
+  z-index: 2;
+  padding: 0 0.5rem;
+}
+
+@media (min-width: 576px) {
+  .role-orders-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 992px) {
+  .role-orders-stats {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.orders-stat-card {
+  background-color: #ffffff;
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: var(--radius-lg, 16px);
+  padding: 1.15rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+}
+
+.orders-stat-card__left {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.orders-stat-card__icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.orders-stat-card__icon--blue { background: #eff6ff; color: #2563eb; }
+.orders-stat-card__icon--amber { background: #fffbeb; color: #d97706; }
+.orders-stat-card__icon--cyan { background: #ecfeff; color: #0891b2; }
+.orders-stat-card__icon--green { background: #ecfdf5; color: #059669; }
+
+.orders-stat-card__value {
+  display: block;
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.15;
+}
+
+.orders-stat-card__label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #64748b;
+  margin-top: 0.15rem;
+}
+
+.orders-stat-card__spark {
+  width: 72px;
+  height: 32px;
+  flex-shrink: 0;
+}
+
+/* 3. KHUNG LỌC & BẢNG ĐƠN HÀNG */
+.orders-panel {
+  margin-top: 1.25rem;
+  background: #ffffff;
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: var(--radius-lg, 16px);
+  padding: 1.25rem;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+}
+
+.orders-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+@media (min-width: 992px) {
+  .orders-filters {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+}
+
+.orders-filter-search {
+  flex: 1 1 260px;
+  position: relative;
+}
+
+.orders-filter-search__icon {
+  position: absolute;
+  left: 0.85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #64748b;
+  pointer-events: none;
+}
+
+.orders-filter-input {
+  width: 100%;
+  height: 40px;
+  padding: 0 0.85rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  color: #0f172a;
+  background: #ffffff;
+}
+
+.orders-filter-input--search {
+  padding-left: 2.35rem;
+}
+
+.orders-filter-select {
+  height: 40px;
+  padding: 0 0.85rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  color: #0f172a;
+  background: #ffffff;
+  min-width: 170px;
+}
+
+.orders-filter-dates {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.orders-filter-dates__sep {
+  color: #64748b;
+  font-weight: 600;
+}
+
+.orders-filter-input:focus,
+.orders-filter-select:focus {
+  outline: none;
+  border-color: #1351b4;
+  box-shadow: 0 0 0 3px rgba(19, 81, 180, 0.12);
+}
+
+.orders-filter-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* Bảng đơn hàng */
+.orders-table-wrap {
+  overflow-x: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.orders-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 860px;
+}
+
+.orders-table th {
+  background: #f8fafc;
+  color: #475569;
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 0.85rem 1rem;
+  text-align: center;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.orders-table td {
+  padding: 0.9rem 1rem;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: 0.9rem;
+  color: #1e293b;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.orders-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+.orders-table__code {
+  font-weight: 700;
+  color: #1351b4;
+}
+
+.orders-table__customer-name {
+  font-weight: 600;
+  color: #0f172a;
+  display: block;
+}
+
+.orders-table__customer-phone {
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
+.orders-table__money {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.orders-table__money--muted {
+  color: #94a3b8;
+  font-weight: 500;
+  font-style: italic;
+}
+
+.orders-table__paid {
+  font-weight: 600;
+  color: #059669;
+  white-space: nowrap;
+}
+
+.orders-table__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.orders-icon-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: #475569;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.orders-icon-btn:hover:not(:disabled) {
+  background: #f1f5f9;
+  transform: translateY(-1px);
+}
+
+.orders-icon-btn--view {
+  color: #475569;
+}
+
+.orders-icon-btn--view:hover {
+  color: #0f172a;
+}
+
+.orders-icon-btn--edit {
+  color: #1d4ed8;
+}
+
+.orders-icon-btn--edit:hover {
+  color: #1e40af;
+}
+
+.orders-icon-btn--lock-open {
+  color: #dc2626;
+}
+
+.orders-icon-btn--lock-closed {
+  color: #16a34a;
+}
+
+.orders-icon-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Badges trạng thái */
+.order-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge--warning { background: #fef3c7; color: #b45309; }
+.badge--info { background: #dbeafe; color: #1d4ed8; }
+.badge--primary { background: #e0f2fe; color: #0369a1; }
+.badge--success { background: #dcfce7; color: #15803d; }
+.badge--danger { background: #fee2e2; color: #b91c1c; }
+.badge--default { background: #f1f5f9; color: #475569; }
+
+.orders-empty {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: #64748b;
+}
+
+.orders-footer {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: center;
+  gap: 0.85rem;
+  margin-top: 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .orders-footer {
+    grid-template-columns: 1fr auto 1fr;
+  }
+}
+
+.orders-footer__meta {
+  font-size: 0.875rem;
+  color: #64748b;
+  text-align: center;
+}
+
+@media (min-width: 768px) {
+  .orders-footer__meta {
+    text-align: left;
+  }
+}
+
+.orders-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.hidden {
+  display: none !important;
+}

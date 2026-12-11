@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Chi tiết đơn hàng HMP — Quản trị viên">
+  <title>Chi Tiết Đơn Hàng — Quản trị viên HMP</title>
+
+  <link rel="stylesheet" href="../../assets/css/base/variables.css">
+  <link rel="stylesheet" href="../../assets/css/base/reset.css">
+  <link rel="stylesheet" href="../../assets/css/base/global.css">
+
+  <link rel="stylesheet" href="../../assets/css/components/button.css">
+  <link rel="stylesheet" href="../../assets/css/components/header.css?v=20261206_02">
+  <link rel="stylesheet" href="../../assets/css/components/footer.css">
+  <link rel="stylesheet" href="../../assets/css/components/toast.css">
+  <link rel="stylesheet" href="../../assets/css/components/breadcrumb.css">
+  <link rel="stylesheet" href="../../assets/css/components/confirm-modal.css">
+
+  <link rel="stylesheet" href="../../assets/css/pages/role-order-detail.css">
+</head>
+<body>
+  <div id="site-header" data-component="header" data-role="admin"></div>
+
+  <main class="main-content order-detail-page">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="./dashboard.html" class="breadcrumb__link">Quản trị</a>
+        <span class="breadcrumb__separator">/</span>
+        <a href="./orders.html" class="breadcrumb__link">Quản lý đơn hàng</a>
+        <span class="breadcrumb__separator">/</span>
+        <span class="breadcrumb__current">Chi tiết đơn hàng</span>
+      </nav>
+
+      <section class="od-banner">
+        <div class="od-banner__left">
+          <a href="./orders.html" class="od-banner__back">← Quay lại</a>
+          <div>
+            <div class="od-banner__title-row">
+              <h1 id="od-title" class="od-banner__title">Chi tiết đơn hàng</h1>
+              <span id="od-status-badge" class="order-badge badge--default">-</span>
+            </div>
+            <p id="od-created-meta" class="od-banner__meta">Ngày đặt: -</p>
+          </div>
+        </div>
+
+        <div class="od-banner__actions">
+          <a id="btn-go-edit" href="#" class="btn od-btn-light hidden">Chỉnh sửa giá</a>
+          <button type="button" id="btn-print-order" class="btn od-btn-light">In đơn hàng</button>
+          <button type="button" id="btn-cancel-order" class="btn od-btn-danger-outline hidden">Từ chối / Hủy đơn</button>
+          <button type="button" id="btn-undo-cancel" class="btn od-btn-light hidden">Hoàn tác hủy</button>
+          <button type="button" id="btn-confirm-order" class="btn btn--primary hidden">Phê duyệt đơn hàng</button>
+          <button type="button" id="btn-next-status" class="btn btn--primary hidden">Chuyển trạng thái</button>
+        </div>
+      </section>
+
+      <div class="od-grid">
+        <div class="od-stack">
+          <section class="od-stepper-card">
+            <div class="od-stepper">
+              <div class="od-step" data-step="PENDING">
+                <span class="od-step__num">1</span>
+                <div><span class="od-step__label">Tạo đơn hàng</span><span id="od-step-created" class="od-step__time">-</span></div>
+              </div>
+              <span class="od-step__arrow">→</span>
+              <div class="od-step" data-step="CONFIRMED">
+                <span class="od-step__num">2</span>
+                <div><span class="od-step__label">Chờ phê duyệt</span></div>
+              </div>
+              <span class="od-step__arrow">→</span>
+              <div class="od-step" data-step="PROCESSING">
+                <span class="od-step__num">3</span>
+                <div><span class="od-step__label">Đang xử lý &amp; Giao hàng</span></div>
+              </div>
+              <span class="od-step__arrow">→</span>
+              <div class="od-step" data-step="COMPLETED">
+                <span class="od-step__num">4</span>
+                <div><span class="od-step__label">Hoàn thành</span></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="od-card">
+            <div class="od-card__header">
+              <h2 class="od-card__title">Danh sách sản phẩm</h2>
+            </div>
+
+            <div class="od-table-wrap">
+              <table class="od-table">
+                <thead>
+                  <tr>
+                    <th>STT</th>
+                    <th>Sản phẩm</th>
+                    <th>Quy cách / Phân loại</th>
+                    <th>ĐVT</th>
+                    <th>Số lượng</th>
+                    <th>Đơn giá</th>
+                    <th>Thành tiền</th>
+                  </tr>
+                </thead>
+                <tbody id="od-items-body"></tbody>
+              </table>
+            </div>
+
+            <div class="od-summary-wrap">
+              <div class="od-totals">
+                <div class="od-totals__row">
+                  <span>Tạm tính</span>
+                  <strong id="od-subtotal-display">-</strong>
+                </div>
+                <div class="od-totals__row">
+                  <span>Giảm giá:</span>
+                  <strong id="od-discount-display">0 ₫</strong>
+                </div>
+                <div class="od-totals__row od-totals__row--grand">
+                  <span>TỔNG CỘNG THANH TOÁN</span>
+                  <span id="od-total-display">-</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section id="od-debt-section" class="od-card">
+            <div class="od-card__header">
+              <h2 class="od-card__title">Thông tin thanh toán &amp; Công nợ</h2>
+              <span id="od-debt-status" class="order-badge badge--default hidden">-</span>
+            </div>
+
+            <div class="od-debt-bar">
+              <div class="od-debt-inline">
+                <span>Tổng tiền: <strong id="od-debt-original" class="od-debt-metric__value">0 ₫</strong></span>
+                <span>Đã thanh toán: <strong id="od-debt-paid" class="od-debt-metric__value--paid">0 ₫</strong></span>
+                <span>Còn lại: <strong id="od-debt-remaining" class="od-debt-metric__value--remaining">0 ₫</strong></span>
+              </div>
+              <div>
+                <button type="button" id="btn-open-create-debt" class="btn od-btn-light hidden">+ Khởi tạo công nợ</button>
+                <button type="button" id="btn-open-record-payment" class="btn od-btn-light hidden">+ Ghi nhận thanh toán</button>
+              </div>
+            </div>
+
+            <div id="od-debt-empty" class="od-payment-item__meta">
+              Đơn hàng này chưa có bản ghi công nợ.
+            </div>
+            <div id="od-debt-payments-list" class="od-payment-list"></div>
+          </section>
+        </div>
+
+        <div class="od-stack">
+          <section class="od-card">
+            <div class="od-card__header">
+              <h2 class="od-card__title">Thông tin giao nhận</h2>
+            </div>
+            <div class="od-info-list">
+              <div><strong>Hình thức:</strong> <span id="od-delivery-method">-</span></div>
+              <div><strong>Người nhận:</strong> <span id="od-receiver-name">-</span> - <span id="od-receiver-phone">-</span></div>
+              <div><strong>Địa điểm:</strong> <span id="od-shipping-address">-</span></div>
+              <div><strong>Ghi chú:</strong> <span id="od-customer-note">-</span></div>
+            </div>
+          </section>
+
+          <section class="od-card">
+            <div class="od-card__header">
+              <h2 class="od-card__title">Lịch sử hoạt động (Audit Log)</h2>
+            </div>
+            <div id="od-history-list" class="od-timeline"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <template id="od-item-row-template">
+    <tr>
+      <td class="od-item__stt">1</td>
+      <td class="od-item__name">-</td>
+      <td class="od-item__specs">-</td>
+      <td class="od-item__unit">-</td>
+      <td class="od-item__qty">0</td>
+      <td class="od-item__unit-price">-</td>
+      <td class="od-item__total">-</td>
+    </tr>
+  </template>
+
+  <template id="od-history-item-template">
+    <div class="od-timeline-item">
+      <div class="od-timeline-item__title">-</div>
+      <div class="od-timeline-item__time">-</div>
+      <div class="od-timeline-item__reason"></div>
+    </div>
+  </template>
+
+  <template id="od-payment-item-template">
+    <div class="od-payment-item">
+      <div>
+        <div class="od-payment-item__amount">+ 0 ₫</div>
+        <div class="od-payment-item__meta">-</div>
+      </div>
+      <a href="#" target="_blank" rel="noopener noreferrer" class="od-payment-item__proof hidden">Xem ảnh chứng từ</a>
+    </div>
+  </template>
+
+  <div id="reason-modal" class="od-modal-overlay">
+    <div class="od-modal-dialog">
+      <div class="od-modal-header">
+        <h3 id="reason-modal-title" class="od-modal-title">Xác nhận thao tác</h3>
+        <button type="button" id="reason-modal-close" class="od-modal-close">&times;</button>
+      </div>
+      <div class="od-modal-body">
+        <label for="reason-modal-input" class="od-form-label">Lý do / Ghi chú (tùy chọn)</label>
+        <textarea id="reason-modal-input" class="od-form-control" rows="3" placeholder="Nhập lý do hoặc ghi chú..."></textarea>
+      </div>
+      <div class="od-modal-footer">
+        <button type="button" id="reason-modal-cancel" class="btn btn--outline">Đóng</button>
+        <button type="button" id="reason-modal-submit" class="btn btn--primary">Xác nhận</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="create-debt-modal" class="od-modal-overlay">
+    <div class="od-modal-dialog">
+      <div class="od-modal-header">
+        <h3 class="od-modal-title">Khởi tạo công nợ đơn hàng</h3>
+        <button type="button" id="create-debt-close" class="od-modal-close">&times;</button>
+      </div>
+      <form id="create-debt-form">
+        <div class="od-modal-body">
+          <div>
+            <label for="cd-original-amount" class="od-form-label">Số tiền nợ gốc (VNĐ)</label>
+            <input type="number" id="cd-original-amount" class="od-form-control" min="1000" required>
+          </div>
+          <div>
+            <label for="cd-paid-amount" class="od-form-label">Đã thanh toán ban đầu (VNĐ)</label>
+            <input type="number" id="cd-paid-amount" class="od-form-control" min="0" value="0">
+          </div>
+          <div>
+            <label for="cd-payment-method" class="od-form-label">Phương thức (nếu có trả trước)</label>
+            <select id="cd-payment-method" class="od-form-control">
+              <option value="BANK_TRANSFER">Chuyển khoản</option>
+              <option value="CASH">Tiền mặt</option>
+            </select>
+          </div>
+          <div>
+            <label for="cd-note" class="od-form-label">Ghi chú</label>
+            <input type="text" id="cd-note" class="od-form-control" maxlength="255" placeholder="Ví dụ: Khách đặt cọc...">
+          </div>
+          <div>
+            <label for="cd-image" class="od-form-label">Ảnh chứng từ (nếu có trả trước)</label>
+            <input type="file" id="cd-image" class="od-form-control" accept="image/*">
+          </div>
+        </div>
+        <div class="od-modal-footer">
+          <button type="button" id="create-debt-cancel" class="btn btn--outline">Hủy</button>
+          <button type="submit" class="btn btn--primary">Khởi tạo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="record-payment-modal" class="od-modal-overlay">
+    <div class="od-modal-dialog">
+      <div class="od-modal-header">
+        <h3 class="od-modal-title">Ghi nhận thanh toán công nợ</h3>
+        <button type="button" id="payment-modal-close" class="od-modal-close">&times;</button>
+      </div>
+      <form id="record-payment-form">
+        <div class="od-modal-body">
+          <div>
+            <label for="rp-amount" class="od-form-label">Số tiền thanh toán (VNĐ)</label>
+            <input type="number" id="rp-amount" class="od-form-control" min="1" required>
+          </div>
+          <div>
+            <label for="rp-payment-method" class="od-form-label">Phương thức thanh toán</label>
+            <select id="rp-payment-method" class="od-form-control" required>
+              <option value="BANK_TRANSFER">Chuyển khoản</option>
+              <option value="CASH">Tiền mặt</option>
+            </select>
+          </div>
+          <div>
+            <label for="rp-note" class="od-form-label">Ghi chú</label>
+            <input type="text" id="rp-note" class="od-form-control" maxlength="255" placeholder="Nhập ghi chú thanh toán...">
+          </div>
+          <div>
+            <label for="rp-image" class="od-form-label">Ảnh chứng từ (tùy chọn)</label>
+            <input type="file" id="rp-image" class="od-form-control" accept="image/*">
+          </div>
+        </div>
+        <div class="od-modal-footer">
+          <button type="button" id="payment-modal-cancel" class="btn btn--outline">Hủy</button>
+          <button type="submit" class="btn btn--primary">Xác nhận thanh toán</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="site-footer" data-component="footer"></div>
+
+  <script type="module" src="../../js/pages/role-order-detail.js"></script>
+</body>
+</html>

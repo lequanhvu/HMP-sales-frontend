@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Quản lý công nợ và lịch sử thanh toán khách hàng HMP — Quản lý">
+  <title>Quản Lý Công Nợ — Quản lý HMP</title>
+
+  <link rel="stylesheet" href="../../assets/css/base/variables.css">
+  <link rel="stylesheet" href="../../assets/css/base/reset.css">
+  <link rel="stylesheet" href="../../assets/css/base/global.css">
+
+  <link rel="stylesheet" href="../../assets/css/components/button.css">
+  <link rel="stylesheet" href="../../assets/css/components/header.css?v=20261206_02">
+  <link rel="stylesheet" href="../../assets/css/components/footer.css">
+  <link rel="stylesheet" href="../../assets/css/components/pagination.css">
+  <link rel="stylesheet" href="../../assets/css/components/toast.css">
+  <link rel="stylesheet" href="../../assets/css/components/breadcrumb.css">
+
+  <link rel="stylesheet" href="../../assets/css/pages/role-debts.css">
+</head>
+<body>
+  <div id="site-header" data-component="header" data-role="manager"></div>
+
+  <main class="main-content debts-page">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="./dashboard.html" class="breadcrumb__link">Quản lý</a>
+        <span class="breadcrumb__separator">/</span>
+        <span class="breadcrumb__current">Quản lý công nợ</span>
+      </nav>
+
+      <section class="role-debts-banner">
+        <div class="role-debts-banner__left">
+          <div class="role-debts-banner__icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+              <line x1="2" y1="10" x2="22" y2="10"></line>
+            </svg>
+          </div>
+          <div>
+            <h1 class="role-debts-banner__title">Quản lý công nợ khách hàng</h1>
+            <p class="role-debts-banner__subtitle">Khởi tạo công nợ, ghi nhận thanh toán và lưu trữ chứng từ chuyển khoản / tiền mặt</p>
+          </div>
+        </div>
+        <button type="button" id="btn-open-create-debt" class="role-debts-banner__btn">+ Khởi tạo công nợ</button>
+      </section>
+
+      <section class="role-debts-stats">
+        <div class="debts-stat-card">
+          <div class="debts-stat-card__icon debts-stat-card__icon--blue">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+              <line x1="2" y1="10" x2="22" y2="10"></line>
+            </svg>
+          </div>
+          <div>
+            <span class="debts-stat-card__label">Tổng hồ sơ công nợ</span>
+            <span id="stat-total-debts" class="debts-stat-card__value">0</span>
+          </div>
+        </div>
+        <div class="debts-stat-card">
+          <div class="debts-stat-card__icon debts-stat-card__icon--amber">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+          </div>
+          <div>
+            <span class="debts-stat-card__label">Chưa tất toán</span>
+            <span id="stat-pending-debts" class="debts-stat-card__value">0</span>
+          </div>
+        </div>
+        <div class="debts-stat-card">
+          <div class="debts-stat-card__icon debts-stat-card__icon--green">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+              <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+          </div>
+          <div>
+            <span class="debts-stat-card__label">Đã tất toán</span>
+            <span id="stat-completed-debts" class="debts-stat-card__value">0</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="debts-panel">
+        <div class="debts-toolbar">
+          <div class="debts-tabs">
+            <button type="button" class="debts-tab-btn debts-tab-btn--active" data-completed="">Tất cả</button>
+            <button type="button" class="debts-tab-btn" data-completed="false">Chưa tất toán</button>
+            <button type="button" class="debts-tab-btn" data-completed="true">Đã tất toán</button>
+          </div>
+          <div class="debts-filters">
+            <div class="debts-search">
+              <input type="text" id="debts-search-input" class="debts-input" placeholder="Tìm theo tên khách, SĐT hoặc mã đơn...">
+            </div>
+            <div class="debts-filter-dates">
+              <input type="date" id="debts-updated-from" class="debts-input" aria-label="Cập nhật từ ngày" title="Cập nhật từ ngày">
+              <span class="debts-filter-dates__sep">—</span>
+              <input type="date" id="debts-updated-to" class="debts-input" aria-label="Cập nhật đến ngày" title="Cập nhật đến ngày">
+            </div>
+            <div class="debts-filter-actions">
+              <button type="button" id="btn-debts-search" class="btn btn--primary">Tìm kiếm</button>
+              <button type="button" id="btn-debts-reset" class="btn btn--outline">Đặt lại</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="debts-table-wrap" class="debts-table-wrap">
+          <table class="debts-table">
+            <thead>
+              <tr>
+                <th>STT</th>
+                <th>Mã CN</th>
+                <th>Đơn hàng</th>
+                <th>Khách hàng</th>
+                <th>Nợ gốc</th>
+                <th>Đã trả</th>
+                <th>Còn lại</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="debts-table-body"></tbody>
+          </table>
+        </div>
+
+        <div id="debts-empty" class="debts-empty hidden">
+          <p>Chưa có dữ liệu công nợ phù hợp.</p>
+        </div>
+
+        <div class="debts-footer">
+          <span id="debts-meta-text" class="debts-footer__meta">Đang tải...</span>
+          <div id="debts-pagination" class="pagination-controls debts-pagination"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <template id="debt-row-template">
+    <tr>
+      <td class="debts-row__stt">1</td>
+      <td class="debts-row__id">#0</td>
+      <td><a href="#" class="debts-table__order-link">#0</a></td>
+      <td>
+        <div class="debts-row__customer">-</div>
+        <div class="debts-payment-item__meta debts-row__phone">-</div>
+      </td>
+      <td class="debts-row__original">0 ₫</td>
+      <td class="debts-table__paid">0 ₫</td>
+      <td class="debts-table__remaining">0 ₫</td>
+      <td><span class="debts-badge debts-badge--pending">-</span></td>
+      <td><button type="button" class="debts-action-btn">Chi tiết &amp; Thu nợ</button></td>
+    </tr>
+  </template>
+
+  <template id="debt-payment-item-template">
+    <div class="debts-payment-item">
+      <div>
+        <div class="debts-payment-item__amount">+ 0 ₫</div>
+        <div class="debts-payment-item__meta">-</div>
+      </div>
+      <a href="#" target="_blank" rel="noopener noreferrer" class="debts-payment-item__proof hidden">Xem chứng từ</a>
+    </div>
+  </template>
+
+  <div id="create-debt-modal" class="debts-modal-overlay">
+    <div class="debts-modal-dialog">
+      <div class="debts-modal-header">
+        <h3 class="debts-modal-title">Khởi tạo công nợ mới</h3>
+        <button type="button" id="create-debt-close" class="debts-modal-close">&times;</button>
+      </div>
+      <form id="create-debt-form">
+        <div class="debts-modal-body">
+          <div>
+            <label for="cd-order-id" class="debts-form-label">Mã đơn hàng *</label>
+            <input type="number" id="cd-order-id" class="debts-form-control" min="1" required placeholder="Ví dụ: 10025">
+          </div>
+          <div>
+            <label for="cd-original-amount" class="debts-form-label">Số tiền nợ gốc (VNĐ — bỏ trống để lấy tổng tiền đơn)</label>
+            <input type="number" id="cd-original-amount" class="debts-form-control" min="1000">
+          </div>
+          <div>
+            <label for="cd-paid-amount" class="debts-form-label">Đã thanh toán ban đầu (VNĐ)</label>
+            <input type="number" id="cd-paid-amount" class="debts-form-control" min="0" value="0">
+          </div>
+          <div>
+            <label for="cd-payment-method" class="debts-form-label">Phương thức (nếu có trả trước)</label>
+            <select id="cd-payment-method" class="debts-form-control">
+              <option value="BANK_TRANSFER">Chuyển khoản</option>
+              <option value="CASH">Tiền mặt</option>
+            </select>
+          </div>
+          <div>
+            <label for="cd-note" class="debts-form-label">Ghi chú</label>
+            <input type="text" id="cd-note" class="debts-form-control" maxlength="255">
+          </div>
+          <div>
+            <label for="cd-image" class="debts-form-label">Ảnh chứng từ (nếu có trả trước)</label>
+            <input type="file" id="cd-image" class="debts-form-control" accept="image/*">
+          </div>
+        </div>
+        <div class="debts-modal-footer">
+          <button type="button" id="create-debt-cancel" class="btn btn--outline">Hủy</button>
+          <button type="submit" class="btn btn--primary">Khởi tạo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="debt-detail-modal" class="debts-modal-overlay">
+    <div class="debts-modal-dialog">
+      <div class="debts-modal-header">
+        <h3 id="dd-title" class="debts-modal-title">Chi tiết công nợ</h3>
+        <button type="button" id="debt-detail-close" class="debts-modal-close">&times;</button>
+      </div>
+      <div class="debts-modal-body">
+        <div class="debts-summary-grid">
+          <div>
+            <span class="debts-stat-card__label">Nợ gốc</span>
+            <strong id="dd-original">0 ₫</strong>
+          </div>
+          <div>
+            <span class="debts-stat-card__label">Đã trả</span>
+            <strong id="dd-paid" class="debts-table__paid">0 ₫</strong>
+          </div>
+          <div>
+            <span class="debts-stat-card__label">Còn lại</span>
+            <strong id="dd-remaining" class="debts-table__remaining">0 ₫</strong>
+          </div>
+        </div>
+
+        <form id="debt-payment-form" class="debts-modal-body">
+          <h4 class="debts-modal-title">Ghi nhận thanh toán mới</h4>
+          <div>
+            <label for="dd-pay-amount" class="debts-form-label">Số tiền thanh toán (VNĐ) *</label>
+            <input type="number" id="dd-pay-amount" class="debts-form-control" min="1" required>
+          </div>
+          <div>
+            <label for="dd-pay-method" class="debts-form-label">Phương thức thanh toán *</label>
+            <select id="dd-pay-method" class="debts-form-control" required>
+              <option value="BANK_TRANSFER">Chuyển khoản</option>
+              <option value="CASH">Tiền mặt</option>
+            </select>
+          </div>
+          <div>
+            <label for="dd-pay-note" class="debts-form-label">Ghi chú</label>
+            <input type="text" id="dd-pay-note" class="debts-form-control" maxlength="255">
+          </div>
+          <div>
+            <label for="dd-pay-image" class="debts-form-label">Ảnh chứng từ (tùy chọn)</label>
+            <input type="file" id="dd-pay-image" class="debts-form-control" accept="image/*">
+          </div>
+          <button type="submit" class="btn btn--primary">Xác nhận thanh toán</button>
+        </form>
+
+        <div>
+          <h4 class="debts-modal-title">Lịch sử thanh toán</h4>
+          <div id="dd-payments-list" class="debts-modal-body"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="site-footer" data-component="footer"></div>
+
+  <script type="module" src="../../js/pages/role-debts.js"></script>
+</body>
+</html>
