@@ -9,6 +9,19 @@
   padding: 1.5rem 0 3.5rem;
 }
 
+.od-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+.od-topbar .breadcrumb {
+  margin-bottom: 0;
+}
+
 /* 1. Banner chuẩn trang người dùng */
 .od-banner {
   background-color: #e8f1fc;

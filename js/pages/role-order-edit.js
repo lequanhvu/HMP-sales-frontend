@@ -6,7 +6,7 @@ import { requireStaffAuth } from '../auth/auth.guard.js';
 import { initCommonLayout } from '../components/component-loader.js';
 import { toast } from '../components/toast.js';
 import { orderApi } from '../api/order.api.js';
-import { formatDateTime, formatVnd } from '../utils/format.js';
+import { formatDateTime } from '../utils/format.js';
 import { getStatusBadgeClass, translateOrderStatus } from '../utils/i18n.js';
 
 let currentOrderId = null;
@@ -96,7 +96,7 @@ function renderOrderEdit(order) {
     itemDiscInput.addEventListener('input', updateLivePreview);
 
     clone.querySelector('.od-item__total').textContent =
-      item.totalPrice != null ? formatVnd(item.totalPrice) : 'Chưa tính';
+      item.totalPrice != null ? formatMoneyPlain(item.totalPrice) : 'Chưa tính';
 
     fragment.appendChild(clone);
   });
@@ -114,9 +114,9 @@ function renderOrderEdit(order) {
     noteEl.disabled = !isEditable;
   }
 
-  setText('oe-subtotal-display', order.subtotalAmount != null ? formatVnd(order.subtotalAmount) : 'Chưa tính');
-  setText('oe-discount-display', formatVnd(order.discountAmount ?? 0));
-  setText('oe-total-display', order.totalAmount != null ? formatVnd(order.totalAmount) : 'Chưa tính');
+  setText('oe-subtotal-display', order.subtotalAmount != null ? formatMoneyPlain(order.subtotalAmount) : 'Chưa tính');
+  setText('oe-discount-display', formatMoneyPlain(order.discountAmount ?? 0));
+  setText('oe-total-display', order.totalAmount != null ? formatMoneyPlain(order.totalAmount) : 'Chưa tính');
 }
 
 function computeLivePreview() {
@@ -142,7 +142,7 @@ function computeLivePreview() {
       const gross = Math.round(unitPrice * size * quantity);
       const itemTotal = Math.max(0, gross - discountAmount);
       subtotal += itemTotal;
-      if (totalCell) totalCell.textContent = formatVnd(itemTotal);
+      if (totalCell) totalCell.textContent = formatMoneyPlain(itemTotal);
       items.push({
         orderItemId,
         unitPrice,
@@ -168,9 +168,9 @@ function computeLivePreview() {
 function updateLivePreview() {
   const preview = computeLivePreview();
   if (preview.allHaveUnitPrice) {
-    setText('oe-subtotal-display', formatVnd(preview.subtotal));
-    setText('oe-discount-display', formatVnd(preview.orderDiscount));
-    setText('oe-total-display', formatVnd(preview.totalAmount));
+    setText('oe-subtotal-display', formatMoneyPlain(preview.subtotal));
+    setText('oe-discount-display', formatMoneyPlain(preview.orderDiscount));
+    setText('oe-total-display', formatMoneyPlain(preview.totalAmount));
   }
 }
 
@@ -206,4 +206,8 @@ async function handleCalculateSave() {
 function setText(id, val) {
   const el = document.getElementById(id);
   if (el) el.textContent = String(val);
+}
+
+function formatMoneyPlain(amount) {
+  return new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 }).format(amount || 0);
 }

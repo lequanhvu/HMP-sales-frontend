@@ -24,17 +24,19 @@
 
   <main class="main-content order-detail-page">
     <div class="container">
-      <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a href="./dashboard.html" class="breadcrumb__link">Quản trị</a>
-        <span class="breadcrumb__separator">/</span>
-        <a href="./orders.html" class="breadcrumb__link">Quản lý đơn hàng</a>
-        <span class="breadcrumb__separator">/</span>
-        <span class="breadcrumb__current">Chi tiết đơn hàng</span>
-      </nav>
+      <div class="od-topbar">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="./dashboard.html" class="breadcrumb__link">Quản trị</a>
+          <span class="breadcrumb__separator">/</span>
+          <a href="./orders.html" class="breadcrumb__link">Quản lý đơn hàng</a>
+          <span class="breadcrumb__separator">/</span>
+          <span class="breadcrumb__current">Chi tiết đơn hàng</span>
+        </nav>
+        <a href="./orders.html" class="od-banner__back">← Quay lại</a>
+      </div>
 
       <section class="od-banner">
         <div class="od-banner__left">
-          <a href="./orders.html" class="od-banner__back">← Quay lại</a>
           <div>
             <div class="od-banner__title-row">
               <h1 id="od-title" class="od-banner__title">Chi tiết đơn hàng</h1>
@@ -45,9 +47,9 @@
         </div>
 
         <div class="od-banner__actions">
-          <a id="btn-go-edit" href="#" class="btn od-btn-light hidden">Chỉnh sửa giá</a>
+          <a id="btn-go-edit" href="#" class="btn od-btn-light hidden">Chỉnh sửa</a>
           <button type="button" id="btn-print-order" class="btn od-btn-light">In đơn hàng</button>
-          <button type="button" id="btn-cancel-order" class="btn od-btn-danger-outline hidden">Từ chối / Hủy đơn</button>
+          <button type="button" id="btn-cancel-order" class="btn od-btn-danger-outline hidden">Hủy đơn</button>
           <button type="button" id="btn-undo-cancel" class="btn od-btn-light hidden">Hoàn tác hủy</button>
           <button type="button" id="btn-confirm-order" class="btn btn--primary hidden">Phê duyệt đơn hàng</button>
           <button type="button" id="btn-next-status" class="btn btn--primary hidden">Chuyển trạng thái</button>
@@ -95,6 +97,7 @@
                     <th>ĐVT</th>
                     <th>Số lượng</th>
                     <th>Đơn giá</th>
+                    <th>Giảm giá dòng</th>
                     <th>Thành tiền</th>
                   </tr>
                 </thead>
@@ -151,6 +154,7 @@
               <h2 class="od-card__title">Thông tin giao nhận</h2>
             </div>
             <div class="od-info-list">
+              <div><strong>Khách hàng:</strong> <span id="od-customer-name">-</span> (<span id="od-customer-phone">-</span>)</div>
               <div><strong>Hình thức:</strong> <span id="od-delivery-method">-</span></div>
               <div><strong>Người nhận:</strong> <span id="od-receiver-name">-</span> - <span id="od-receiver-phone">-</span></div>
               <div><strong>Địa điểm:</strong> <span id="od-shipping-address">-</span></div>
@@ -177,6 +181,7 @@
       <td class="od-item__unit">-</td>
       <td class="od-item__qty">0</td>
       <td class="od-item__unit-price">-</td>
+      <td class="od-item__discount">0 ₫</td>
       <td class="od-item__total">-</td>
     </tr>
   </template>

@@ -8,7 +8,7 @@ import { showConfirmModal } from '../components/confirm-modal.js';
 import { toast } from '../components/toast.js';
 import { orderApi } from '../api/order.api.js';
 import { debtApi } from '../api/debt.api.js';
-import { formatDateTime, formatVnd } from '../utils/format.js';
+import { formatDateTime } from '../utils/format.js';
 import {
   getStatusBadgeClass,
   translateDeliveryMethod,
@@ -177,23 +177,24 @@ function renderItemsTable(order) {
 
     clone.querySelector('.od-item__unit').textContent = item.unit || '-';
     clone.querySelector('.od-item__qty').textContent = String(item.quantity ?? 0);
-    clone.querySelector('.od-item__unit-price').textContent = item.unitPrice != null ? formatVnd(item.unitPrice) : 'Chưa tính';
-    clone.querySelector('.od-item__total').textContent = item.totalPrice != null ? formatVnd(item.totalPrice) : 'Chưa tính';
+    clone.querySelector('.od-item__unit-price').textContent = item.unitPrice != null ? formatMoneyPlain(item.unitPrice) : 'Chưa tính';
+    clone.querySelector('.od-item__discount').textContent = formatMoneyPlain(item.discountAmount ?? 0);
+    clone.querySelector('.od-item__total').textContent = item.totalPrice != null ? formatMoneyPlain(item.totalPrice) : 'Chưa tính';
     fragment.appendChild(clone);
   });
 
   tbody.replaceChildren(fragment);
 
-  setText('od-subtotal-display', order.subtotalAmount != null ? formatVnd(order.subtotalAmount) : 'Chưa tính');
-  const discountVal = order.discountAmount ? `-${formatVnd(order.discountAmount)}` : '0 ₫';
+  setText('od-subtotal-display', order.subtotalAmount != null ? formatMoneyPlain(order.subtotalAmount) : 'Chưa tính');
+  const discountVal = order.discountAmount ? `-${formatMoneyPlain(order.discountAmount)}` : '0';
   setText('od-discount-display', discountVal);
-  setText('od-total-display', order.totalAmount != null ? formatVnd(order.totalAmount) : 'Chưa tính');
+  setText('od-total-display', order.totalAmount != null ? formatMoneyPlain(order.totalAmount) : 'Chưa tính');
 }
 
 function handleConfirmOrder() {
   showConfirmModal({
     title: 'Phê duyệt đơn hàng',
-    message: `Xác nhận chốt tổng tiền ${formatVnd(currentOrder.totalAmount)} cho đơn #${currentOrder.orderId}?`,
+    message: `Xác nhận chốt tổng tiền ${formatMoneyPlain(currentOrder.totalAmount)} cho đơn #${currentOrder.orderId}?`,
     confirmText: 'Phê duyệt',
     type: 'primary',
     onConfirm: async () => {
@@ -265,6 +266,8 @@ async function handleReasonModalSubmit() {
 }
 
 function renderDeliveryInfo(order) {
+  setText('od-customer-name', order.customer?.fullName || order.receiverName || '-');
+  setText('od-customer-phone', order.customer?.phone || order.receiverPhone || '-');
   setText('od-receiver-name', order.receiverName || '-');
   setText('od-receiver-phone', order.receiverPhone || '-');
   const methodText = translateDeliveryMethod(order.deliveryMethod || 'SHIPPING');
@@ -308,9 +311,9 @@ function renderDebtSection(debt) {
   const statusEl = document.getElementById('od-debt-status');
 
   if (!debt) {
-    setText('od-debt-original', currentOrder.totalAmount != null ? formatVnd(currentOrder.totalAmount) : '0 ₫');
-    setText('od-debt-paid', '0 ₫');
-    setText('od-debt-remaining', currentOrder.totalAmount != null ? formatVnd(currentOrder.totalAmount) : '0 ₫');
+    setText('od-debt-original', currentOrder.totalAmount != null ? formatMoneyPlain(currentOrder.totalAmount) : '0');
+    setText('od-debt-paid', '0');
+    setText('od-debt-remaining', currentOrder.totalAmount != null ? formatMoneyPlain(currentOrder.totalAmount) : '0');
 
     emptyBox?.classList.remove('hidden');
     if (listEl) listEl.replaceChildren();
@@ -325,9 +328,9 @@ function renderDebtSection(debt) {
   createBtn?.classList.add('hidden');
   payBtn?.classList.toggle('hidden', Boolean(debt.isCompleted));
 
-  setText('od-debt-original', formatVnd(debt.originalAmount));
-  setText('od-debt-paid', formatVnd(debt.paidAmount));
-  setText('od-debt-remaining', formatVnd(debt.remainingAmount));
+  setText('od-debt-original', formatMoneyPlain(debt.originalAmount));
+  setText('od-debt-paid', formatMoneyPlain(debt.paidAmount));
+  setText('od-debt-remaining', formatMoneyPlain(debt.remainingAmount));
 
   if (statusEl) {
     statusEl.classList.remove('hidden');
@@ -350,7 +353,7 @@ function renderDebtSection(debt) {
   const fragment = document.createDocumentFragment();
   payments.forEach(pm => {
     const clone = template.content.cloneNode(true);
-    clone.querySelector('.od-payment-item__amount').textContent = `+ ${formatVnd(pm.amount)}`;
+    clone.querySelector('.od-payment-item__amount').textContent = `+ ${formatMoneyPlain(pm.amount)}`;
     const methodLabel = pm.paymentMethod ? translatePaymentMethod(pm.paymentMethod) : 'Chưa rõ';
     clone.querySelector('.od-payment-item__meta').textContent =
       `${formatDateTime(pm.paymentDate)} • ${methodLabel}${pm.note ? ` • ${pm.note}` : ''}`;
@@ -443,4 +446,8 @@ function toggleModal(id, open) {
 function setText(id, val) {
   const el = document.getElementById(id);
   if (el) el.textContent = String(val);
+}
+
+function formatMoneyPlain(amount) {
+  return new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 }).format(amount || 0);
 }

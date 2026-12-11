@@ -7,7 +7,7 @@ import { initCommonLayout } from '../components/component-loader.js';
 import { renderPagination } from '../components/pagination.js';
 import { toast } from '../components/toast.js';
 import { debtApi } from '../api/debt.api.js';
-import { formatDateTime, formatVnd } from '../utils/format.js';
+import { formatDateTime } from '../utils/format.js';
 import { translatePaymentMethod } from '../utils/i18n.js';
 import { debounce } from '../utils/debounce.js';
 
@@ -161,15 +161,19 @@ async function loadDebts() {
 
       clone.querySelector('.debts-row__customer').textContent = debt.customerName || 'Khách hàng';
       clone.querySelector('.debts-row__phone').textContent = debt.customerPhone || '-';
-      clone.querySelector('.debts-row__original').textContent = formatVnd(debt.originalAmount);
-      clone.querySelector('.debts-table__paid').textContent = formatVnd(debt.paidAmount);
-      clone.querySelector('.debts-table__remaining').textContent = formatVnd(debt.remainingAmount);
+      clone.querySelector('.debts-row__original').textContent = formatMoneyPlain(debt.originalAmount);
+      clone.querySelector('.debts-table__paid').textContent = formatMoneyPlain(debt.paidAmount);
+      clone.querySelector('.debts-table__remaining').textContent = formatMoneyPlain(debt.remainingAmount);
+      clone.querySelector('.debts-row__updated').textContent = formatDateTime(debt.updatedAt || debt.createdAt);
 
       const badge = clone.querySelector('.debts-badge');
       badge.textContent = debt.isCompleted ? 'Đã tất toán' : 'Chưa tất toán';
       badge.className = `debts-badge ${debt.isCompleted ? 'debts-badge--completed' : 'debts-badge--pending'}`;
 
-      clone.querySelector('.debts-action-btn').addEventListener('click', () => openDebtDetail(debt.debtId));
+      const detailLink = clone.querySelector('.debts-row__detail-link');
+      if (detailLink) {
+        detailLink.href = `./debt-detail.html?id=${encodeURIComponent(debt.debtId)}`;
+      }
       fragment.appendChild(clone);
     });
 
@@ -312,4 +316,8 @@ function toggleModal(id, open) {
 function setText(id, val) {
   const el = document.getElementById(id);
   if (el) el.textContent = String(val);
+}
+
+function formatMoneyPlain(amount) {
+  return new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 }).format(amount || 0);
 }
