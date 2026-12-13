@@ -15,6 +15,7 @@ import {
   translateSettingKey,
   translateSettingDataType
 } from '../utils/i18n.js';
+import { initPermissionsTab, loadPermissionsTab } from './admin-permissions.js';
 
 const PAGE_SIZE = 10;
 const FALLBACK_IMAGE = '../../assets/images/empty-picture.png';
@@ -24,7 +25,8 @@ const state = {
   colors: { page: 0, keyword: '', status: '', loaded: false },
   brands: { page: 0, keyword: '', status: '', loaded: false },
   units: { page: 0, keyword: '', status: '', loaded: false },
-  settings: { keyword: '', items: [], loaded: false }
+  settings: { keyword: '', items: [], loaded: false },
+  permissions: { loaded: false }
 };
 
 let editingColor = null;
@@ -42,9 +44,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   initBrandEvents();
   initUnitEvents();
   initSettingEvents();
+  initPermissionsTab();
 
   const urlTab = new URLSearchParams(window.location.search).get('tab');
-  const initialTab = ['colors', 'brands', 'units', 'settings'].includes(urlTab) ? urlTab : 'colors';
+  const initialTab = ['colors', 'brands', 'units', 'settings', 'permissions'].includes(urlTab) ? urlTab : 'colors';
   await switchTab(initialTab);
 });
 
@@ -67,7 +70,7 @@ async function switchTab(tabName) {
     btn.classList.toggle('settings-tab-btn--active', btn.dataset.tab === tabName);
   });
 
-  ['colors', 'brands', 'units', 'settings'].forEach(name => {
+  ['colors', 'brands', 'units', 'settings', 'permissions'].forEach(name => {
     document.getElementById(`panel-${name}`)?.classList.toggle('hidden', name !== tabName);
   });
 
@@ -83,6 +86,9 @@ async function switchTab(tabName) {
     await loadUnits();
   } else if (tabName === 'settings' && !state.settings.loaded) {
     await loadSettings();
+  } else if (tabName === 'permissions' && !state.permissions.loaded) {
+    state.permissions.loaded = true;
+    await loadPermissionsTab();
   }
 }
 

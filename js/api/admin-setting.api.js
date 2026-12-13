@@ -171,5 +171,44 @@ export const adminSettingApi = {
    */
   updateSetting(key, value) {
     return client.put(`/admin/settings/${encodeURIComponent(key)}`, { value });
+  },
+
+  /* ==================== PHÂN QUYỀN VAI TRÒ (ROLE PERMISSIONS) ==================== */
+
+  /**
+   * Lấy danh sách toàn bộ vai trò trong hệ thống
+   * GET /api/v1/admin/roles
+   */
+  listRoles() {
+    return client.get('/admin/roles');
+  },
+
+  /**
+   * Lấy danh mục toàn bộ quyền hạn trong hệ thống
+   * GET /api/v1/admin/permissions
+   */
+  listPermissions() {
+    return client.get('/admin/permissions');
+  },
+
+  /**
+   * Lấy danh sách quyền hạn đang được gán cho một vai trò
+   * GET /api/v1/admin/roles/{roleId}/permissions
+   * @param {number} roleId
+   */
+  getRolePermissions(roleId) {
+    return client.get(`/admin/roles/${encodeURIComponent(roleId)}/permissions`);
+  },
+
+  /**
+   * Cập nhật toàn bộ danh sách quyền hạn cho một vai trò (replace-all)
+   * PUT /api/v1/admin/roles/{roleId}/permissions
+   * @param {number} roleId
+   * @param {string[]} permissions
+   */
+  updateRolePermissions(roleId, permissions) {
+    return client.put(`/admin/roles/${encodeURIComponent(roleId)}/permissions`, {
+      permissions: Array.isArray(permissions) ? permissions : []
+    });
   }
 };

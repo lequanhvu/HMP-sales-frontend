@@ -141,3 +141,69 @@ export function escapeHtml(str) {
   return div.innerHTML;
 }
 
+/**
+ * Chuyển đổi số tiền nguyên (VND) sang chữ tiếng Việt chuẩn xác.
+ *
+ * @param {number|null|undefined} amount - Số tiền cần đọc
+ * @returns {string} Chuỗi tiền bằng chữ (ví dụ: "Bảy triệu tám trăm tám mươi lăm nghìn đồng chẵn.")
+ */
+export function numberToVietnameseWords(amount) {
+  if (amount === null || amount === undefined || Number.isNaN(Number(amount))) {
+    return 'Chưa xác định.';
+  }
+  const n = Math.floor(Math.abs(Number(amount)));
+  if (n === 0) return 'Không đồng.';
+
+  const digits = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín'];
+  const units = ['', 'nghìn', 'triệu', 'tỷ', 'nghìn tỷ', 'triệu tỷ'];
+
+  function readThreeDigits(num, hasHigher) {
+    const hundreds = Math.floor(num / 100);
+    const tens = Math.floor((num % 100) / 10);
+    const ones = num % 10;
+    const parts = [];
+
+    if (hundreds > 0 || hasHigher) {
+      parts.push(`${digits[hundreds]} trăm`);
+    }
+
+    if (tens > 1) {
+      parts.push(`${digits[tens]} mươi`);
+      if (ones === 1) parts.push('mốt');
+      else if (ones === 4) parts.push('tư');
+      else if (ones === 5) parts.push('lăm');
+      else if (ones > 0) parts.push(digits[ones]);
+    } else if (tens === 1) {
+      parts.push('mười');
+      if (ones === 5) parts.push('lăm');
+      else if (ones > 0) parts.push(digits[ones]);
+    } else if (ones > 0) {
+      if (hundreds > 0 || hasHigher) parts.push('lẻ');
+      parts.push(digits[ones]);
+    }
+
+    return parts.join(' ');
+  }
+
+  const groups = [];
+  let temp = n;
+  while (temp > 0) {
+    groups.push(temp % 1000);
+    temp = Math.floor(temp / 1000);
+  }
+
+  const words = [];
+  for (let i = groups.length - 1; i >= 0; i--) {
+    const g = groups[i];
+    if (g > 0) {
+      const hasHigher = i < groups.length - 1;
+      const chunk = readThreeDigits(g, hasHigher);
+      words.push(units[i] ? `${chunk} ${units[i]}` : chunk);
+    }
+  }
+
+  const sentence = words.join(' ').trim();
+  const capitalized = sentence.charAt(0).toUpperCase() + sentence.slice(1);
+  return `${capitalized} đồng chẵn.`;
+}
+

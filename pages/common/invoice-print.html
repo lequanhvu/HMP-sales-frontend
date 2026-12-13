@@ -1,0 +1,173 @@
+<!-- =========================================================================
+     TRANG XEM TRƯỚC & IN HÓA ĐƠN BÁN HÀNG (INVOICE PRINT PAGE)
+     Mở ở tab mới (target="_blank") từ chi tiết đơn hàng của Admin, Manager và Khách hàng
+     ========================================================================= -->
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Hóa đơn bán hàng và giao nhận Tôn Việt HMP">
+  <title>Hóa Đơn Bán Hàng &amp; Giao Nhận — HMP</title>
+
+  <link rel="stylesheet" href="../../assets/css/base/variables.css">
+  <link rel="stylesheet" href="../../assets/css/base/reset.css">
+  <link rel="stylesheet" href="../../assets/css/base/global.css">
+  <link rel="stylesheet" href="../../assets/css/components/button.css">
+  <link rel="stylesheet" href="../../assets/css/components/toast.css">
+  <link rel="stylesheet" href="../../assets/css/pages/invoice-print.css?v=20261214_01">
+</head>
+<body class="inv-page">
+  <!-- Thanh công cụ xem trước bản in (tự động ẩn khi in @media print) -->
+  <div class="inv-toolbar">
+    <div class="inv-toolbar__inner">
+      <span class="inv-toolbar__title">Xem trước bản in hóa đơn (khổ A4)</span>
+      <div class="inv-toolbar__actions">
+        <button type="button" id="btn-inv-close" class="btn btn--outline">Đóng</button>
+        <button type="button" id="btn-inv-print" class="btn btn--primary">In hóa đơn</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="inv-workspace">
+    <div id="inv-loading" class="inv-status-box">Đang tải dữ liệu hóa đơn...</div>
+    <div id="inv-error" class="inv-status-box inv-status-box--error hidden">Không thể tải dữ liệu hóa đơn.</div>
+
+    <!-- Khung tờ hóa đơn khổ A4 -->
+    <article id="inv-sheet" class="inv-sheet hidden" aria-label="Hóa đơn bán hàng và giao nhận">
+      <!-- Phần đầu hóa đơn: Thông tin công ty & Số đơn -->
+      <header class="inv-header">
+        <div class="inv-company">
+          <img src="../../assets/images/logo/background-removed-logi-black.png" alt="Logo HMP" class="inv-company__logo">
+          <div class="inv-company__info">
+            <h2 id="inv-company-name" class="inv-company__name">CÔNG TY TNHH SẢN XUẤT &amp; THƯƠNG MẠI TỔNG HỢP HOÀNG MINH PHÁT</h2>
+            <p class="inv-company__meta">Địa chỉ: <span id="inv-company-address">Xã Sơn Hà, Huyện Thái Thụy, Tỉnh Thái Bình</span></p>
+            <p class="inv-company__meta">Điện thoại: <span id="inv-company-phone">0901234567</span></p>
+          </div>
+        </div>
+
+        <div class="inv-order-meta">
+          <div class="inv-order-meta__id">Số đơn: <span id="inv-order-id">#---</span></div>
+          <div class="inv-order-meta__row">Ngày đặt: <span id="inv-order-date">--/--/----</span></div>
+          <div class="inv-order-meta__row">
+            Trạng thái: <span id="inv-status-pill" class="inv-status-pill">-</span>
+          </div>
+        </div>
+      </header>
+
+      <section class="inv-title-block">
+        <h1 class="inv-title">HÓA ĐƠN BÁN HÀNG &amp; GIAO NHẬN</h1>
+        <p class="inv-export-date">Ngày xuất: <span id="inv-export-date">--/--/----</span></p>
+      </section>
+
+      <hr class="inv-divider">
+
+      <!-- Thông tin khách hàng và địa chỉ giao nhận -->
+      <section class="inv-info-block">
+        <div class="inv-info-row"><strong>Khách hàng:</strong> <span id="inv-customer">-</span></div>
+        <div class="inv-info-row"><strong>Người nhận:</strong> <span id="inv-receiver">-</span></div>
+        <div class="inv-info-row"><strong>Hình thức:</strong> <span id="inv-delivery-method">-</span></div>
+        <div class="inv-info-row"><strong>Địa chỉ:</strong> <span id="inv-shipping-address">-</span></div>
+        <div class="inv-info-row"><strong>Ghi chú:</strong> <span id="inv-note">Không có</span></div>
+      </section>
+
+      <!-- Bảng chi tiết hàng hóa 8 cột -->
+      <section class="inv-table-wrap">
+        <table class="inv-table">
+          <thead>
+            <tr>
+              <th class="inv-col-stt">STT</th>
+              <th class="inv-col-name">Tên hàng hóa &amp; Quy cách</th>
+              <th class="inv-col-unit">ĐVT</th>
+              <th class="inv-col-qty">SL</th>
+              <th class="inv-col-size">Dài (m)</th>
+              <th class="inv-col-price">Đơn giá</th>
+              <th class="inv-col-discount">Giảm giá dòng</th>
+              <th class="inv-col-total">Thành tiền</th>
+            </tr>
+          </thead>
+          <tbody id="inv-items-body"></tbody>
+        </table>
+      </section>
+
+      <!-- Khối chi tiết thanh toán (trái) & tổng kết tiền (phải) -->
+      <section class="inv-summary-grid">
+        <div class="inv-payments-col">
+          <h3 class="inv-payments-col__title">Chi tiết thanh toán:</h3>
+          <ul id="inv-payments-list" class="inv-payments-list"></ul>
+        </div>
+
+        <div class="inv-totals-col">
+          <table class="inv-totals-table">
+            <tbody>
+              <tr>
+                <td class="inv-totals-table__label">Tạm tính:</td>
+                <td id="inv-subtotal" class="inv-totals-table__val">0 đ</td>
+              </tr>
+              <tr>
+                <td class="inv-totals-table__label">Giảm giá:</td>
+                <td id="inv-discount" class="inv-totals-table__val">0 đ</td>
+              </tr>
+              <tr class="inv-totals-table__row--bold">
+                <td class="inv-totals-table__label">TỔNG CỘNG:</td>
+                <td id="inv-total" class="inv-totals-table__val">0 đ</td>
+              </tr>
+              <tr>
+                <td class="inv-totals-table__label">Đã thanh toán:</td>
+                <td id="inv-paid" class="inv-totals-table__val">0 đ</td>
+              </tr>
+              <tr class="inv-totals-table__row--bold">
+                <td class="inv-totals-table__label">Còn lại:</td>
+                <td id="inv-remaining" class="inv-totals-table__val">0 đ</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="inv-words-block">
+        <strong>Số tiền bằng chữ:</strong> <em id="inv-amount-words">-</em>
+      </section>
+
+      <!-- Khu vực chữ ký 3 bên -->
+      <footer class="inv-signatures">
+        <div class="inv-sign-col">
+          <div class="inv-sign-col__title">Người lập phiếu</div>
+          <div class="inv-sign-col__sub">(Ký, ghi rõ họ tên)</div>
+        </div>
+        <div class="inv-sign-col">
+          <div class="inv-sign-col__title">Người giao hàng</div>
+          <div class="inv-sign-col__sub">(Ký, ghi rõ họ tên)</div>
+        </div>
+        <div class="inv-sign-col">
+          <div class="inv-sign-col__title">Khách hàng</div>
+          <div class="inv-sign-col__sub">(Ký, ghi rõ họ tên)</div>
+        </div>
+      </footer>
+    </article>
+  </main>
+
+  <!-- Template dòng sản phẩm trong bảng hóa đơn -->
+  <template id="inv-item-row-template">
+    <tr>
+      <td class="inv-cell-center inv-row-stt">1</td>
+      <td class="inv-cell-name">
+        <div class="inv-row-name"></div>
+        <div class="inv-row-spec"></div>
+      </td>
+      <td class="inv-cell-center inv-row-unit">-</td>
+      <td class="inv-cell-center inv-row-qty">0</td>
+      <td class="inv-cell-center inv-row-size">-</td>
+      <td class="inv-cell-right inv-row-price">-</td>
+      <td class="inv-cell-right inv-row-discount">0</td>
+      <td class="inv-cell-right inv-row-total">-</td>
+    </tr>
+  </template>
+
+  <template id="inv-payment-item-template">
+    <li class="inv-payment-item"></li>
+  </template>
+
+  <script type="module" src="../../js/pages/invoice-print.js?v=20261214_02"></script>
+</body>
+</html>

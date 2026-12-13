@@ -83,13 +83,18 @@ async function loadFeaturedProducts() {
       }
 
       // 2. Gán tên sản phẩm & đường link
+      const detailUrl = `./pages/product/detail.html?id=${productId}`;
       const titleLink = clone.querySelector('.product-card__link');
       if (titleLink) {
         titleLink.textContent = item.productName;
-        titleLink.href = `./pages/product/detail.html?id=${productId}`;
+        titleLink.href = detailUrl;
       }
 
-      // 3. Gán ảnh sản phẩm (hoặc empty-picture.png nếu chưa có ảnh)
+      // 3. Gán ảnh sản phẩm & đường link chi tiết (hoặc empty-picture.png nếu chưa có ảnh)
+      const imageLink = clone.querySelector('.product-card__image-link');
+      if (imageLink) {
+        imageLink.href = detailUrl;
+      }
       const imageEl = clone.querySelector('.product-card__image');
       const noImageEl = clone.querySelector('.product-card__no-image');
       const defaultEmptyImage = './assets/images/empty-picture.png';
@@ -105,23 +110,10 @@ async function loadFeaturedProducts() {
         noImageEl.classList.add('hidden');
       }
 
-      // 4. Gán giá niêm yết (Kiểm tra quyền PRODUCT_PRICE_VIEW)
-      const priceEl = clone.querySelector('.product-card__price');
-      const priceLabelEl = clone.querySelector('.product-card__price-label');
-      if (priceEl) {
-        if (!item.priceVisible || item.price === null || item.price === undefined) {
-          priceEl.textContent = 'Liên hệ báo giá';
-          priceEl.className = 'badge badge--contact';
-          if (priceLabelEl) priceLabelEl.classList.add('hidden');
-        } else {
-          priceEl.textContent = formatVnd(item.price);
-        }
-      }
-
-      // 5. Gán đường dẫn nút hành động "Đặt tôn"
+      // 4. Gán đường dẫn nút hành động "Liên hệ"
       const actionBtn = clone.querySelector('.product-card__action-btn');
       if (actionBtn) {
-        actionBtn.href = `./pages/product/detail.html?id=${productId}`;
+        actionBtn.href = detailUrl;
       }
 
       // Đưa card hoàn chỉnh vào DocumentFragment

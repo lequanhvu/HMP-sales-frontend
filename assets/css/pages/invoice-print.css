@@ -1,0 +1,352 @@
+/* =========================================================================
+   INVOICE PRINT PAGE — Xem trước & In Hóa đơn Bán hàng khổ A4
+   ========================================================================= */
+
+.inv-page {
+  min-height: 100vh;
+  background: #475569;
+  color: #0f172a;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.inv-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 0.75rem 1.25rem;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+.inv-toolbar__inner {
+  max-width: 210mm;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.inv-toolbar__title {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: #1e293b;
+}
+
+.inv-toolbar__actions {
+  display: flex;
+  gap: 0.65rem;
+}
+
+.inv-workspace {
+  padding: 1.5rem 1rem 3rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.inv-status-box {
+  background: #ffffff;
+  color: #334155;
+  padding: 1.5rem 2rem;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.inv-status-box--error {
+  color: #b91c1c;
+}
+
+.inv-sheet {
+  width: 100%;
+  max-width: 210mm;
+  min-height: 280mm;
+  background: #ffffff;
+  padding: 14mm 15mm;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+  font-size: 13px;
+  line-height: 1.5;
+  color: #111827;
+}
+
+/* Header 2 cột */
+.inv-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1.25rem;
+}
+
+.inv-company {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  flex: 1;
+}
+
+.inv-company__logo {
+  width: 68px;
+  height: auto;
+  object-fit: contain;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.inv-company__name {
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.35;
+  color: #0f172a;
+  margin-bottom: 0.25rem;
+  text-transform: uppercase;
+}
+
+.inv-company__meta {
+  font-size: 12px;
+  color: #334155;
+  margin: 0.1rem 0;
+}
+
+.inv-order-meta {
+  text-align: right;
+  flex-shrink: 0;
+  min-width: 165px;
+}
+
+.inv-order-meta__id {
+  font-size: 15px;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 0.2rem;
+}
+
+.inv-order-meta__row {
+  font-size: 12.5px;
+  color: #334155;
+  margin-bottom: 0.25rem;
+}
+
+.inv-status-pill {
+  display: inline-block;
+  padding: 1px 8px;
+  border: 1px solid #334155;
+  border-radius: 4px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+/* Tiêu đề giữa */
+.inv-title-block {
+  text-align: center;
+  margin: 1rem 0 0.75rem;
+}
+
+.inv-title {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #0f172a;
+  margin-bottom: 0.2rem;
+}
+
+.inv-export-date {
+  font-size: 12.5px;
+  font-style: italic;
+  color: #334155;
+}
+
+.inv-divider {
+  border: 0;
+  border-top: 1px solid #94a3b8;
+  margin: 0.75rem 0 1rem;
+}
+
+/* Thông tin khách hàng */
+.inv-info-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  margin-bottom: 1rem;
+  font-size: 13px;
+}
+
+/* Bảng 8 cột */
+.inv-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin-bottom: 1rem;
+}
+
+.inv-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.inv-table th,
+.inv-table td {
+  border: 1px solid #334155;
+  padding: 6px 8px;
+  vertical-align: middle;
+}
+
+.inv-table thead th {
+  background: #f1f5f9;
+  font-weight: 700;
+  text-align: center;
+  color: #0f172a;
+}
+
+.inv-col-stt { width: 38px; }
+.inv-col-unit { width: 46px; }
+.inv-col-qty { width: 42px; }
+.inv-col-size { width: 56px; }
+.inv-col-price { width: 78px; }
+.inv-col-discount { width: 78px; }
+.inv-col-total { width: 90px; }
+
+.inv-cell-center { text-align: center; }
+.inv-cell-right { text-align: right; white-space: nowrap; }
+
+.inv-row-name {
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.inv-row-spec {
+  font-size: 11.5px;
+  color: #334155;
+}
+
+/* Khối thanh toán & tổng kết */
+.inv-summary-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 1.25rem;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+  break-inside: avoid;
+}
+
+.inv-payments-col__title {
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 0.35rem;
+}
+
+.inv-payments-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: 12px;
+  color: #1e293b;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.inv-totals-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.inv-totals-table td {
+  padding: 2px 0;
+}
+
+.inv-totals-table__label {
+  text-align: left;
+  color: #1e293b;
+}
+
+.inv-totals-table__val {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.inv-totals-table__row--bold td {
+  font-weight: 800;
+  color: #0f172a;
+  padding-top: 4px;
+}
+
+/* Số tiền bằng chữ */
+.inv-words-block {
+  font-size: 13px;
+  margin-bottom: 2rem;
+  break-inside: avoid;
+}
+
+/* Chữ ký 3 cột */
+.inv-signatures {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  text-align: center;
+  margin-top: 1.5rem;
+  break-inside: avoid;
+}
+
+.inv-sign-col__title {
+  font-weight: 700;
+  font-size: 13px;
+  color: #0f172a;
+}
+
+.inv-sign-col__sub {
+  font-size: 12px;
+  font-style: italic;
+  color: #475569;
+}
+
+@media (max-width: 767px) {
+  .inv-header {
+    flex-direction: column;
+  }
+
+  .inv-order-meta {
+    text-align: left;
+  }
+
+  .inv-summary-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@page {
+  size: A4;
+  margin: 12mm;
+}
+
+@media print {
+  .inv-page {
+    background: #ffffff;
+  }
+
+  .inv-toolbar {
+    display: none !important;
+  }
+
+  .inv-workspace {
+    padding: 0;
+  }
+
+  .inv-sheet {
+    max-width: none;
+    min-height: auto;
+    padding: 0;
+    box-shadow: none;
+  }
+
+  .inv-table thead {
+    display: table-header-group;
+  }
+
+  .inv-table tr {
+    break-inside: avoid;
+  }
+}

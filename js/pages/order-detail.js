@@ -1,31 +1,33 @@
 /**
- * order-detail.js — Điều khiển logic trang Chi tiết đơn hàng chuyên biệt
- * Thiết kế trung thực theo mẫu đồ họa: Stepper tiến trình, thẻ giao hàng, bảng sản phẩm
+ * order-detail.js — Chi tiết đơn hàng Khách hàng (đồng bộ giao diện Admin)
  */
 
 import { requireCustomerAuth } from '../auth/auth.guard.js';
-import { loadHeader, loadFooter } from '../components/component-loader.js';
-import { orderApi } from '../api/order.api.js';
-import { formatVnd, formatDateTime } from '../utils/format.js';
-import { translateOrderStatus } from '../utils/i18n.js';
-import { toast } from '../components/toast.js';
+import { initCommonLayout } from '../components/component-loader.js';
 import { showConfirmModal } from '../components/confirm-modal.js';
+import { toast } from '../components/toast.js';
+import { orderApi } from '../api/order.api.js';
+import { debtApi } from '../api/debt.api.js';
+import { formatDateTime } from '../utils/format.js';
+import {
+  getStatusBadgeClass,
+  translateDeliveryMethod,
+  translateOrderStatus,
+  translatePaymentMethod
+} from '../utils/i18n.js';
 
-let currentOrderDetail = null;
+let currentOrderId = null;
+let currentOrder = null;
 
 document.addEventListener('DOMContentLoaded', async () => {
-  // 1. Kiểm tra xác thực khách hàng
+  await initCommonLayout();
   const hasAuth = await requireCustomerAuth();
   if (!hasAuth) return;
 
-  // 2. Nạp Header và Footer dùng chung
-  await Promise.all([loadHeader(), loadFooter()]);
-
-  // 3. Lấy Order ID từ Query Params (?id=... hoặc ?orderId=...)
   const urlParams = new URLSearchParams(window.location.search);
-  const orderId = urlParams.get('id') || urlParams.get('orderId');
+  currentOrderId = urlParams.get('id') || urlParams.get('orderId');
 
-  if (!orderId) {
+  if (!currentOrderId) {
     toast.error('Không tìm thấy mã đơn hàng cần xem.');
     setTimeout(() => {
       window.location.href = './my-orders.html';
@@ -33,24 +35,21 @@ document.addEventListener('DOMContentLoaded', async () => {
     return;
   }
 
-  // 4. Khởi tạo sự kiện in hóa đơn
-  initPrintButton();
-
-  // 5. Tải dữ liệu chi tiết đơn hàng
-  await loadOrderDetail(orderId);
+  bindEvents();
+  await loadOrderAndDebt();
 });
 
-function initPrintButton() {
-  const btnPrint = document.getElementById('btn-print-invoice');
-  btnPrint?.addEventListener('click', () => {
-    window.print();
-  });
+function bindEvents() {
+  initCancelOrderModal();
 }
 
-async function loadOrderDetail(orderId) {
+/**
+ * Nạp chi tiết đơn hàng và thông tin công nợ đi kèm của khách hàng.
+ */
+async function loadOrderAndDebt() {
   try {
-    const order = await orderApi.getOrderById(orderId);
-    if (!order) {
+    currentOrder = await orderApi.getOrderById(currentOrderId);
+    if (!currentOrder) {
       toast.error('Đơn hàng không tồn tại hoặc bạn không có quyền xem.');
       setTimeout(() => {
         window.location.href = './my-orders.html';
@@ -58,124 +57,101 @@ async function loadOrderDetail(orderId) {
       return;
     }
 
-    renderOrderData(order);
-    initCancelOrderModal(order);
-    renderOrderActions(order);
+    renderOrderDetail(currentOrder);
+    await loadOrderDebt();
   } catch (err) {
-    console.error('[OrderDetail] Lỗi nạp đơn hàng:', err);
-    toast.error('Không thể tải thông tin chi tiết đơn hàng.');
+    toast.error(err.message || 'Không thể tải thông tin chi tiết đơn hàng.');
   }
 }
 
-function renderOrderData(order) {
-  // 1. Khối Tóm Tắt 3 Cột (Top Summary)
-  const codeEl = document.getElementById('detail-order-code');
-  const dateEl = document.getElementById('detail-order-date');
-  const statusPill = document.getElementById('detail-status-pill');
-
-  if (codeEl) codeEl.textContent = `#${order.orderId}`;
-  if (dateEl) dateEl.textContent = formatDateTime(order.createdAt);
-
-  const status = order.status || 'PENDING';
-  if (statusPill) {
-    statusPill.textContent = translateOrderStatus(status);
-    statusPill.className = `top-summary-val order-status-badge order-status-badge--${status.toLowerCase()}`;
+async function loadOrderDebt() {
+  try {
+    const debt = await debtApi.getMyDebtByOrderId(currentOrder.orderId);
+    renderDebtSection(debt);
+  } catch {
+    renderDebtSection(null);
   }
-
-  // 2. Thanh Tiến Trình (Horizontal Stepper Bar)
-  renderStepper(status, order.createdAt, order.statusHistory);
-
-  // 3. Thông Tin Giao Hàng & Phương Thức Thanh Toán
-  const receiverNameEl = document.getElementById('detail-receiver-name');
-  const receiverPhoneEl = document.getElementById('detail-receiver-phone');
-  const addressEl = document.getElementById('detail-receiver-address');
-  const deliveryPill = document.getElementById('detail-delivery-pill');
-  const deliveryDist = document.getElementById('detail-delivery-dist');
-  const noteWrap = document.getElementById('detail-note-wrap');
-  const noteEl = document.getElementById('detail-order-note');
-
-  if (receiverNameEl) receiverNameEl.textContent = order.receiverName || 'Khách hàng';
-  if (receiverPhoneEl) receiverPhoneEl.textContent = order.receiverPhone || '-';
-  if (addressEl) addressEl.textContent = order.shippingAddress || 'Nhận tại xưởng sản xuất HMP';
-
-  if (deliveryPill) {
-    if (order.deliveryMethod === 'PICKUP') {
-      deliveryPill.textContent = 'Khách tự bốc tại xưởng';
-      deliveryPill.className = 'delivery-method-pill delivery-method-pill--pickup';
-    } else {
-      deliveryPill.textContent = 'Giao hàng tận nơi';
-      deliveryPill.className = 'delivery-method-pill delivery-method-pill--shipping';
-    }
-  }
-
-  if (deliveryDist && order.deliveryDistanceKm) {
-    deliveryDist.textContent = `(~${Number(order.deliveryDistanceKm).toFixed(1)} km từ xưởng)`;
-  }
-
-  if (order.note) {
-    if (noteWrap) noteWrap.classList.remove('hidden');
-    if (noteEl) noteEl.textContent = order.note;
-  }
-
-  // 4. Bảng Danh Sách Sản Phẩm (kèm mô tả yêu cầu khách hàng chữ xám)
-  renderProductItems(order.items);
-
-  // 5. Khối Tổng Tiền
-  const totalAmountEl = document.getElementById('detail-total-amount');
-  const discountInfoEl = document.getElementById('detail-discount-info');
-
-  const isPriced = status !== 'PENDING' && order.totalAmount !== null && order.totalAmount !== undefined && Number(order.totalAmount) > 0;
-
-  if (isPriced) {
-    if (totalAmountEl) {
-      totalAmountEl.textContent = formatVnd(order.totalAmount);
-      totalAmountEl.className = 'total-amount-value';
-    }
-    if (order.discountAmount && order.discountAmount > 0) {
-      if (discountInfoEl) {
-        discountInfoEl.textContent = `(Đã áp dụng chiết khấu: -${formatVnd(order.discountAmount)})`;
-        discountInfoEl.classList.remove('hidden');
-      }
-    }
-  } else {
-    if (totalAmountEl) {
-      totalAmountEl.textContent = 'Đang chờ Quản lý tính giá';
-      totalAmountEl.className = 'total-amount-pending';
-    }
-  }
-
-  // 6. Cập nhật nút hành động Hủy / Hoàn tác
-  renderOrderActions(order);
 }
 
 /**
- * Hiển thị các nút thao tác tương tác (Hủy đơn, Hoàn tác hủy) theo trạng thái
+ * Hiển thị toàn bộ thông tin chi tiết đơn hàng lên giao diện.
+ *
+ * @param {Object} order - Dữ liệu chi tiết đơn hàng từ API
  */
-function renderOrderActions(order) {
-  const btnCancel = document.getElementById('btn-cancel-detail-order');
-  const btnUndo = document.getElementById('btn-undo-cancel-detail');
-  const undoHint = document.getElementById('detail-undo-hint');
+function renderOrderDetail(order) {
+  setText('od-title', `Chi tiết đơn hàng #${order.orderId}`);
+  setText('od-created-meta', `Ngày đặt: ${formatDateTime(order.createdAt)}`);
+  setText('od-step-created', formatDateTime(order.createdAt));
+
+  const badge = document.getElementById('od-status-badge');
+  if (badge) {
+    badge.textContent = translateOrderStatus(order.status);
+    badge.className = `order-badge ${getStatusBadgeClass(order.status)}`;
+  }
+
+  const printLink = document.getElementById('btn-print-order');
+  if (printLink) {
+    printLink.href = `../common/invoice-print.html?id=${encodeURIComponent(order.orderId)}&scope=customer`;
+  }
+
+  renderStepper(order);
+  renderActionButtons(order);
+  renderItemsTable(order);
+  renderDeliveryInfo(order);
+  renderStatusHistory(order.statusHistory || []);
+}
+
+/**
+ * Cập nhật trạng thái hoàn thành của thanh tiến trình 4 bước.
+ *
+ * @param {Object} order - Dữ liệu đơn hàng
+ */
+function renderStepper(order) {
+  const steps = ['PENDING', 'CONFIRMED', 'PROCESSING', 'COMPLETED'];
+  const statusOrder = {
+    PENDING: 0,
+    CONFIRMED: 1,
+    PROCESSING: 2,
+    SHIPPING: 2,
+    COMPLETED: 3,
+    CANCELLED: -1
+  };
+  const currentRank = statusOrder[order.status] ?? -1;
+
+  steps.forEach((stepKey, idx) => {
+    const el = document.querySelector(`.od-step[data-step="${stepKey}"]`);
+    if (!el) return;
+    el.classList.remove('od-step--done', 'od-step--current');
+    if (currentRank > idx) {
+      el.classList.add('od-step--done');
+    } else if (currentRank === idx) {
+      el.classList.add('od-step--current');
+    }
+  });
+}
+
+/**
+ * Hiển thị nút Hủy đơn hoặc Hoàn tác hủy (trong cửa sổ 60 phút) theo trạng thái đơn hàng.
+ *
+ * @param {Object} order - Dữ liệu đơn hàng
+ */
+function renderActionButtons(order) {
+  const btnCancel = document.getElementById('btn-cancel-order');
+  const btnUndo = document.getElementById('btn-undo-cancel');
+  const undoHint = document.getElementById('od-undo-hint');
+
+  btnCancel?.classList.add('hidden');
+  btnUndo?.classList.add('hidden');
+  undoHint?.classList.add('hidden');
+
   const status = order.status || 'PENDING';
-
-  if (!btnCancel || !btnUndo || !undoHint) return;
-
-  // Reset hiển thị
-  btnCancel.classList.add('hidden');
-  btnUndo.classList.add('hidden');
-  undoHint.classList.add('hidden');
-
   if (status === 'CANCELLED') {
-    // Tìm thời điểm đơn bị hủy từ statusHistory hoặc updatedAt
     let cancelledTime = null;
     if (Array.isArray(order.statusHistory)) {
       const cancelEntry = [...order.statusHistory].reverse().find(h => h.toStatus === 'CANCELLED');
-      if (cancelEntry && cancelEntry.createdAt) {
-        cancelledTime = cancelEntry.createdAt;
-      }
+      if (cancelEntry?.createdAt) cancelledTime = cancelEntry.createdAt;
     }
-    if (!cancelledTime) {
-      cancelledTime = order.updatedAt || order.createdAt;
-    }
+    if (!cancelledTime) cancelledTime = order.updatedAt || order.createdAt;
 
     const elapsedMinutes = cancelledTime
       ? Math.floor((Date.now() - new Date(cancelledTime).getTime()) / 60000)
@@ -183,30 +159,165 @@ function renderOrderActions(order) {
     const remainingMinutes = Math.max(0, 60 - elapsedMinutes);
 
     if (!cancelledTime || remainingMinutes > 0) {
-      btnUndo.classList.remove('hidden');
-      undoHint.classList.remove('hidden');
-      undoHint.textContent = (cancelledTime && remainingMinutes > 0)
-        ? `* Có thể hoàn tác trong vòng ${remainingMinutes} phút nữa.`
-        : '* Có thể hoàn tác trong vòng 60 phút sau khi hủy.';
-
-      btnUndo.onclick = () => {
-        handleUndoCancelOrder(order.orderId);
-      };
-    } else {
+      btnUndo?.classList.remove('hidden');
+      if (undoHint) {
+        undoHint.classList.remove('hidden');
+        undoHint.textContent = (cancelledTime && remainingMinutes > 0)
+          ? `* Có thể hoàn tác hủy trong vòng ${remainingMinutes} phút nữa.`
+          : '* Có thể hoàn tác hủy trong vòng 60 phút sau khi hủy.';
+      }
+      if (btnUndo) {
+        btnUndo.onclick = () => handleUndoCancelOrder(order.orderId);
+      }
+    } else if (undoHint) {
       undoHint.classList.remove('hidden');
       undoHint.textContent = '* Đã hết thời hạn 60 phút hoàn tác hủy đơn.';
     }
   } else if (status === 'PENDING' || status === 'CONFIRMED') {
-    btnCancel.classList.remove('hidden');
-    btnCancel.onclick = () => {
-      openCancelModal(order);
-    };
+    btnCancel?.classList.remove('hidden');
+    if (btnCancel) {
+      btnCancel.onclick = () => openCancelModal(order);
+    }
   }
 }
 
+function renderItemsTable(order) {
+  const tbody = document.getElementById('od-items-body');
+  const template = document.getElementById('od-item-row-template');
+  if (!tbody || !template) return;
+
+  const fragment = document.createDocumentFragment();
+  (order.items || []).forEach((item, idx) => {
+    const clone = template.content.cloneNode(true);
+    clone.querySelector('.od-item__stt').textContent = String(idx + 1);
+    clone.querySelector('.od-item__name').textContent = item.productName || '-';
+
+    const specParts = [];
+    if (item.variantName) specParts.push(item.variantName);
+    if (item.color) specParts.push(`Màu ${item.color}`);
+    if (item.size) specParts.push(`dài ${item.size}m`);
+    if (item.dimensions) specParts.push(item.dimensions);
+    clone.querySelector('.od-item__specs').textContent = specParts.join(', ') || '-';
+
+    clone.querySelector('.od-item__unit').textContent = item.unit || '-';
+    clone.querySelector('.od-item__qty').textContent = String(item.quantity ?? 0);
+    clone.querySelector('.od-item__unit-price').textContent = item.unitPrice != null ? formatMoneyPlain(item.unitPrice) : 'Liên hệ báo giá';
+    clone.querySelector('.od-item__discount').textContent = formatMoneyPlain(item.discountAmount ?? 0);
+    clone.querySelector('.od-item__total').textContent = item.totalPrice != null ? formatMoneyPlain(item.totalPrice) : 'Chờ báo giá';
+    fragment.appendChild(clone);
+  });
+
+  tbody.replaceChildren(fragment);
+
+  setText('od-subtotal-display', order.subtotalAmount != null ? formatMoneyPlain(order.subtotalAmount) : 'Đang chờ tính giá');
+  const discountVal = order.discountAmount ? `-${formatMoneyPlain(order.discountAmount)}` : '0';
+  setText('od-discount-display', discountVal);
+  setText('od-total-display', order.totalAmount != null ? formatMoneyPlain(order.totalAmount) : 'Đang chờ tính giá');
+}
+
+function renderDeliveryInfo(order) {
+  setText('od-customer-name', order.customer?.fullName || order.receiverName || '-');
+  setText('od-customer-phone', order.customer?.phone || order.receiverPhone || '-');
+  setText('od-receiver-name', order.receiverName || '-');
+  setText('od-receiver-phone', order.receiverPhone || '-');
+  const methodText = translateDeliveryMethod(order.deliveryMethod || 'SHIPPING');
+  const distanceText = order.deliveryDistanceKm != null ? ` (${order.deliveryDistanceKm} km)` : '';
+  setText('od-delivery-method', `${methodText}${distanceText}`);
+  setText('od-shipping-address', order.shippingAddress || 'Nhận tại xưởng sản xuất HMP');
+  setText('od-customer-note', order.note || 'Không có');
+}
+
+function renderStatusHistory(histories) {
+  const container = document.getElementById('od-history-list');
+  const template = document.getElementById('od-history-item-template');
+  if (!container || !template) return;
+
+  if (!histories.length) {
+    const empty = document.createElement('p');
+    empty.className = 'od-payment-item__meta';
+    empty.textContent = 'Chưa có lịch sử chuyển trạng thái.';
+    container.replaceChildren(empty);
+    return;
+  }
+
+  const fragment = document.createDocumentFragment();
+  histories.forEach(item => {
+    const clone = template.content.cloneNode(true);
+    const fromLabel = item.fromStatus ? translateOrderStatus(item.fromStatus) : 'Khởi tạo';
+    const toLabel = translateOrderStatus(item.toStatus);
+    clone.querySelector('.od-timeline-item__title').textContent = `${fromLabel} → ${toLabel}`;
+    clone.querySelector('.od-timeline-item__time').textContent = formatDateTime(item.createdAt);
+    clone.querySelector('.od-timeline-item__reason').textContent = item.reason || '';
+    fragment.appendChild(clone);
+  });
+  container.replaceChildren(fragment);
+}
+
 /**
- * Mở modal hủy đơn hàng
+ * Hiển thị khối thông tin thanh toán & công nợ (chỉ đọc) của đơn hàng.
+ *
+ * @param {Object|null} debt - Dữ liệu công nợ từ API hoặc null nếu chưa có
  */
+function renderDebtSection(debt) {
+  const emptyBox = document.getElementById('od-debt-empty');
+  const listEl = document.getElementById('od-debt-payments-list');
+  const statusEl = document.getElementById('od-debt-status');
+
+  if (!debt) {
+    setText('od-debt-original', currentOrder.totalAmount != null ? formatMoneyPlain(currentOrder.totalAmount) : '0');
+    setText('od-debt-paid', '0');
+    setText('od-debt-remaining', currentOrder.totalAmount != null ? formatMoneyPlain(currentOrder.totalAmount) : '0');
+
+    emptyBox?.classList.remove('hidden');
+    if (listEl) listEl.replaceChildren();
+    statusEl?.classList.add('hidden');
+    return;
+  }
+
+  emptyBox?.classList.add('hidden');
+
+  setText('od-debt-original', formatMoneyPlain(debt.originalAmount));
+  setText('od-debt-paid', formatMoneyPlain(debt.paidAmount));
+  setText('od-debt-remaining', formatMoneyPlain(debt.remainingAmount));
+
+  if (statusEl) {
+    statusEl.classList.remove('hidden');
+    statusEl.textContent = debt.isCompleted ? 'Đã tất toán' : 'Chưa tất toán';
+    statusEl.className = `order-badge ${debt.isCompleted ? 'badge--success' : 'badge--warning'}`;
+  }
+
+  const template = document.getElementById('od-payment-item-template');
+  if (!listEl || !template) return;
+
+  const payments = debt.payments || [];
+  if (!payments.length) {
+    const p = document.createElement('p');
+    p.className = 'od-payment-item__meta';
+    p.textContent = 'Chưa có lịch sử thanh toán nào.';
+    listEl.replaceChildren(p);
+    return;
+  }
+
+  const fragment = document.createDocumentFragment();
+  payments.forEach(pm => {
+    const clone = template.content.cloneNode(true);
+    clone.querySelector('.od-payment-item__amount').textContent = `+ ${formatMoneyPlain(pm.amount)}`;
+    const methodLabel = pm.paymentMethod ? translatePaymentMethod(pm.paymentMethod) : 'Chưa rõ';
+    clone.querySelector('.od-payment-item__meta').textContent =
+      `${formatDateTime(pm.paymentDate)} • ${methodLabel}${pm.note ? ` • ${pm.note}` : ''}`;
+
+    const proofLink = clone.querySelector('.od-payment-item__proof');
+    if (pm.imageEvidence) {
+      proofLink.href = pm.imageEvidence;
+      proofLink.classList.remove('hidden');
+    } else {
+      proofLink.classList.add('hidden');
+    }
+    fragment.appendChild(clone);
+  });
+  listEl.replaceChildren(fragment);
+}
+
 function openCancelModal(order) {
   const modalOverlay = document.getElementById('cancel-detail-modal-overlay');
   const modalTitle = document.getElementById('modal-cancel-title');
@@ -214,26 +325,19 @@ function openCancelModal(order) {
   const customReasonWrap = document.getElementById('cancel-custom-reason-wrap');
   const customReasonInput = document.getElementById('cancel-custom-reason-input');
 
-  if (modalTitle) modalTitle.textContent = `Hủy Đơn Hàng #${order.orderId}`;
+  if (modalTitle) modalTitle.textContent = `Hủy đơn hàng #${order.orderId}`;
   if (selectReason) selectReason.value = 'Tôi muốn thay đổi quy cách / kích thước tôn';
-  if (customReasonWrap) customReasonWrap.classList.add('hidden');
+  customReasonWrap?.classList.add('hidden');
   if (customReasonInput) customReasonInput.value = '';
 
-  modalOverlay?.classList.add('modal-overlay--open');
+  modalOverlay?.classList.add('od-modal-overlay--open');
 }
 
-/**
- * Đóng modal hủy đơn hàng
- */
 function closeCancelModal() {
-  const modalOverlay = document.getElementById('cancel-detail-modal-overlay');
-  modalOverlay?.classList.remove('modal-overlay--open');
+  document.getElementById('cancel-detail-modal-overlay')?.classList.remove('od-modal-overlay--open');
 }
 
-/**
- * Khởi tạo sự kiện cho Modal hủy đơn hàng
- */
-function initCancelOrderModal(order) {
+function initCancelOrderModal() {
   const modalOverlay = document.getElementById('cancel-detail-modal-overlay');
   const btnClose = document.getElementById('btn-close-cancel-modal');
   const btnDismiss = document.getElementById('btn-cancel-modal-dismiss');
@@ -243,66 +347,57 @@ function initCancelOrderModal(order) {
   const customReasonInput = document.getElementById('cancel-custom-reason-input');
   const btnSubmit = document.getElementById('btn-confirm-cancel-order');
 
-  if (btnClose) btnClose.onclick = closeCancelModal;
-  if (btnDismiss) btnDismiss.onclick = closeCancelModal;
-
+  btnClose?.addEventListener('click', closeCancelModal);
+  btnDismiss?.addEventListener('click', closeCancelModal);
   modalOverlay?.addEventListener('click', (e) => {
     if (e.target === modalOverlay) closeCancelModal();
   });
 
-  if (selectReason) {
-    selectReason.onchange = () => {
-      if (selectReason.value === 'Khác') {
-        customReasonWrap?.classList.remove('hidden');
+  selectReason?.addEventListener('change', () => {
+    if (selectReason.value === 'Khác') {
+      customReasonWrap?.classList.remove('hidden');
+      customReasonInput?.focus();
+    } else {
+      customReasonWrap?.classList.add('hidden');
+    }
+  });
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!currentOrder) return;
+
+    let reason = selectReason ? selectReason.value : 'Lý do khác';
+    if (reason === 'Khác') {
+      const customText = (customReasonInput ? customReasonInput.value : '').trim();
+      if (!customText) {
+        toast.warning('Vui lòng nhập lý do hủy cụ thể.');
         customReasonInput?.focus();
-      } else {
-        customReasonWrap?.classList.add('hidden');
+        return;
       }
-    };
-  }
+      reason = customText;
+    }
 
-  if (form) {
-    form.onsubmit = async (e) => {
-      e.preventDefault();
-      let reason = selectReason ? selectReason.value : 'Lý do khác';
-      if (reason === 'Khác') {
-        const customText = (customReasonInput ? customReasonInput.value : '').trim();
-        if (!customText) {
-          toast.warning('Vui lòng nhập lý do hủy cụ thể.');
-          customReasonInput?.focus();
-          return;
-        }
-        reason = customText;
+    try {
+      if (btnSubmit) {
+        btnSubmit.disabled = true;
+        btnSubmit.textContent = 'Đang xử lý...';
       }
 
-      try {
-        if (btnSubmit) {
-          btnSubmit.disabled = true;
-          btnSubmit.textContent = 'Đang xử lý...';
-        }
-
-        await orderApi.cancelOrder(order.orderId, { reason });
-        toast.success(`Đã hủy đơn hàng #${order.orderId} thành công.`);
-        closeCancelModal();
-
-        // Nạp lại chi tiết đơn hàng
-        await loadOrderDetail(order.orderId);
-      } catch (err) {
-        console.error('[OrderDetail] Lỗi hủy đơn:', err);
-        toast.error(err.message || 'Không thể hủy đơn hàng vào lúc này.');
-      } finally {
-        if (btnSubmit) {
-          btnSubmit.disabled = false;
-          btnSubmit.textContent = 'Xác Nhận Hủy Đơn';
-        }
+      await orderApi.cancelOrder(currentOrder.orderId, reason);
+      toast.success(`Đã hủy đơn hàng #${currentOrder.orderId} thành công.`);
+      closeCancelModal();
+      await loadOrderAndDebt();
+    } catch (err) {
+      toast.error(err.message || 'Không thể hủy đơn hàng vào lúc này.');
+    } finally {
+      if (btnSubmit) {
+        btnSubmit.disabled = false;
+        btnSubmit.textContent = 'Xác nhận hủy đơn';
       }
-    };
-  }
+    }
+  });
 }
 
-/**
- * Xử lý hoàn tác hủy đơn hàng với Confirm Modal chuẩn HMP
- */
 function handleUndoCancelOrder(orderId) {
   showConfirmModal({
     modalId: 'hmp-confirm-undo-cancel-modal',
@@ -315,170 +410,20 @@ function handleUndoCancelOrder(orderId) {
       try {
         await orderApi.undoCancelOrder(orderId);
         toast.success(`Đã khôi phục đơn hàng #${orderId} thành công!`);
-        await loadOrderDetail(orderId);
+        await loadOrderAndDebt();
       } catch (err) {
-        console.error('[OrderDetail] Lỗi hoàn tác hủy đơn:', err);
         toast.error(err.message || 'Không thể hoàn tác hủy đơn hàng. Cửa sổ 60 phút có thể đã hết hạn.');
       }
     }
   });
 }
 
-/**
- * Hiển thị thanh tiến trình Stepper theo trạng thái và lịch sử
- */
-function renderStepper(status, createdAt, history = []) {
-  const node1 = document.getElementById('step-node-1');
-  const node2 = document.getElementById('step-node-2');
-  const node3 = document.getElementById('step-node-3');
-  const node4 = document.getElementById('step-node-4');
-  const fillBar = document.getElementById('stepper-fill');
-
-  const time1 = document.getElementById('step-time-1');
-  const time2 = document.getElementById('step-time-2');
-  const time3 = document.getElementById('step-time-3');
-  const time4 = document.getElementById('step-time-4');
-
-  // Bước 1 luôn xong
-  if (time1) time1.textContent = formatStepTime(createdAt);
-
-  // Tìm các mốc thời gian từ statusHistory
-  const findHistoryTime = (targetStatus) => {
-    const item = (history || []).find(h => h.toStatus === targetStatus);
-    return item ? formatStepTime(item.createdAt) : '';
-  };
-
-  const procTime = findHistoryTime('CONFIRMED') || findHistoryTime('PROCESSING');
-  const shipTime = findHistoryTime('SHIPPING');
-  const compTime = findHistoryTime('COMPLETED');
-
-  if (time2 && procTime) time2.textContent = procTime;
-  if (time3 && shipTime) time3.textContent = shipTime;
-  if (time4 && compTime) time4.textContent = compTime;
-
-  // Reset classes
-  [node1, node2, node3, node4].forEach(n => {
-    if (!n) return;
-    n.classList.remove('step-node--completed', 'step-node--active');
-  });
-
-  if (status === 'PENDING') {
-    node1?.classList.add('step-node--completed');
-    node2?.classList.add('step-node--active');
-    if (fillBar) fillBar.style.width = '16%';
-  } else if (status === 'CONFIRMED' || status === 'PROCESSING') {
-    node1?.classList.add('step-node--completed');
-    node2?.classList.add('step-node--completed');
-    node3?.classList.add('step-node--active');
-    if (fillBar) fillBar.style.width = '50%';
-  } else if (status === 'SHIPPING') {
-    node1?.classList.add('step-node--completed');
-    node2?.classList.add('step-node--completed');
-    node3?.classList.add('step-node--completed');
-    node4?.classList.add('step-node--active');
-    if (fillBar) fillBar.style.width = '83%';
-  } else if (status === 'COMPLETED') {
-    node1?.classList.add('step-node--completed');
-    node2?.classList.add('step-node--completed');
-    node3?.classList.add('step-node--completed');
-    node4?.classList.add('step-node--completed');
-    if (fillBar) fillBar.style.width = '100%';
-  } else if (status === 'CANCELLED') {
-    node1?.classList.add('step-node--completed');
-    if (node2) {
-      node2.querySelector('.step-title').textContent = 'Đã hủy';
-      node2.classList.add('step-node--active');
-    }
-    if (fillBar) fillBar.style.width = '25%';
-  }
+function setText(id, value) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = value;
 }
 
-function formatStepTime(isoString) {
-  if (!isoString) return '';
-  const d = new Date(isoString);
-  if (isNaN(d.getTime())) return '';
-  const day = String(d.getDate()).padStart(2, '0');
-  const month = String(d.getMonth() + 1).padStart(2, '0');
-  const hours = String(d.getHours()).padStart(2, '0');
-  const mins = String(d.getMinutes()).padStart(2, '0');
-  return `${day}/${month} ${hours}:${mins}`;
-}
-
-/**
- * Hiển thị bảng danh sách sản phẩm
- * ĐẶC BIỆT: Hiển thị dòng mô tả yêu cầu khách hàng màu xám bên dưới tên sản phẩm
- */
-function renderProductItems(items = []) {
-  const tbody = document.getElementById('detail-products-tbody');
-  const template = document.getElementById('order-product-row-template');
-
-  if (!tbody || !template) return;
-  tbody.replaceChildren();
-
-  if (!items || items.length === 0) {
-    const tr = document.createElement('tr');
-    tr.innerHTML = `<td colspan="6" style="text-align: center; color: #94a3b8; padding: 2rem;">Không có thông tin sản phẩm trong đơn hàng.</td>`;
-    tbody.appendChild(tr);
-    return;
-  }
-
-  items.forEach((item, index) => {
-    const clone = template.content.cloneNode(true);
-    const sttEl = clone.querySelector('.row-stt');
-    const thumbEl = clone.querySelector('.row-thumb');
-    const nameEl = clone.querySelector('.row-name');
-    const specsEl = clone.querySelector('.row-specs');
-    const unitPriceEl = clone.querySelector('.row-unit-price');
-    const quantityEl = clone.querySelector('.row-quantity');
-    const totalPriceEl = clone.querySelector('.row-total-price');
-
-    if (sttEl) sttEl.textContent = String(index + 1);
-
-    // Hình ảnh sản phẩm
-    if (thumbEl) {
-      thumbEl.src = '../../assets/images/empty-picture.png';
-      thumbEl.alt = item.productName || 'Tôn thép HMP';
-    }
-
-    // Tên sản phẩm
-    if (nameEl) nameEl.textContent = item.productName || 'Sản phẩm tôn lợp';
-
-    // DÒNG CHỮ XÁM MÔ TẢ YÊU CẦU / QUY CÁCH (THEO YÊU CẦU CỦA USER)
-    if (specsEl) {
-      specsEl.replaceChildren();
-
-      // Thông số cơ bản: Biến thể, Màu sắc, Chiều dài
-      const specLine = document.createElement('span');
-      const parts = [];
-      if (item.variantName) parts.push(`Biến thể: ${item.variantName}`);
-      if (item.color) parts.push(`Màu: ${item.color}`);
-      if (item.size) parts.push(`Chiều dài: ${item.size}m`);
-      specLine.textContent = parts.length > 0 ? parts.join(' | ') : 'Quy cách chuẩn';
-      specsEl.appendChild(specLine);
-
-      // YÊU CẦU GIA CÔNG / BẺ CHẤN CHI TIẾT (dành cho mặt hàng phải mô tả yêu cầu như máng xối, diềm, úp nóc...)
-      if (item.dimensions && item.dimensions.trim()) {
-        const reqLine = document.createElement('div');
-        reqLine.className = 'product-specs-gray__req';
-        reqLine.textContent = `Yêu cầu gia công / Bẻ chấn: ${item.dimensions.trim()}`;
-        specsEl.appendChild(reqLine);
-      }
-    }
-
-    // Đơn giá & Thành tiền
-    if (item.unitPrice !== null && item.unitPrice !== undefined && Number(item.unitPrice) > 0) {
-      if (unitPriceEl) unitPriceEl.textContent = formatVnd(item.unitPrice);
-      if (totalPriceEl) totalPriceEl.textContent = formatVnd(item.totalPrice || (item.unitPrice * (item.size || 1) * item.quantity));
-    } else {
-      if (unitPriceEl) unitPriceEl.textContent = 'Chờ giá';
-      if (totalPriceEl) totalPriceEl.textContent = 'Chờ giá';
-    }
-
-    // Số lượng
-    if (quantityEl) {
-      quantityEl.textContent = `${item.quantity || 1} ${item.unit || 'tấm'}`;
-    }
-
-    tbody.appendChild(clone);
-  });
+function formatMoneyPlain(amount) {
+  if (amount === null || amount === undefined || Number.isNaN(Number(amount))) return '0';
+  return new Intl.NumberFormat('vi-VN').format(Number(amount));
 }

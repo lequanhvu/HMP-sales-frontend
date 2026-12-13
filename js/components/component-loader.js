@@ -164,14 +164,16 @@ function highlightActiveNav(headerEl) {
     } else {
       activeNavKey = 'product';
     }
-  } else if (path.includes('catalog.html') || path.includes('detail.html') || path.includes('/product/')) {
+  } else if (path.includes('my-orders') || path.includes('order-detail')) {
+    activeNavKey = 'orders';
+  } else if (path.includes('debts.html') || path.includes('debt-detail.html')) {
+    activeNavKey = 'debts';
+  } else if (path.includes('catalog.html') || path.includes('/product/')) {
     activeNavKey = 'product';
   } else if (path.includes('/introduction/') || path.includes('introduction.html') || hash === '#about-section') {
     activeNavKey = 'about';
   } else if (path.includes('/contact/') || path.includes('contact.html') || hash === '#contact-section') {
     activeNavKey = 'contact';
-  } else if (path.includes('my-orders') || path.includes('order-detail')) {
-    activeNavKey = 'orders';
   } else if (path.endsWith('index.html') || path.endsWith('/') || path.endsWith('/sales-frontend')) {
     activeNavKey = 'home';
   }

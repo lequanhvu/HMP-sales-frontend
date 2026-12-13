@@ -44,7 +44,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 });
 
 function bindEvents() {
-  document.getElementById('btn-print-order')?.addEventListener('click', () => window.print());
   document.getElementById('btn-confirm-order')?.addEventListener('click', handleConfirmOrder);
   document.getElementById('btn-next-status')?.addEventListener('click', () => openReasonModal('NEXT_STATUS'));
   document.getElementById('btn-cancel-order')?.addEventListener('click', () => openReasonModal('CANCEL'));
@@ -94,6 +93,11 @@ function renderOrderDetail(order) {
   if (badge) {
     badge.textContent = translateOrderStatus(order.status);
     badge.className = `order-badge ${getStatusBadgeClass(order.status)}`;
+  }
+
+  const printLink = document.getElementById('btn-print-order');
+  if (printLink) {
+    printLink.href = `../common/invoice-print.html?id=${encodeURIComponent(order.orderId)}&scope=staff`;
   }
 
   renderStepper(order);

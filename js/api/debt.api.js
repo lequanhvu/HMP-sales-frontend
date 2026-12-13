@@ -64,7 +64,7 @@ export const debtApi = {
 
   /**
    * Khách hàng xem danh sách công nợ của chính mình (chỉ đọc)
-   * @param {Object} params - { isCompleted, page, size }
+   * @param {Object} params - { orderId, isCompleted, updatedFrom, updatedTo, page, size }
    * @returns {Promise<Object>}
    */
   getMyDebts(params = {}) {
@@ -78,5 +78,14 @@ export const debtApi = {
    */
   getMyDebtDetail(debtId) {
     return client.get(`/debts/${debtId}`);
+  },
+
+  /**
+   * Khách hàng tra cứu công nợ theo mã đơn hàng của chính mình (chỉ đọc)
+   * @param {number|string} orderId
+   * @returns {Promise<Object>}
+   */
+  getMyDebtByOrderId(orderId) {
+    return client.get(`/debts/order/${orderId}`);
   }
 };

@@ -23,6 +23,7 @@ const pageSize = 6;
 
 let selectedCategoryId = null;
 let selectedCategoryObj = null;
+let showFeaturedOnly = false;
 let currentPage = 0;
 let keyword = '';
 let viewMode = 'grid';
@@ -148,6 +149,7 @@ function initSearch() {
     hideSuggestions(dropdown, input);
     if (keyword) {
       keyword = '';
+      showFeaturedOnly = false;
       currentPage = 0;
       await loadProducts();
     }
@@ -160,6 +162,7 @@ function initSearch() {
     clearBtn?.classList.toggle('hidden', !keyword);
     selectedCategoryId = null;
     selectedCategoryObj = null;
+    showFeaturedOnly = false;
     if (keyword) {
       clearSidebarActive();
       const infoEl = document.getElementById('role-products-context-info');
@@ -219,6 +222,7 @@ function renderSuggestions(items, dropdown, input) {
         keyword = chosenText.trim();
         selectedCategoryId = null;
         selectedCategoryObj = null;
+        showFeaturedOnly = false;
         clearSidebarActive();
         const infoEl = document.getElementById('role-products-context-info');
         const bannerCat = document.getElementById('banner-current-cat');
@@ -249,17 +253,41 @@ function hideSuggestions(dropdown, input) {
 async function loadCategorySidebar() {
   const treeList = document.getElementById('cat-tree-list');
   const allBtn = document.getElementById('btn-cat-all');
+  const featuredBtn = document.getElementById('btn-cat-featured');
   if (!treeList) return;
 
-  allBtn?.addEventListener('click', async () => {
-    selectedCategoryId = null;
-    selectedCategoryObj = null;
-    keyword = '';
-    currentPage = 0;
-    highlightSelectedCategory(null);
-    updateCategoryActionButtons();
-    await loadProducts();
-  });
+  if (allBtn && !allBtn.dataset.bound) {
+    allBtn.dataset.bound = 'true';
+    allBtn.addEventListener('click', async () => {
+      selectedCategoryId = null;
+      selectedCategoryObj = null;
+      showFeaturedOnly = false;
+      keyword = '';
+      currentPage = 0;
+      highlightSelectedCategory(null);
+      updateCategoryActionButtons();
+      await loadProducts();
+    });
+  }
+
+  if (featuredBtn && !featuredBtn.dataset.bound) {
+    featuredBtn.dataset.bound = 'true';
+    featuredBtn.addEventListener('click', async () => {
+      selectedCategoryId = null;
+      selectedCategoryObj = null;
+      showFeaturedOnly = true;
+      keyword = '';
+      currentPage = 0;
+      clearSidebarActive();
+      featuredBtn.classList.add('cat-tree__parent-btn--active');
+      const infoEl = document.getElementById('role-products-context-info');
+      const bannerCat = document.getElementById('banner-current-cat');
+      if (infoEl) infoEl.textContent = 'Đang hiển thị: Sản phẩm nổi bật';
+      if (bannerCat) bannerCat.textContent = 'Sản phẩm nổi bật';
+      updateCategoryActionButtons();
+      await loadProducts();
+    });
+  }
 
   try {
     const tree = await getCategoriesTree();
@@ -267,9 +295,9 @@ async function loadCategorySidebar() {
     flatCategories = [];
     flattenCategories(categoriesCache, 0);
 
-    // Xóa các node cũ trừ nút Tất cả sản phẩm
+    // Xóa các node cũ trừ các mục tĩnh ("Tất cả sản phẩm", "Sản phẩm nổi bật")
     Array.from(treeList.children).forEach(child => {
-      if (!child.querySelector('#btn-cat-all')) child.remove();
+      if (child.dataset.static !== 'true') child.remove();
     });
 
     const fragment = document.createDocumentFragment();
@@ -278,7 +306,12 @@ async function loadCategorySidebar() {
       if (node) fragment.appendChild(node);
     });
     treeList.appendChild(fragment);
-    highlightSelectedCategory(selectedCategoryId);
+    if (showFeaturedOnly && featuredBtn) {
+      clearSidebarActive();
+      featuredBtn.classList.add('cat-tree__parent-btn--active');
+    } else {
+      highlightSelectedCategory(selectedCategoryId);
+    }
     updateCategoryActionButtons();
   } catch (err) {
     toast.error(err.message || 'Không thể tải cây danh mục.');
@@ -347,6 +380,7 @@ function buildCategoryNode(cat, depth = 0) {
 async function selectCategory(id, catObj) {
   selectedCategoryId = id;
   selectedCategoryObj = catObj;
+  showFeaturedOnly = false;
   keyword = '';
   currentPage = 0;
   highlightSelectedCategory(id);
@@ -491,6 +525,7 @@ async function handleDeleteCategory() {
         toast.success('Đã xóa danh mục.');
         selectedCategoryId = null;
         selectedCategoryObj = null;
+        showFeaturedOnly = false;
         await Promise.all([loadCategorySidebar(), loadProducts()]);
       } catch (err) {
         if (err.statusCode === 409) {
@@ -535,6 +570,27 @@ async function loadProducts() {
         size: pageSize
       });
       pageRes = catRes?.products || catRes;
+    } else if (showFeaturedOnly) {
+      const featuredList = await managerProductApi.getFeaturedProducts();
+      const normalized = Array.isArray(featuredList)
+        ? featuredList.map(item => ({
+            ...item,
+            id: item.productId,
+            status: item.productStatus || 'ACTIVE'
+          }))
+        : [];
+      const totalElements = normalized.length;
+      const totalPages = Math.max(1, Math.ceil(totalElements / pageSize));
+      const safePage = Math.min(currentPage, totalPages - 1);
+      pageRes = {
+        result: normalized.slice(safePage * pageSize, (safePage + 1) * pageSize),
+        meta: {
+          page: safePage,
+          size: pageSize,
+          totalElements,
+          totalPages
+        }
+      };
     } else {
       pageRes = await getProducts({
         page: currentPage,

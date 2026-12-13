@@ -27,6 +27,7 @@ export function initHeader() {
   const notificationBtn = document.getElementById('header-notification-btn');
   const notificationBadge = document.getElementById('header-notification-badge');
   const navOrdersItem = document.getElementById('header-nav-orders-item');
+  const navDebtsItem = document.getElementById('header-nav-debts-item');
   const dashboardLinksContainer = document.getElementById('dropdown-dashboard-links');
 
   // Mobile elements
@@ -56,6 +57,9 @@ export function initHeader() {
     }
     if (navOrdersItem) {
       navOrdersItem.classList.toggle('hidden', !isAuthenticated);
+    }
+    if (navDebtsItem) {
+      navDebtsItem.classList.toggle('hidden', !isAuthenticated);
     }
 
     if (isAuthenticated && user) {

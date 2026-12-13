@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="../../assets/css/components/confirm-modal.css">
 
   <!-- CSS Trang Cài đặt hệ thống -->
-  <link rel="stylesheet" href="../../assets/css/pages/admin-settings.css?v=20261210_01">
+  <link rel="stylesheet" href="../../assets/css/pages/admin-settings.css?v=20261213_01">
 </head>
 <body>
 
@@ -41,7 +41,7 @@
           </div>
           <div>
             <h1 class="settings-banner__title">Cài đặt hệ thống</h1>
-            <p class="settings-banner__subtitle">Quản lý danh mục bảng màu, thương hiệu, đơn vị tính và thông số kỹ thuật</p>
+            <p class="settings-banner__subtitle">Quản lý danh mục bảng màu, thương hiệu, đơn vị tính, thông số kỹ thuật và quyền hạn</p>
           </div>
         </div>
       </section>
@@ -86,6 +86,14 @@
                 <polyline points="8 6 2 12 8 18"></polyline>
               </svg>
               <span>Thông số kỹ thuật</span>
+            </button>
+
+            <button type="button" class="settings-tab-btn" data-tab="permissions">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                <path d="m9 12 2 2 4-4"></path>
+              </svg>
+              <span>Quyền hạn</span>
             </button>
           </nav>
         </aside>
@@ -301,6 +309,85 @@
 
             <div class="settings-card__footer">
               <span id="settings-summary" class="settings-card__summary"></span>
+            </div>
+          </div>
+
+          <!-- ========== TAB 5: PHÂN QUYỀN VAI TRÒ (QUYỀN HẠN) ========== -->
+          <div id="panel-permissions" class="settings-card hidden">
+            <div class="settings-card__header">
+              <div class="settings-card__heading">
+                <span class="settings-card__heading-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                    <path d="m9 12 2 2 4-4"></path>
+                  </svg>
+                </span>
+                <div>
+                  <h2 class="settings-card__title">Quản lý quyền hạn theo vai trò</h2>
+                </div>
+              </div>
+              <span id="perm-active-count-badge" class="perm-summary-pill">0 / 0 quyền đang bật</span>
+            </div>
+
+            <!-- Thanh chọn vai trò (render động từ GET /api/v1/admin/roles) -->
+            <div id="perm-role-selector" class="perm-role-selector" role="tablist" aria-label="Chọn vai trò cần phân quyền"></div>
+
+            <!-- Banner cảnh báo chống tự khóa cho ADMIN -->
+            <div id="perm-admin-lock-notice" class="perm-notice perm-notice--info hidden" role="status">
+              <svg class="perm-notice__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="16" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+              </svg>
+              <p class="perm-notice__text">
+                Bốn quyền cốt lõi (<strong>ROLE_VIEW_ALL</strong>, <strong>PERMISSION_VIEW_ALL</strong>, <strong>ROLE_PERMISSION_VIEW</strong>, <strong>ROLE_PERMISSION_UPDATE</strong>) được khóa bảo vệ cho vai trò Quản trị viên để tránh tự khóa quyền truy cập hệ thống.
+              </p>
+            </div>
+
+            <!-- Banner cấu hình nhanh quyền xem giá cho CUSTOMER -->
+            <div id="perm-customer-price-callout" class="perm-callout hidden">
+              <div class="perm-callout__info">
+                <div class="perm-callout__title">Hiển thị giá sản phẩm cho Khách hàng (PRODUCT_PRICE_VIEW)</div>
+                <p class="perm-callout__desc">Khi bật, khách hàng đã đăng nhập sẽ thấy đơn giá trên danh mục và trang chi tiết sản phẩm thay vì nhãn "Liên hệ báo giá".</p>
+              </div>
+              <label class="perm-switch" for="perm-quick-price-toggle">
+                <input type="checkbox" id="perm-quick-price-toggle" class="perm-switch__input">
+                <span class="perm-switch__track" aria-hidden="true"></span>
+                <span id="perm-quick-price-label" class="perm-switch__text">Đang tắt</span>
+              </label>
+            </div>
+
+            <!-- Thanh tìm kiếm & lọc theo phân hệ -->
+            <form id="perm-filter-form" class="settings-filter" autocomplete="off">
+              <div class="settings-filter__search">
+                <svg class="settings-filter__search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" id="perm-keyword" class="settings-filter__input" placeholder="Tìm theo tên quyền tiếng Việt hoặc mã quyền (VD: PRODUCT_PRICE_VIEW)...">
+              </div>
+              <select id="perm-module-filter" class="settings-filter__select" aria-label="Lọc theo phân hệ">
+                <option value="">Tất cả phân hệ</option>
+              </select>
+              <div class="settings-filter__actions">
+                <button type="submit" class="btn btn--primary">Tìm kiếm</button>
+                <button type="button" id="perm-reset-filter-btn" class="btn btn--outline">Đặt lại</button>
+              </div>
+            </form>
+
+            <!-- Trạng thái tải / rỗng -->
+            <div id="perm-state-box" class="perm-state-box hidden"></div>
+
+            <!-- Danh sách quyền theo phân hệ -->
+            <div id="perm-modules-container" class="perm-modules-container"></div>
+
+            <!-- Thanh hành động lưu thay đổi -->
+            <div class="perm-footer-bar">
+              <div id="perm-unsaved-info" class="perm-footer-bar__status">Chưa có thay đổi nào</div>
+              <div class="perm-footer-bar__actions">
+                <button type="button" id="perm-revert-btn" class="btn btn--outline" disabled>Hoàn tác</button>
+                <button type="button" id="perm-save-btn" class="btn btn--primary" disabled>Lưu thay đổi</button>
+              </div>
             </div>
           </div>
 
@@ -564,7 +651,43 @@
     </tr>
   </template>
 
+  <template id="perm-role-btn-template">
+    <button type="button" class="perm-role-btn" role="tab" aria-selected="false">
+      <div class="perm-role-btn__top">
+        <span class="perm-role-btn__name"></span>
+        <span class="perm-role-btn__code"></span>
+      </div>
+      <span class="perm-role-btn__desc"></span>
+    </button>
+  </template>
+
+  <template id="permission-module-template">
+    <section class="perm-module-card">
+      <header class="perm-module-card__header">
+        <div class="perm-module-card__title-wrap">
+          <h3 class="perm-module-card__title"></h3>
+          <span class="perm-module-card__count"></span>
+        </div>
+        <button type="button" class="perm-module-toggle-btn"></button>
+      </header>
+      <div class="perm-grid"></div>
+    </section>
+  </template>
+
+  <template id="permission-item-template">
+    <label class="perm-item">
+      <input type="checkbox" class="perm-item__checkbox">
+      <span class="perm-item__content">
+        <span class="perm-item__label"></span>
+        <span class="perm-item__meta">
+          <code class="perm-item__code"></code>
+          <span class="perm-item__lock-tag hidden">Bắt buộc</span>
+        </span>
+      </span>
+    </label>
+  </template>
+
   <!-- ==================== SCRIPTS ==================== -->
-  <script type="module" src="../../js/pages/admin-settings.js?v=20261210_01"></script>
+  <script type="module" src="../../js/pages/admin-settings.js?v=20261213_01"></script>
 </body>
 </html>

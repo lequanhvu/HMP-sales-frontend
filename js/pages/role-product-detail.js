@@ -238,8 +238,11 @@ function updatePriceDisplay(v) {
     .filter(([, price]) => price !== null && price !== undefined);
   const preferred = entries.find(([unit]) => /^m(é|e)t$|^m$/i.test(String(unit).trim())) || entries[0];
 
-  if (!preferred || productData?.priceVisible === false) {
+  if (productData?.priceVisible === false) {
     amountEl.textContent = 'Liên hệ báo giá';
+    unitEl.textContent = '';
+  } else if (!preferred) {
+    amountEl.textContent = 'Chưa bổ sung giá';
     unitEl.textContent = '';
   } else {
     amountEl.textContent = formatVnd(preferred[1]);
@@ -341,7 +344,7 @@ function renderPriceTable() {
       const priceVal = priceMap.get(uName);
       cellClone.querySelector('.price-table__cell').textContent = priceVal !== null && priceVal !== undefined
         ? formatVnd(priceVal)
-        : 'Liên hệ báo giá';
+        : 'Chưa bổ sung giá';
       tr.appendChild(cellClone);
     });
     bodyFrag.appendChild(rowClone);

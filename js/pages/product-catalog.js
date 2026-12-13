@@ -19,7 +19,8 @@ import {
   getCategoriesTree,
   getProducts,
   getProductsByCategory,
-  getSearchSuggestions
+  getSearchSuggestions,
+  getFeaturedProducts
 } from '../api/product.api.js';
 import { formatVnd } from '../utils/format.js';
 import { debounce } from '../utils/debounce.js';
@@ -28,6 +29,7 @@ import { renderPagination as renderSharedPagination } from '../components/pagina
 
 // Trạng thái cục bộ của trang
 let selectedCategoryId = null;
+let showFeaturedOnly = false;
 let currentPage = 0;
 const pageSize = 6; // 6 sản phẩm (2 hàng x 3 cột) chuẩn theo mẫu giao diện
 let keyword = '';
@@ -238,6 +240,7 @@ function runSearch(rawKeyword) {
   }
 
   keyword = text;
+  showFeaturedOnly = false;
   currentPage = 0;
 
   if (text) {
@@ -359,6 +362,7 @@ function selectSuggestion(item) {
  */
 function selectCategoryFromSuggestion(item) {
   keyword = '';
+  showFeaturedOnly = false;
   const inputEl = document.getElementById('catalog-search-input');
   if (inputEl) {
     inputEl.value = item.name || '';
@@ -466,6 +470,7 @@ async function showSpellingSuggestions(searchedKeyword) {
 async function loadCategorySidebar() {
   const treeListEl = document.getElementById('cat-tree-list');
   const btnAll = document.getElementById('btn-cat-all');
+  const btnFeatured = document.getElementById('btn-cat-featured');
 
   if (!treeListEl || !btnAll) return;
 
@@ -474,9 +479,22 @@ async function loadCategorySidebar() {
     clearSidebarActive();
     btnAll.classList.add('cat-tree__parent-btn--active');
     selectedCategoryId = null;
+    showFeaturedOnly = false;
     clearSearchState();
     currentPage = 0;
     updateBreadcrumb('Tất cả sản phẩm');
+    loadProducts();
+  });
+
+  // Xử lý sự kiện khi click "Sản phẩm nổi bật"
+  btnFeatured?.addEventListener('click', () => {
+    clearSidebarActive();
+    btnFeatured.classList.add('cat-tree__parent-btn--active');
+    selectedCategoryId = null;
+    showFeaturedOnly = true;
+    clearSearchState();
+    currentPage = 0;
+    updateBreadcrumb('Sản phẩm nổi bật');
     loadProducts();
   });
 
@@ -484,8 +502,8 @@ async function loadCategorySidebar() {
     const tree = await getCategoriesTree();
     if (!Array.isArray(tree) || tree.length === 0) return;
 
-    // Xóa các node danh mục cũ phía sau nút "Tất cả sản phẩm" (nếu có)
-    const existingItems = treeListEl.querySelectorAll('.cat-tree__item:not(:first-child)');
+    // Xóa các node danh mục cũ phía sau các mục tĩnh ("Tất cả sản phẩm", "Sản phẩm nổi bật")
+    const existingItems = treeListEl.querySelectorAll('.cat-tree__item:not([data-static="true"])');
     existingItems.forEach(el => el.remove());
 
     const fragment = document.createDocumentFragment();
@@ -533,6 +551,7 @@ function clearSearchState() {
 function resetSidebarToAll() {
   const btnAll = document.getElementById('btn-cat-all');
   selectedCategoryId = null;
+  showFeaturedOnly = false;
   clearSidebarActive();
   if (btnAll) btnAll.classList.add('cat-tree__parent-btn--active');
   updateBreadcrumb('Tất cả sản phẩm');
@@ -602,6 +621,7 @@ function renderCategoryTreeNode(cat, level = 0) {
         parentBtn.classList.add('cat-tree__parent-btn--active');
 
         selectedCategoryId = catId;
+        showFeaturedOnly = false;
         clearSearchState();
         currentPage = 0;
         updateBreadcrumb(catName);
@@ -628,6 +648,7 @@ function renderCategoryTreeNode(cat, level = 0) {
       openParentBranches(childBtn);
 
       selectedCategoryId = catId;
+      showFeaturedOnly = false;
       clearSearchState();
       currentPage = 0;
       updateBreadcrumb(catName);
@@ -718,6 +739,7 @@ async function loadProducts() {
   // Ghi nhớ từ khóa của lần nạp này để bỏ qua kết quả cũ nếu người dùng đổi điều kiện giữa chừng
   const requestKeyword = keyword;
   const requestCategoryId = selectedCategoryId;
+  const requestFeaturedOnly = showFeaturedOnly;
   const requestPage = currentPage;
 
   // Hiển thị trạng thái đang tải qua <template>
@@ -753,6 +775,26 @@ async function loadProducts() {
           updateBreadcrumb(response.categoryName);
         }
       }
+    } else if (requestFeaturedOnly) {
+      // 2b. Lấy danh sách sản phẩm nổi bật: GET /featured-products
+      const featuredList = await getFeaturedProducts();
+      const normalized = Array.isArray(featuredList)
+        ? featuredList.map(item => ({
+            ...item,
+            id: item.productId,
+            status: item.productStatus || item.status
+          }))
+        : [];
+      const totalElements = normalized.length;
+      const totalPages = Math.max(1, Math.ceil(totalElements / pageSize));
+      const safePage = Math.min(requestPage, totalPages - 1);
+      products = normalized.slice(safePage * pageSize, (safePage + 1) * pageSize);
+      meta = {
+        page: safePage,
+        size: pageSize,
+        totalElements,
+        totalPages
+      };
     } else {
       // 3. Lấy toàn bộ sản phẩm đang bán: GET /products
       const response = await getProducts({
@@ -765,7 +807,7 @@ async function loadProducts() {
     }
 
     // Bỏ qua kết quả đã cũ (người dùng đã đổi từ khóa / danh mục / trang trong lúc chờ)
-    if (requestKeyword !== keyword || requestCategoryId !== selectedCategoryId || requestPage !== currentPage) {
+    if (requestKeyword !== keyword || requestCategoryId !== selectedCategoryId || requestFeaturedOnly !== showFeaturedOnly || requestPage !== currentPage) {
       return;
     }
 

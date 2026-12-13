@@ -40,6 +40,10 @@
         <li id="header-nav-orders-item" class="nav__item hidden">
           <a href="./pages/customer/my-orders.html" class="nav__link" data-nav="orders" data-link="my-orders">Đơn hàng</a>
         </li>
+        <!-- Mục Công nợ (Hiển thị khi người dùng đã đăng nhập) -->
+        <li id="header-nav-debts-item" class="nav__item hidden">
+          <a href="./pages/customer/debts.html" class="nav__link" data-nav="debts" data-link="my-debts">Công nợ</a>
+        </li>
       </ul>
     </nav>
 
@@ -102,6 +106,13 @@
             </svg>
             <span>Đơn hàng của tôi</span>
           </a>
+          <a href="./pages/customer/debts.html" class="user-dropdown__item" data-link="my-debts">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+              <line x1="2" y1="10" x2="22" y2="10"></line>
+            </svg>
+            <span>Công nợ của tôi</span>
+          </a>
           <div class="user-dropdown__divider"></div>
           <button id="header-logout-btn" class="user-dropdown__item user-dropdown__item--danger" type="button">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -153,6 +164,7 @@
         <div class="mobile-nav__divider"></div>
         <a href="./pages/customer/cart.html" class="mobile-nav__link" data-link="cart">Giỏ hàng của tôi</a>
         <a href="./pages/customer/my-orders.html" class="mobile-nav__link" data-link="my-orders">Đơn hàng của tôi</a>
+        <a href="./pages/customer/debts.html" class="mobile-nav__link" data-link="my-debts">Công nợ của tôi</a>
         <a href="./pages/customer/profile.html" class="mobile-nav__link" data-link="profile">Thông tin tài khoản</a>
         <button id="mobile-logout-btn" class="mobile-nav__logout-btn" type="button">Đăng xuất</button>
       </div>

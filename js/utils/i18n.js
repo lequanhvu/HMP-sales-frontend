@@ -332,6 +332,7 @@ export const NOTIFICATION_TYPE_MAP = {
 export const PERMISSION_MAP = {
   PRODUCT_VIEW: 'Xem danh sách và chi tiết sản phẩm',
   PRODUCT_PRICE_VIEW: 'Xem giá sản phẩm',
+  PRODUCT_MANAGER_VIEW: 'Xem chi tiết sản phẩm quản lý (gồm cả sản phẩm khóa)',
   PRODUCT_CREATE: 'Tạo sản phẩm mới',
   PRODUCT_UPDATE: 'Cập nhật sản phẩm',
   PRODUCT_LOCK: 'Khóa sản phẩm',
@@ -354,6 +355,24 @@ export const PERMISSION_MAP = {
   PRODUCT_CATEGORY_LOCK: 'Khóa danh mục',
   PRODUCT_CATEGORY_UNLOCK: 'Mở khóa danh mục',
   PRODUCT_CATEGORY_DELETE: 'Xóa danh mục',
+  BRAND_VIEW_ALL: 'Xem danh sách thương hiệu',
+  BRAND_CREATE: 'Tạo thương hiệu mới',
+  BRAND_UPDATE: 'Cập nhật thương hiệu',
+  BRAND_LOCK: 'Khóa thương hiệu',
+  BRAND_UNLOCK: 'Mở khóa thương hiệu',
+  BRAND_DELETE: 'Xóa thương hiệu',
+  UNIT_VIEW_ALL: 'Xem danh sách đơn vị tính',
+  UNIT_CREATE: 'Tạo đơn vị tính mới',
+  UNIT_UPDATE: 'Cập nhật đơn vị tính',
+  UNIT_LOCK: 'Khóa đơn vị tính',
+  UNIT_UNLOCK: 'Mở khóa đơn vị tính',
+  UNIT_DELETE: 'Xóa đơn vị tính',
+  COLOR_VIEW_ALL: 'Xem danh sách màu sắc',
+  COLOR_CREATE: 'Tạo màu sắc mới',
+  COLOR_UPDATE: 'Cập nhật màu sắc',
+  COLOR_LOCK: 'Khóa màu sắc',
+  COLOR_UNLOCK: 'Mở khóa màu sắc',
+  COLOR_DELETE: 'Xóa màu sắc',
   ORDER_CREATE: 'Tạo đơn hàng mới',
   ORDER_VIEW_OWN: 'Xem đơn hàng của mình',
   ORDER_CANCEL_OWN: 'Hủy đơn hàng của mình',
@@ -369,6 +388,10 @@ export const PERMISSION_MAP = {
   ORDER_UNDO_CANCEL_ANY: 'Hoàn tác hủy đơn quản lý',
   ORDER_STATUS_UPDATE: 'Cập nhật trạng thái đơn hàng',
   USER_VIEW_ALL: 'Xem danh sách người dùng',
+  USER_SUGGESTIONS_VIEW: 'Tìm kiếm gợi ý người dùng',
+  USER_VIEW_DETAIL: 'Xem chi tiết hồ sơ người dùng',
+  USER_ADDRESS_VIEW: 'Xem sổ địa chỉ của người dùng',
+  USER_ORDER_VIEW: 'Xem lịch sử đơn hàng của người dùng',
   USER_LOCK: 'Khóa tài khoản người dùng',
   USER_UNLOCK: 'Mở khóa tài khoản',
   USER_DELETE: 'Xóa tài khoản người dùng',
@@ -382,12 +405,40 @@ export const PERMISSION_MAP = {
   SYSTEM_LOG_VIEW: 'Xem nhật ký hệ thống',
   SYSTEM_SETTING_VIEW: 'Xem cấu hình hệ thống',
   SYSTEM_SETTING_UPDATE: 'Cập nhật cấu hình hệ thống',
+  ROLE_VIEW_ALL: 'Xem danh sách vai trò hệ thống',
+  PERMISSION_VIEW_ALL: 'Xem danh mục toàn bộ quyền hạn',
   ROLE_PERMISSION_VIEW: 'Xem phân quyền vai trò',
   ROLE_PERMISSION_UPDATE: 'Cập nhật phân quyền vai trò',
   NOTIFICATION_VIEW_OWN: 'Xem thông báo cá nhân',
   NOTIFICATION_MARK_READ: 'Đánh dấu thông báo đã đọc',
   NOTIFICATION_MARK_ALL_READ: 'Đánh dấu tất cả đã đọc',
-  FILE_UPLOAD: 'Tải tệp tin lên hệ thống'
+  FILE_UPLOAD: 'Tải tệp tin lên hệ thống',
+  CART_VIEW: 'Xem giỏ hàng và đếm số lượng món',
+  CART_ADD: 'Thêm sản phẩm vào giỏ hàng',
+  CART_UPDATE: 'Cập nhật số lượng và quy cách giỏ hàng',
+  CART_DELETE: 'Xóa sản phẩm hoặc làm trống giỏ hàng',
+  DEBT_VIEW_ALL: 'Xem toàn bộ công nợ khách hàng',
+  DEBT_MANAGE: 'Khởi tạo công nợ và ghi nhận thanh toán',
+  DEBT_VIEW_OWN: 'Xem công nợ cá nhân'
+};
+
+/**
+ * Tên phân hệ quyền hạn (Permission module)
+ */
+export const PERMISSION_MODULE_MAP = {
+  PRODUCT: 'Sản phẩm & Nổi bật',
+  CATEGORY: 'Danh mục sản phẩm',
+  BRAND: 'Thương hiệu',
+  UNIT: 'Đơn vị tính',
+  COLOR: 'Bảng màu',
+  ORDER: 'Đơn hàng & OTP',
+  CART: 'Giỏ hàng',
+  DEBT: 'Công nợ khách hàng',
+  USER: 'Người dùng & Địa chỉ',
+  SYSTEM: 'Cấu hình & Nhật ký',
+  ROLE: 'Phân quyền vai trò',
+  NOTIFICATION: 'Thông báo',
+  FILE: 'Tải tệp tin'
 };
 
 /**
@@ -461,6 +512,7 @@ const ENUM_GROUP_MAPS = {
   search: SEARCH_TYPE_MAP,
   notification: NOTIFICATION_TYPE_MAP,
   permission: PERMISSION_MAP,
+  permissionModule: PERMISSION_MODULE_MAP,
   settingKey: SETTING_KEY_MAP,
   settingDataType: SETTING_DATA_TYPE_MAP,
   paymentMethod: PAYMENT_METHOD_MAP,
@@ -531,6 +583,10 @@ export function translateNotificationType(type) {
 
 export function translatePermission(perm) {
   return translateEnum(perm, 'permission');
+}
+
+export function translatePermissionModule(moduleName) {
+  return translateEnum(moduleName, 'permissionModule');
 }
 
 export function translateGeneralStatus(status) {
