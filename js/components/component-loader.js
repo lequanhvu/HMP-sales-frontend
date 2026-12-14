@@ -133,6 +133,8 @@ function highlightActiveNav(headerEl) {
       activeNavKey = 'admin-products';
     } else if (path.includes('users.html') || path.includes('user-detail.html')) {
       activeNavKey = 'admin-users';
+    } else if (path.includes('system-logs.html') || path.includes('system-log-detail.html')) {
+      activeNavKey = 'admin-logs';
     } else if (path.includes('settings.html')) {
       activeNavKey = 'admin-settings';
       const settingsBtn = document.getElementById('header-settings-btn');

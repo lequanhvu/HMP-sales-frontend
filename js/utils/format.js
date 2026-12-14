@@ -207,3 +207,31 @@ export function numberToVietnameseWords(amount) {
   return `${capitalized} đồng chẵn.`;
 }
 
+/**
+ * Định dạng ngày giờ chính xác tới giây (dd/MM/yyyy và HH:mm:ss) phục vụ màn hình Audit Log.
+ *
+ * @param {string|Date} dateInput - Chuỗi ISO-8601 hoặc đối tượng Date
+ * @returns {{ datePart: string, timePart: string, full: string }}
+ */
+export function formatDatePartsWithSeconds(dateInput) {
+  if (!dateInput) {
+    return { datePart: '-', timePart: '', full: '-' };
+  }
+  const date = new Date(dateInput);
+  if (isNaN(date.getTime())) {
+    return { datePart: '-', timePart: '', full: '-' };
+  }
+
+  const pad = (num) => String(num).padStart(2, '0');
+  const day = pad(date.getDate());
+  const month = pad(date.getMonth() + 1);
+  const year = date.getFullYear();
+  const hours = pad(date.getHours());
+  const minutes = pad(date.getMinutes());
+  const seconds = pad(date.getSeconds());
+
+  const datePart = `${day}/${month}/${year}`;
+  const timePart = `${hours}:${minutes}:${seconds}`;
+  return { datePart, timePart, full: `${datePart} ${timePart}` };
+}
+

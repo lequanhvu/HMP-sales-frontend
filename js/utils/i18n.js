@@ -160,6 +160,28 @@ const MASTER_DATA_FIELDS = {
 };
 
 /**
+ * Danh mục tên trường phục vụ bảng đối chiếu biến động dữ liệu (Audit Log Data Diff)
+ */
+const AUDIT_FIELDS = {
+  totalAmount: 'Tổng tiền hàng',
+  discountAmount: 'Chiết khấu',
+  price: 'Đơn giá bán',
+  unitPrice: 'Đơn giá bán',
+  status: 'Trạng thái',
+  permissions: 'Danh sách quyền hạn',
+  categoryName: 'Tên danh mục',
+  productName: 'Tên sản phẩm',
+  brandName: 'Tên thương hiệu',
+  colorName: 'Tên màu sắc',
+  unitName: 'Tên đơn vị tính',
+  variantName: 'Tên biến thể',
+  phone: 'Số điện thoại',
+  key: 'Khóa cấu hình',
+  value: 'Giá trị cấu hình',
+  note: 'Ghi chú'
+};
+
+/**
  * Bảng gom toàn bộ Field Maps theo Domain
  */
 const DOMAIN_FIELD_MAPS = {
@@ -169,7 +191,8 @@ const DOMAIN_FIELD_MAPS = {
   user: USER_FIELDS,
   address: ADDRESS_FIELDS,
   category: CATEGORY_FIELDS,
-  masterData: MASTER_DATA_FIELDS
+  masterData: MASTER_DATA_FIELDS,
+  audit: AUDIT_FIELDS
 };
 
 /**
@@ -498,6 +521,104 @@ export const DELIVERY_METHOD_MAP = {
 };
 
 /**
+ * Loại đối tượng trong Nhật ký hệ thống (Audit EntityType)
+ */
+export const AUDIT_ENTITY_TYPE_MAP = {
+  ORDER: 'Đơn hàng',
+  PRODUCT: 'Sản phẩm',
+  PRODUCT_VARIANT: 'Biến thể sản phẩm',
+  CATEGORY: 'Danh mục',
+  BRAND: 'Thương hiệu',
+  COLOR: 'Danh mục bảng màu',
+  UNIT: 'Đơn vị tính',
+  FEATURED_PRODUCT: 'Sản phẩm nổi bật',
+  DEBT: 'Công nợ',
+  USER: 'Người dùng',
+  ROLE: 'Vai trò & Quyền',
+  SYSTEM_SETTING: 'Cấu hình hệ thống',
+  REFRESH_TOKEN_FAMILY: 'Phiên đăng nhập'
+};
+
+/**
+ * Trạng thái kết quả thực thi trong Nhật ký hệ thống (Audit Status)
+ */
+export const AUDIT_STATUS_MAP = {
+  SUCCESS: 'Thành công',
+  FAILED: 'Thất bại'
+};
+
+/**
+ * Nhãn vai trò hiển thị trong Nhật ký hệ thống (Audit Role)
+ */
+export const AUDIT_ROLE_MAP = {
+  ROLE_ADMIN: 'Admin',
+  ADMIN: 'Admin',
+  ROLE_MANAGER: 'Manager',
+  MANAGER: 'Manager',
+  ROLE_CUSTOMER: 'Customer',
+  CUSTOMER: 'Customer',
+  SYSTEM: 'Hệ thống'
+};
+
+/**
+ * Nhãn hiển thị ngắn gọn và nhóm màu cho các mã hành động Audit Log
+ */
+export const AUDIT_ACTION_META = {
+  CUSTOMER_REGISTERED: { label: 'Đăng ký', tone: 'create' },
+  LOGIN_BLOCKED_LOCKED_ACCOUNT: { label: 'Chặn đăng nhập', tone: 'delete' },
+  REFRESH_TOKEN_REUSE_DETECTED: { label: 'Cảnh báo token', tone: 'delete' },
+  USER_LOCKED: { label: 'Khóa', tone: 'delete' },
+  USER_UNLOCKED: { label: 'Mở khóa', tone: 'create' },
+  USER_SOFT_DELETED: { label: 'Xóa', tone: 'delete' },
+  MANAGER_CREATED: { label: 'Thêm', tone: 'create' },
+  ROLE_PERMISSIONS_UPDATED: { label: 'Sửa quyền', tone: 'update' },
+  USER_PHONE_CHANGED: { label: 'Đổi SĐT', tone: 'update' },
+  SYSTEM_SETTING_UPDATED: { label: 'Sửa', tone: 'update' },
+  CATEGORY_CREATED: { label: 'Thêm', tone: 'create' },
+  CATEGORY_UPDATED: { label: 'Sửa', tone: 'update' },
+  CATEGORY_LOCKED: { label: 'Khóa', tone: 'delete' },
+  CATEGORY_UNLOCKED: { label: 'Mở khóa', tone: 'create' },
+  CATEGORY_DELETED: { label: 'Xóa', tone: 'delete' },
+  PRODUCT_CREATED: { label: 'Thêm', tone: 'create' },
+  PRODUCT_UPDATED: { label: 'Sửa', tone: 'update' },
+  PRODUCT_LOCKED: { label: 'Khóa', tone: 'delete' },
+  PRODUCT_UNLOCKED: { label: 'Mở khóa', tone: 'create' },
+  PRODUCT_DELETED: { label: 'Xóa', tone: 'delete' },
+  PRODUCT_IMAGES_UPLOADED: { label: 'Thêm ảnh', tone: 'create' },
+  PRODUCT_IMAGES_DELETED: { label: 'Xóa ảnh', tone: 'delete' },
+  VARIANT_ADDED: { label: 'Thêm', tone: 'create' },
+  VARIANT_UPDATED: { label: 'Sửa', tone: 'update' },
+  VARIANT_LOCKED: { label: 'Khóa', tone: 'delete' },
+  VARIANT_UNLOCKED: { label: 'Mở khóa', tone: 'create' },
+  VARIANT_DELETED: { label: 'Xóa', tone: 'delete' },
+  BRAND_CREATED: { label: 'Thêm', tone: 'create' },
+  BRAND_UPDATED: { label: 'Sửa', tone: 'update' },
+  BRAND_LOCKED: { label: 'Khóa', tone: 'delete' },
+  BRAND_UNLOCKED: { label: 'Mở khóa', tone: 'create' },
+  BRAND_DELETED: { label: 'Xóa', tone: 'delete' },
+  UNIT_CREATED: { label: 'Thêm', tone: 'create' },
+  UNIT_UPDATED: { label: 'Sửa', tone: 'update' },
+  UNIT_LOCKED: { label: 'Khóa', tone: 'delete' },
+  UNIT_UNLOCKED: { label: 'Mở khóa', tone: 'create' },
+  UNIT_DELETED: { label: 'Xóa', tone: 'delete' },
+  COLOR_CREATED: { label: 'Thêm', tone: 'create' },
+  COLOR_UPDATED: { label: 'Sửa', tone: 'update' },
+  COLOR_LOCKED: { label: 'Khóa', tone: 'delete' },
+  COLOR_UNLOCKED: { label: 'Mở khóa', tone: 'create' },
+  COLOR_DELETED: { label: 'Xóa', tone: 'delete' },
+  FEATURED_PRODUCT_ADDED: { label: 'Thêm', tone: 'create' },
+  FEATURED_PRODUCT_UPDATED: { label: 'Sửa', tone: 'update' },
+  FEATURED_PRODUCT_DELETED: { label: 'Xóa', tone: 'delete' },
+  ORDER_PRICE_CALCULATED: { label: 'Tính giá', tone: 'update' },
+  ORDER_CONFIRMED: { label: 'Xác nhận', tone: 'update' },
+  ORDER_STATUS_UPDATED: { label: 'Sửa', tone: 'update' },
+  ORDER_CANCELLED_BY_STAFF: { label: 'Hủy', tone: 'delete' },
+  ORDER_CANCEL_UNDONE_BY_STAFF: { label: 'Khôi phục', tone: 'create' },
+  DEBT_CREATED: { label: 'Thêm', tone: 'create' },
+  DEBT_PAYMENT_RECORDED: { label: 'Thu tiền', tone: 'update' }
+};
+
+/**
  * Gom toàn bộ Enum Maps theo nhóm nghiệp vụ
  */
 const ENUM_GROUP_MAPS = {
@@ -517,6 +638,9 @@ const ENUM_GROUP_MAPS = {
   settingDataType: SETTING_DATA_TYPE_MAP,
   paymentMethod: PAYMENT_METHOD_MAP,
   deliveryMethod: DELIVERY_METHOD_MAP,
+  auditEntityType: AUDIT_ENTITY_TYPE_MAP,
+  auditStatus: AUDIT_STATUS_MAP,
+  auditRole: AUDIT_ROLE_MAP,
   general: GENERAL_STATUS_MAP
 };
 
@@ -607,6 +731,33 @@ export function translatePaymentMethod(method) {
 
 export function translateDeliveryMethod(method) {
   return translateEnum(method, 'deliveryMethod');
+}
+
+export function translateAuditEntityType(entityType) {
+  return translateEnum(entityType, 'auditEntityType');
+}
+
+export function translateAuditStatus(status) {
+  return translateEnum(status, 'auditStatus');
+}
+
+export function translateAuditRole(role) {
+  return translateEnum(role, 'auditRole');
+}
+
+export function getAuditActionMeta(action) {
+  if (!action) return { label: '-', tone: 'update' };
+  const key = String(action).trim().toUpperCase();
+  if (Object.prototype.hasOwnProperty.call(AUDIT_ACTION_META, key)) {
+    return AUDIT_ACTION_META[key];
+  }
+  if (key.includes('DELETE') || key.includes('LOCK') || key.includes('CANCEL') || key.includes('BLOCK') || key.includes('REUSE')) {
+    return { label: 'Xóa / Hạn chế', tone: 'delete' };
+  }
+  if (key.includes('CREATE') || key.includes('ADD') || key.includes('REGISTER') || key.includes('UNLOCK')) {
+    return { label: 'Thêm', tone: 'create' };
+  }
+  return { label: 'Sửa', tone: 'update' };
 }
 
 /**

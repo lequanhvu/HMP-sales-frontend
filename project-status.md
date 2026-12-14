@@ -1,6 +1,6 @@
 # Project Status — Sales Website Frontend
 
-> Last updated: 2026-12-11 | By: @antigravity | Session: #38
+> Last updated: 2026-12-14 | By: @antigravity | Session: #39
 >
 > AI: update this file at the end of every session when asked.
 > Follow this exact format. Preserve full milestone checklists and project specifications.
@@ -8,6 +8,16 @@
 ---
 
 ## Completed
+- ✅ **Xây Dựng Giao Diện Nhật Ký Hệ Thống Admin (`system-logs.html` & `system-log-detail.html`) (Session #39 - Completed)**:
+  - **API, Định dạng & Dịch thuật**:
+    - Tạo [`js/api/admin-system-log.api.js`](file:///d:/HMP/sales-frontend/js/api/admin-system-log.api.js) kết nối `GET /api/v1/admin/system-logs` và `GET /api/v1/admin/system-logs/{logId}`.
+    - Bổ sung `formatDatePartsWithSeconds` vào [`js/utils/format.js`](file:///d:/HMP/sales-frontend/js/utils/format.js); bổ sung domain `audit`, `AUDIT_ENTITY_TYPE_MAP`, `AUDIT_STATUS_MAP`, `AUDIT_ACTION_META` vào [`js/utils/i18n.js`](file:///d:/HMP/sales-frontend/js/utils/i18n.js).
+    - Cập nhật liên kết `"Nhật ký"` trên [`admin/header.html`](file:///d:/HMP/sales-frontend/pages/components/admin/header.html) và [`component-loader.js`](file:///d:/HMP/sales-frontend/js/components/component-loader.js).
+  - **Màn hình Summary ([`pages/admin/system-logs.html`](file:///d:/HMP/sales-frontend/pages/admin/system-logs.html), [`admin-system-logs.css`](file:///d:/HMP/sales-frontend/assets/css/pages/admin-system-logs.css), [`admin-system-logs.js`](file:///d:/HMP/sales-frontend/js/pages/admin-system-logs.js))**:
+    - Bộ lọc khoảng ngày, loại hành động, người thực hiện, loại đối tượng, tìm kiếm nội dung (debounce 300ms) và nút Làm mới.
+    - Bảng 9 cột dùng `<template>` + `.textContent`, badge phân màu hành động/kết quả, gắn link điều hướng nhanh tới đối tượng và phân trang chuẩn `pagination.js`.
+  - **Màn hình Detail ([`pages/admin/system-log-detail.html`](file:///d:/HMP/sales-frontend/pages/admin/system-log-detail.html), [`admin-system-log-detail.js`](file:///d:/HMP/sales-frontend/js/pages/admin-system-log-detail.js))**:
+    - Thẻ *Thông tin chung* + thẻ *Chi tiết sự kiện & Dữ liệu thay đổi* (`endpoint`, `ipAddress`, `deviceInfo`, `userAgent` thu gọn/mở rộng), bảng đối chiếu Data Diff mặc định (`Trường dữ liệu` | `Giá trị cũ` | `Giá trị mới`), khối JSON gốc thu gọn và hỗ trợ *In biên bản* (`@media print`).
 - ✅ **Xây Dựng Phân Hệ Quản Lý Đơn Hàng & Quản Lý Công Nợ Khách Hàng (Session #38 - Completed)**:
   - **Quản lý Đơn hàng dùng chung Admin & Manager ([`pages/admin/orders.html`](file:///d:/HMP/sales-frontend/pages/admin/orders.html), [`pages/manager/orders.html`](file:///d:/HMP/sales-frontend/pages/manager/orders.html), [`order-detail.html`](file:///d:/HMP/sales-frontend/pages/admin/order-detail.html))**:
     - Đồng bộ liên kết `"Đơn hàng"` và `"Công nợ"` trên [`admin/header.html`](file:///d:/HMP/sales-frontend/pages/components/admin/header.html), [`manager/header.html`](file:///d:/HMP/sales-frontend/pages/components/manager/header.html) và [`component-loader.js`](file:///d:/HMP/sales-frontend/js/components/component-loader.js).
