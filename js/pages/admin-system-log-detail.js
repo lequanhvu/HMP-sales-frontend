@@ -114,6 +114,7 @@ function resolveEntityHref(entityType, entityId) {
   if (type === 'ORDER' && entityId) return `./order-detail.html?id=${encodeURIComponent(entityId)}`;
   if (type === 'PRODUCT' && entityId) return `./product-detail.html?id=${encodeURIComponent(entityId)}`;
   if (type === 'USER' && entityId) return `./user-detail.html?id=${encodeURIComponent(entityId)}`;
+  if (type === 'DEBT' && entityId) return `./debt-detail.html?id=${encodeURIComponent(entityId)}`;
   if (type === 'DEBT') return './debts.html';
   return null;
 }

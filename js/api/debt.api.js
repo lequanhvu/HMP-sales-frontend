@@ -63,6 +63,16 @@ export const debtApi = {
   },
 
   /**
+   * Chỉnh sửa thông tin công nợ (nợ gốc) (Admin / Manager)
+   * @param {number|string} debtId
+   * @param {Object} payload - { originalAmount, note }
+   * @returns {Promise<Object>}
+   */
+  updateDebt(debtId, payload) {
+    return client.patch(`/manager/debts/${debtId}`, payload);
+  },
+
+  /**
    * Khách hàng xem danh sách công nợ của chính mình (chỉ đọc)
    * @param {Object} params - { orderId, isCompleted, updatedFrom, updatedTo, page, size }
    * @returns {Promise<Object>}

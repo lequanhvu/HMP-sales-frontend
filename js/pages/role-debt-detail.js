@@ -39,6 +39,11 @@ function bindEvents() {
   document.getElementById('payment-modal-close')?.addEventListener('click', () => toggleModal('record-payment-modal', false));
   document.getElementById('payment-modal-cancel')?.addEventListener('click', () => toggleModal('record-payment-modal', false));
   document.getElementById('record-payment-form')?.addEventListener('submit', handleRecordPaymentSubmit);
+
+  document.getElementById('btn-open-edit-debt')?.addEventListener('click', openEditDebtModal);
+  document.getElementById('edit-debt-modal-close')?.addEventListener('click', () => toggleModal('edit-debt-modal', false));
+  document.getElementById('edit-debt-modal-cancel')?.addEventListener('click', () => toggleModal('edit-debt-modal', false));
+  document.getElementById('edit-debt-form')?.addEventListener('submit', handleEditDebtSubmit);
 }
 
 async function loadDebtAndOrder() {
@@ -201,6 +206,35 @@ async function handleRecordPaymentSubmit(e) {
     toast.success('Ghi nhận thanh toán công nợ thành công.');
   } catch (err) {
     toast.error(err.message || 'Không thể ghi nhận thanh toán.');
+  }
+}
+
+function openEditDebtModal() {
+  if (!currentDebt) return;
+  const amountInput = document.getElementById('ed-original-amount');
+  const noteInput = document.getElementById('ed-note');
+  if (amountInput) {
+    amountInput.value = currentDebt.originalAmount || '';
+    amountInput.min = Math.max(1, currentDebt.paidAmount || 0);
+  }
+  if (noteInput) noteInput.value = '';
+  toggleModal('edit-debt-modal', true);
+}
+
+async function handleEditDebtSubmit(e) {
+  e.preventDefault();
+  if (!currentDebt) return;
+
+  const originalAmount = Number(document.getElementById('ed-original-amount')?.value);
+  const note = document.getElementById('ed-note')?.value?.trim() || null;
+
+  try {
+    currentDebt = await debtApi.updateDebt(currentDebt.debtId, { originalAmount, note });
+    toggleModal('edit-debt-modal', false);
+    renderDebtInfo(currentDebt);
+    toast.success('Cập nhật công nợ thành công.');
+  } catch (err) {
+    toast.error(err.message || 'Không thể cập nhật công nợ.');
   }
 }
 

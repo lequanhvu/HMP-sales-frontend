@@ -178,7 +178,37 @@ const AUDIT_FIELDS = {
   phone: 'Số điện thoại',
   key: 'Khóa cấu hình',
   value: 'Giá trị cấu hình',
-  note: 'Ghi chú'
+  note: 'Ghi chú',
+  originalAmount: 'Tổng nợ gốc',
+  paidAmount: 'Đã thanh toán',
+  remainingAmount: 'Còn lại',
+  isCompleted: 'Đã tất toán',
+  lastPaymentAmount: 'Số tiền thanh toán',
+  paymentMethod: 'Phương thức thanh toán',
+  imageEvidence: 'Ảnh chứng từ',
+  noteForDiscount: 'Ghi chú giảm giá',
+  subtotalAmount: 'Tổng tạm tính',
+  reason: 'Lý do',
+  primaryImageUrl: 'Ảnh đại diện',
+  secondaryImageUrls: 'Danh sách ảnh phụ',
+  variantsCount: 'Số lượng biến thể',
+  variants: 'Danh sách biến thể',
+  imageUrls: 'Danh sách ảnh',
+  colors: 'Màu sắc',
+  prices: 'Bảng giá',
+  width: 'Khổ rộng',
+  thickness: 'Độ dày',
+  typeValue: 'Loại sóng',
+  variantCode: 'Mã biến thể',
+  products: 'Sản phẩm',
+  children: 'Danh mục con',
+  addressLine: 'Địa chỉ chi tiết',
+  province: 'Tỉnh/Thành phố',
+  district: 'Quận/Huyện',
+  ward: 'Phường/Xã',
+  latitude: 'Vĩ độ',
+  longitude: 'Kinh độ',
+  isDefault: 'Mặc định'
 };
 
 /**
@@ -534,6 +564,7 @@ export const AUDIT_ENTITY_TYPE_MAP = {
   FEATURED_PRODUCT: 'Sản phẩm nổi bật',
   DEBT: 'Công nợ',
   USER: 'Người dùng',
+  ADDRESS: 'Địa chỉ',
   ROLE: 'Vai trò & Quyền',
   SYSTEM_SETTING: 'Cấu hình hệ thống',
   REFRESH_TOKEN_FAMILY: 'Phiên đăng nhập'
@@ -572,7 +603,11 @@ export const AUDIT_ACTION_META = {
   USER_SOFT_DELETED: { label: 'Xóa', tone: 'delete' },
   MANAGER_CREATED: { label: 'Thêm', tone: 'create' },
   ROLE_PERMISSIONS_UPDATED: { label: 'Sửa quyền', tone: 'update' },
+  USER_PROFILE_UPDATED: { label: 'Sửa hồ sơ', tone: 'update' },
   USER_PHONE_CHANGED: { label: 'Đổi SĐT', tone: 'update' },
+  ADDRESS_CREATED: { label: 'Thêm địa chỉ', tone: 'create' },
+  ADDRESS_UPDATED: { label: 'Sửa địa chỉ', tone: 'update' },
+  ADDRESS_DELETED: { label: 'Xóa địa chỉ', tone: 'delete' },
   SYSTEM_SETTING_UPDATED: { label: 'Sửa', tone: 'update' },
   CATEGORY_CREATED: { label: 'Thêm', tone: 'create' },
   CATEGORY_UPDATED: { label: 'Sửa', tone: 'update' },
@@ -615,7 +650,8 @@ export const AUDIT_ACTION_META = {
   ORDER_CANCELLED_BY_STAFF: { label: 'Hủy', tone: 'delete' },
   ORDER_CANCEL_UNDONE_BY_STAFF: { label: 'Khôi phục', tone: 'create' },
   DEBT_CREATED: { label: 'Thêm', tone: 'create' },
-  DEBT_PAYMENT_RECORDED: { label: 'Thu tiền', tone: 'update' }
+  DEBT_PAYMENT_RECORDED: { label: 'Thu tiền', tone: 'update' },
+  DEBT_UPDATED: { label: 'Sửa công nợ', tone: 'update' }
 };
 
 /**
