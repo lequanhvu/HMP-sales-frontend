@@ -651,6 +651,7 @@ export const AUDIT_ACTION_META = {
   ORDER_CANCEL_UNDONE_BY_STAFF: { label: 'Khôi phục', tone: 'create' },
   DEBT_CREATED: { label: 'Thêm', tone: 'create' },
   DEBT_PAYMENT_RECORDED: { label: 'Thu tiền', tone: 'update' },
+  DEBT_PAYMENT_UPDATED: { label: 'Sửa thanh toán', tone: 'update' },
   DEBT_UPDATED: { label: 'Sửa công nợ', tone: 'update' }
 };
 

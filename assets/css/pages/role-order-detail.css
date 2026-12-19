@@ -416,6 +416,7 @@
 
 .od-payment-item__amount { font-weight: 700; color: #059669; }
 .od-payment-item__meta { font-size: 0.8rem; color: #64748b; }
+.od-payment-item__actions { display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; }
 .od-payment-item__proof { font-size: 0.8rem; font-weight: 600; color: #1351b4; text-decoration: underline; }
 
 /* Thông tin giao nhận & Lịch sử */

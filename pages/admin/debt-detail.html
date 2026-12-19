@@ -102,7 +102,6 @@
                 <span>Còn lại: <strong id="dd-debt-remaining" class="od-debt-metric__value--remaining">0 ₫</strong></span>
               </div>
               <div>
-                <button type="button" id="btn-open-edit-debt" class="btn od-btn-light">Chỉnh sửa công nợ</button>
                 <button type="button" id="btn-open-record-payment" class="btn od-btn-light hidden">+ Ghi nhận thanh toán</button>
               </div>
             </div>
@@ -165,7 +164,10 @@
         <div class="od-payment-item__amount">+ 0 ₫</div>
         <div class="od-payment-item__meta">-</div>
       </div>
-      <a href="#" target="_blank" rel="noopener noreferrer" class="od-payment-item__proof hidden">Xem ảnh chứng từ</a>
+      <div class="od-payment-item__actions">
+        <a href="#" target="_blank" rel="noopener noreferrer" class="od-payment-item__proof hidden">Xem ảnh chứng từ</a>
+        <button type="button" class="btn od-btn-light od-payment-item__edit">Chỉnh sửa thanh toán</button>
+      </div>
     </div>
   </template>
 
@@ -205,25 +207,36 @@
     </div>
   </div>
 
-  <div id="edit-debt-modal" class="od-modal-overlay">
+  <div id="edit-payment-modal" class="od-modal-overlay">
     <div class="od-modal-dialog">
       <div class="od-modal-header">
-        <h3 class="od-modal-title">Chỉnh sửa công nợ</h3>
-        <button type="button" id="edit-debt-modal-close" class="od-modal-close">&times;</button>
+        <h3 class="od-modal-title">Chỉnh sửa thanh toán công nợ</h3>
+        <button type="button" id="edit-payment-modal-close" class="od-modal-close">&times;</button>
       </div>
-      <form id="edit-debt-form">
+      <form id="edit-payment-form">
         <div class="od-modal-body">
           <div>
-            <label for="ed-original-amount" class="od-form-label">Tổng số tiền nợ gốc (VNĐ)</label>
-            <input type="number" id="ed-original-amount" class="od-form-control" min="1" required>
+            <label for="ep-amount" class="od-form-label">Số tiền thanh toán (VNĐ)</label>
+            <input type="number" id="ep-amount" class="od-form-control" min="1" required>
           </div>
           <div>
-            <label for="ed-note" class="od-form-label">Lý do điều chỉnh (tùy chọn)</label>
-            <input type="text" id="ed-note" class="od-form-control" maxlength="500" placeholder="Nhập lý do điều chỉnh công nợ...">
+            <label for="ep-payment-method" class="od-form-label">Phương thức thanh toán</label>
+            <select id="ep-payment-method" class="od-form-control" required>
+              <option value="BANK_TRANSFER">Chuyển khoản</option>
+              <option value="CASH">Tiền mặt</option>
+            </select>
+          </div>
+          <div>
+            <label for="ep-note" class="od-form-label">Ghi chú</label>
+            <input type="text" id="ep-note" class="od-form-control" maxlength="255" placeholder="Nhập ghi chú thanh toán...">
+          </div>
+          <div>
+            <label for="ep-image" class="od-form-label">Ảnh chứng từ mới (tùy chọn)</label>
+            <input type="file" id="ep-image" class="od-form-control" accept="image/*">
           </div>
         </div>
         <div class="od-modal-footer">
-          <button type="button" id="edit-debt-modal-cancel" class="btn btn--outline">Hủy</button>
+          <button type="button" id="edit-payment-modal-cancel" class="btn btn--outline">Hủy</button>
           <button type="submit" class="btn btn--primary">Lưu thay đổi</button>
         </div>
       </form>

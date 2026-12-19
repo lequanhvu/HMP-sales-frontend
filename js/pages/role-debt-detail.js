@@ -17,6 +17,7 @@ import {
 
 let currentDebtId = null;
 let currentDebt = null;
+let editingPayment = null;
 
 document.addEventListener('DOMContentLoaded', async () => {
   await initCommonLayout();
@@ -40,10 +41,9 @@ function bindEvents() {
   document.getElementById('payment-modal-cancel')?.addEventListener('click', () => toggleModal('record-payment-modal', false));
   document.getElementById('record-payment-form')?.addEventListener('submit', handleRecordPaymentSubmit);
 
-  document.getElementById('btn-open-edit-debt')?.addEventListener('click', openEditDebtModal);
-  document.getElementById('edit-debt-modal-close')?.addEventListener('click', () => toggleModal('edit-debt-modal', false));
-  document.getElementById('edit-debt-modal-cancel')?.addEventListener('click', () => toggleModal('edit-debt-modal', false));
-  document.getElementById('edit-debt-form')?.addEventListener('submit', handleEditDebtSubmit);
+  document.getElementById('edit-payment-modal-close')?.addEventListener('click', () => toggleModal('edit-payment-modal', false));
+  document.getElementById('edit-payment-modal-cancel')?.addEventListener('click', () => toggleModal('edit-payment-modal', false));
+  document.getElementById('edit-payment-form')?.addEventListener('submit', handleEditPaymentSubmit);
 }
 
 async function loadDebtAndOrder() {
@@ -105,6 +105,7 @@ function renderDebtInfo(debt) {
     } else {
       proofLink.classList.add('hidden');
     }
+    clone.querySelector('.od-payment-item__edit')?.addEventListener('click', () => openEditPaymentModal(pm));
     fragment.appendChild(clone);
   });
   listEl.replaceChildren(fragment);
@@ -209,32 +210,41 @@ async function handleRecordPaymentSubmit(e) {
   }
 }
 
-function openEditDebtModal() {
-  if (!currentDebt) return;
-  const amountInput = document.getElementById('ed-original-amount');
-  const noteInput = document.getElementById('ed-note');
+function openEditPaymentModal(payment) {
+  if (!currentDebt || !payment) return;
+  editingPayment = payment;
+
+  const maxAllowed = (currentDebt.remainingAmount || 0) + (payment.amount || 0);
+  const amountInput = document.getElementById('ep-amount');
   if (amountInput) {
-    amountInput.value = currentDebt.originalAmount || '';
-    amountInput.min = Math.max(1, currentDebt.paidAmount || 0);
+    amountInput.value = payment.amount || '';
+    amountInput.max = maxAllowed > 0 ? maxAllowed : '';
   }
-  if (noteInput) noteInput.value = '';
-  toggleModal('edit-debt-modal', true);
+  document.getElementById('ep-payment-method').value = payment.paymentMethod || 'BANK_TRANSFER';
+  document.getElementById('ep-note').value = payment.note || '';
+  document.getElementById('ep-image').value = '';
+  toggleModal('edit-payment-modal', true);
 }
 
-async function handleEditDebtSubmit(e) {
+async function handleEditPaymentSubmit(e) {
   e.preventDefault();
-  if (!currentDebt) return;
+  if (!currentDebt || !editingPayment) return;
 
-  const originalAmount = Number(document.getElementById('ed-original-amount')?.value);
-  const note = document.getElementById('ed-note')?.value?.trim() || null;
+  const formData = new FormData();
+  formData.append('amount', document.getElementById('ep-amount').value);
+  formData.append('paymentMethod', document.getElementById('ep-payment-method').value);
+  formData.append('note', document.getElementById('ep-note').value.trim());
+  const file = document.getElementById('ep-image').files?.[0];
+  if (file) formData.append('image', file);
 
   try {
-    currentDebt = await debtApi.updateDebt(currentDebt.debtId, { originalAmount, note });
-    toggleModal('edit-debt-modal', false);
+    currentDebt = await debtApi.updateDebtPayment(currentDebt.debtId, editingPayment.paymentId, formData);
+    editingPayment = null;
+    toggleModal('edit-payment-modal', false);
     renderDebtInfo(currentDebt);
-    toast.success('Cập nhật công nợ thành công.');
+    toast.success('Cập nhật giao dịch thanh toán thành công.');
   } catch (err) {
-    toast.error(err.message || 'Không thể cập nhật công nợ.');
+    toast.error(err.message || 'Không thể cập nhật giao dịch thanh toán.');
   }
 }
 

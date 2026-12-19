@@ -25,6 +25,7 @@ const NEXT_STATUS_MAP = {
 let currentOrderId = null;
 let currentOrder = null;
 let currentDebt = null;
+let editingPayment = null;
 let pendingModalMode = null;
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -62,6 +63,10 @@ function bindEvents() {
   document.getElementById('payment-modal-close')?.addEventListener('click', () => toggleModal('record-payment-modal', false));
   document.getElementById('payment-modal-cancel')?.addEventListener('click', () => toggleModal('record-payment-modal', false));
   document.getElementById('record-payment-form')?.addEventListener('submit', handleRecordPaymentSubmit);
+
+  document.getElementById('edit-payment-modal-close')?.addEventListener('click', () => toggleModal('edit-payment-modal', false));
+  document.getElementById('edit-payment-modal-cancel')?.addEventListener('click', () => toggleModal('edit-payment-modal', false));
+  document.getElementById('edit-payment-form')?.addEventListener('submit', handleEditPaymentSubmit);
 }
 
 async function loadOrderAndDebt() {
@@ -369,6 +374,7 @@ function renderDebtSection(debt) {
     } else {
       proofLink.classList.add('hidden');
     }
+    clone.querySelector('.od-payment-item__edit')?.addEventListener('click', () => openEditPaymentModal(pm));
     fragment.appendChild(clone);
   });
   listEl.replaceChildren(fragment);
@@ -440,6 +446,44 @@ async function handleRecordPaymentSubmit(e) {
     toast.success('Ghi nhận thanh toán công nợ thành công.');
   } catch (err) {
     toast.error(err.message || 'Không thể ghi nhận thanh toán.');
+  }
+}
+
+function openEditPaymentModal(payment) {
+  if (!currentDebt || !payment) return;
+  editingPayment = payment;
+
+  const maxAllowed = (currentDebt.remainingAmount || 0) + (payment.amount || 0);
+  const amountInput = document.getElementById('ep-amount');
+  if (amountInput) {
+    amountInput.value = payment.amount || '';
+    amountInput.max = maxAllowed > 0 ? maxAllowed : '';
+  }
+  document.getElementById('ep-payment-method').value = payment.paymentMethod || 'BANK_TRANSFER';
+  document.getElementById('ep-note').value = payment.note || '';
+  document.getElementById('ep-image').value = '';
+  toggleModal('edit-payment-modal', true);
+}
+
+async function handleEditPaymentSubmit(e) {
+  e.preventDefault();
+  if (!currentDebt || !editingPayment) return;
+
+  const formData = new FormData();
+  formData.append('amount', document.getElementById('ep-amount').value);
+  formData.append('paymentMethod', document.getElementById('ep-payment-method').value);
+  formData.append('note', document.getElementById('ep-note').value.trim());
+  const file = document.getElementById('ep-image').files?.[0];
+  if (file) formData.append('image', file);
+
+  try {
+    currentDebt = await debtApi.updateDebtPayment(currentDebt.debtId, editingPayment.paymentId, formData);
+    editingPayment = null;
+    toggleModal('edit-payment-modal', false);
+    renderDebtSection(currentDebt);
+    toast.success('Cập nhật giao dịch thanh toán thành công.');
+  } catch (err) {
+    toast.error(err.message || 'Không thể cập nhật giao dịch thanh toán.');
   }
 }
 
