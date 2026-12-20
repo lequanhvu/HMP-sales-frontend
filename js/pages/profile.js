@@ -25,6 +25,7 @@ let modalCoordinates = { lat: null, lng: null };
 let otpPhoneTarget = '';
 let otpCountdownTimer = null;
 let otpSecondsLeft = 60;
+let isOtpRequired = true;
 
 // Trạng thái danh mục địa giới
 let isProvincesLoaded = false;
@@ -208,7 +209,7 @@ function initOtpModalEvents() {
   const countdownEl = document.getElementById('otp-countdown');
   const targetPhoneEl = document.getElementById('otp-target-phone');
 
-  function openOtpModal() {
+  async function openOtpModal() {
     if (!modalOverlay) return;
     // Reset modal
     if (step1Form) step1Form.classList.remove('hidden');
@@ -219,6 +220,18 @@ function initOtpModalEvents() {
     }
     if (inputOtpCode) inputOtpCode.value = '';
     clearInterval(otpCountdownTimer);
+
+    try {
+      const cfg = await userApi.getOtpConfig();
+      isOtpRequired = cfg?.otpRequired !== false;
+    } catch {
+      isOtpRequired = true;
+    }
+
+    if (btnSendOtp) {
+      btnSendOtp.textContent = isOtpRequired ? 'Gửi Mã Xác Thực OTP' : 'Lưu số điện thoại';
+    }
+
     modalOverlay.classList.add('modal-overlay--open');
   }
 
@@ -250,7 +263,18 @@ function initOtpModalEvents() {
       try {
         if (btnSendOtp) {
           btnSendOtp.disabled = true;
-          btnSendOtp.textContent = 'Đang gửi mã...';
+          btnSendOtp.textContent = isOtpRequired ? 'Đang gửi mã...' : 'Đang lưu...';
+        }
+
+        if (!isOtpRequired) {
+          const updatedProfile = await userApi.updateProfile({ phone: phoneVal });
+          if (updatedProfile) {
+            currentProfile = updatedProfile;
+            renderProfileUI(currentProfile);
+          }
+          closeOtpModal();
+          toast.success('Cập nhật số điện thoại thành công.');
+          return;
         }
 
         await userApi.requestPhoneOtp(phoneVal);
@@ -270,12 +294,12 @@ function initOtpModalEvents() {
         startOtpCountdown();
         toast.info(`Mã OTP đã được gửi đến số điện thoại ${phoneVal}.`);
       } catch (err) {
-        console.error('[Profile] Lỗi gửi OTP:', err);
-        toast.error(err.message || 'Không thể gửi mã OTP. Vui lòng thử lại sau.');
+        console.error('[Profile] Lỗi xử lý số điện thoại:', err);
+        toast.error(err.message || 'Không thể xử lý yêu cầu. Vui lòng thử lại sau.');
       } finally {
         if (btnSendOtp) {
           btnSendOtp.disabled = false;
-          btnSendOtp.textContent = 'Gửi Mã Xác Thực OTP';
+          btnSendOtp.textContent = isOtpRequired ? 'Gửi Mã Xác Thực OTP' : 'Lưu số điện thoại';
         }
       }
     });

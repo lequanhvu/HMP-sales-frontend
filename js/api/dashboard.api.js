@@ -54,6 +54,22 @@ export const dashboardApi = {
   },
 
   /**
+   * Lấy tổng số lượng khách hàng & quản lý dành cho Manager (GET /api/v1/manager/users?size=1)
+   */
+  async getManagerUsersTotal() {
+    try {
+      const res = await client.get('/manager/users', { page: 0, size: 1 });
+      const total = res?.meta?.totalElements ?? res?.totalElements;
+      if (typeof total === 'number') {
+        return total;
+      }
+      return 0;
+    } catch {
+      return 0;
+    }
+  },
+
+  /**
    * Lấy số lượng đơn hàng theo trạng thái (PENDING, PROCESSING, COMPLETED, CANCELLED)
    * GET /api/v1/manager/orders?status={status}&size=1
    */

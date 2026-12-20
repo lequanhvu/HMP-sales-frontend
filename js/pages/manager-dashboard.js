@@ -1,5 +1,6 @@
 /**
  * manager-dashboard.js — Điều khiển logic hiển thị trang Tổng quan Quản lý (HMP)
+ * Đồng bộ bố cục và chỉ số tổng quan với trang Admin Dashboard.
  */
 
 import { initCommonLayout } from '../components/component-loader.js';
@@ -8,13 +9,12 @@ import { dashboardApi } from '../api/dashboard.api.js';
 import { toast } from '../components/toast.js';
 
 async function setupDashboard() {
-  // Nạp đồng bộ Header Quản lý và Footer chung
   await initCommonLayout();
 
   try {
     const isAuthorized = await requireManagerAuth();
     if (!isAuthorized) return;
-    await loadManagerMetrics();
+    await loadDashboardMetrics();
   } catch (err) {
     console.warn('[ManagerDashboard] Lỗi khi nạp quyền/thống kê:', err);
   }
@@ -27,57 +27,30 @@ if (document.readyState === 'loading') {
 }
 
 /**
- * Nạp các chỉ số trạng thái đơn hàng & danh sách đơn hàng mới nhất từ Backend
+ * Nạp các chỉ số thống kê từ Backend và cập nhật giao diện
  */
-async function loadManagerMetrics() {
-  const pendingCountEl = document.getElementById('metric-pending-count');
-  const processingCountEl = document.getElementById('metric-processing-count');
-  const completedCountEl = document.getElementById('metric-completed-count');
-  const ordersContainer = document.getElementById('latest-orders-container');
+async function loadDashboardMetrics() {
+  const productsCountEl = document.getElementById('metric-products-count');
+  const ordersCountEl = document.getElementById('metric-orders-count');
+  const usersCountEl = document.getElementById('metric-users-count');
+  const donutTotalEl = document.getElementById('donut-total-number');
 
   try {
-    const [pendingCount, processingCount, completedCount, latestOrders] = await Promise.all([
-      dashboardApi.getOrdersCountByStatus('PENDING'),
-      dashboardApi.getOrdersCountByStatus('PROCESSING'),
-      dashboardApi.getOrdersCountByStatus('COMPLETED'),
-      dashboardApi.getLatestOrders(4)
+    const [productsCount, ordersCount, usersCount] = await Promise.all([
+      dashboardApi.getProductsTotal(),
+      dashboardApi.getOrdersTotal(),
+      dashboardApi.getManagerUsersTotal()
     ]);
 
-    if (pendingCount !== null && pendingCountEl) {
-      pendingCountEl.textContent = formatNumber(pendingCount);
+    if (productsCountEl) productsCountEl.textContent = formatNumber(productsCount);
+    if (ordersCountEl) {
+      ordersCountEl.textContent = formatNumber(ordersCount);
+      if (donutTotalEl) donutTotalEl.textContent = formatNumber(ordersCount);
     }
-    if (processingCount !== null && processingCountEl) {
-      processingCountEl.textContent = formatNumber(processingCount);
-    }
-    if (completedCount !== null && completedCountEl) {
-      completedCountEl.textContent = formatNumber(completedCount);
-    }
-
-    if (ordersContainer && Array.isArray(latestOrders) && latestOrders.length > 0) {
-      ordersContainer.replaceChildren();
-      latestOrders.forEach(order => {
-        const row = document.createElement('div');
-        row.className = 'manager-order-row';
-
-        const codeDiv = document.createElement('div');
-        codeDiv.className = 'manager-order-code';
-        const codeSpan = document.createElement('span');
-        codeSpan.className = 'manager-order-hash';
-        codeSpan.textContent = '#' + (order.orderCode || `DH${order.orderId || ''}`);
-        codeDiv.appendChild(codeSpan);
-
-        const dateDiv = document.createElement('div');
-        dateDiv.className = 'manager-order-date';
-        dateDiv.textContent = formatDate(order.createdAt);
-
-        row.appendChild(codeDiv);
-        row.appendChild(dateDiv);
-        ordersContainer.appendChild(row);
-      });
-    }
+    if (usersCountEl) usersCountEl.textContent = formatNumber(usersCount);
   } catch (err) {
     console.warn('[ManagerDashboard] Không thể tải dữ liệu chỉ số thống kê động:', err);
-    toast.info('Đang hiển thị dữ liệu chỉ số điều hành mặc định.');
+    toast.info('Đang hiển thị dữ liệu chỉ số tổng quan mặc định.');
   }
 }
 
@@ -87,21 +60,4 @@ async function loadManagerMetrics() {
 function formatNumber(num) {
   if (num === null || num === undefined || isNaN(num)) return '0';
   return Number(num).toLocaleString('vi-VN');
-}
-
-/**
- * Định dạng ngày theo định dạng DD/MM/YYYY
- */
-function formatDate(dateStr) {
-  if (!dateStr) return '19/11/2026';
-  try {
-    const d = new Date(dateStr);
-    if (isNaN(d.getTime())) return dateStr;
-    const day = String(d.getDate()).padStart(2, '0');
-    const month = String(d.getMonth() + 1).padStart(2, '0');
-    const year = d.getFullYear();
-    return `${day}/${month}/${year}`;
-  } catch {
-    return '19/11/2026';
-  }
 }

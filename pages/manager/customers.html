@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Quản lý danh sách khách hàng và nhân sự — Quản lý HMP">
+  <title>Quản Lý Khách Hàng — Quản lý HMP</title>
+
+  <!-- CSS Lớp Nền tảng (Base) -->
+  <link rel="stylesheet" href="../../assets/css/base/variables.css">
+  <link rel="stylesheet" href="../../assets/css/base/reset.css">
+  <link rel="stylesheet" href="../../assets/css/base/global.css">
+
+  <!-- CSS Thành phần Dùng chung (Components) -->
+  <link rel="stylesheet" href="../../assets/css/components/button.css">
+  <link rel="stylesheet" href="../../assets/css/components/header.css?v=20261206_02">
+  <link rel="stylesheet" href="../../assets/css/components/footer.css">
+  <link rel="stylesheet" href="../../assets/css/components/pagination.css">
+  <link rel="stylesheet" href="../../assets/css/components/breadcrumb.css">
+  <link rel="stylesheet" href="../../assets/css/components/toast.css">
+  <link rel="stylesheet" href="../../assets/css/components/confirm-modal.css">
+
+  <!-- CSS Trang Quản lý Người dùng -->
+  <link rel="stylesheet" href="../../assets/css/pages/role-products.css">
+  <link rel="stylesheet" href="../../assets/css/pages/admin-users.css">
+</head>
+<body>
+
+  <!-- ==================== HEADER QUẢN LÝ ==================== -->
+  <div id="site-header" data-component="header" data-role="manager"></div>
+
+  <!-- ==================== NỘI DUNG CHÍNH ==================== -->
+  <main class="admin-users-page">
+    <div class="container admin-users-container">
+
+      <!-- Breadcrumb -->
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="./dashboard.html" class="breadcrumb__link">Quản lý</a>
+        <span class="breadcrumb__separator">/</span>
+        <span class="breadcrumb__current">Khách hàng</span>
+      </nav>
+
+      <!-- 1. BANNER XANH QUẢN LÝ KHÁCH HÀNG -->
+      <section class="users-banner">
+        <div class="users-banner__left">
+          <div class="users-banner__icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+          </div>
+          <div>
+            <h1 class="users-banner__title">Quản lý khách hàng</h1>
+            <p class="users-banner__subtitle">Xem thông tin, khóa và mở khóa tài khoản khách hàng &amp; quản lý</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 3 THẺ THỐNG KÊ -->
+      <section class="users-stats-grid">
+        <div class="users-stat-card">
+          <div class="users-stat-card__left">
+            <div class="users-stat-card__icon users-stat-card__icon--blue">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+            </div>
+            <div>
+              <span id="stat-total-users" class="users-stat-card__number">0</span>
+              <span class="users-stat-card__label">Tổng người dùng</span>
+            </div>
+          </div>
+          <svg class="users-stat-card__spark" viewBox="0 0 90 36" fill="none">
+            <path d="M2 30 C18 28, 25 14, 42 18 C58 22, 68 6, 88 12" stroke="#3b82f6" stroke-width="2" fill="none"></path>
+          </svg>
+        </div>
+
+        <div class="users-stat-card">
+          <div class="users-stat-card__left">
+            <div class="users-stat-card__icon users-stat-card__icon--green">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="8.5" cy="7" r="4"></circle>
+                <polyline points="17 11 19 13 23 9"></polyline>
+              </svg>
+            </div>
+            <div>
+              <span id="stat-active-users" class="users-stat-card__number">0</span>
+              <span class="users-stat-card__label">Đang hoạt động</span>
+            </div>
+          </div>
+          <svg class="users-stat-card__spark" viewBox="0 0 90 36" fill="none">
+            <path d="M2 28 C20 26, 30 16, 48 18 C64 20, 72 8, 88 10" stroke="#10b981" stroke-width="2" fill="none"></path>
+          </svg>
+        </div>
+
+        <div class="users-stat-card">
+          <div class="users-stat-card__left">
+            <div class="users-stat-card__icon users-stat-card__icon--amber">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+            </div>
+            <div>
+              <span id="stat-locked-users" class="users-stat-card__number">0</span>
+              <span class="users-stat-card__label">Đang bị khóa</span>
+            </div>
+          </div>
+          <svg class="users-stat-card__spark" viewBox="0 0 90 36" fill="none">
+            <path d="M2 30 C16 24, 30 14, 48 16 C65 18, 72 8, 88 11" stroke="#f59e0b" stroke-width="2" fill="none"></path>
+          </svg>
+        </div>
+      </section>
+
+      <!-- 3. THANH TÌM KIẾM & BỘ LỌC -->
+      <section class="users-filter-card">
+        <form id="users-filter-form" class="users-filter-form">
+          <div class="users-search-box">
+            <svg class="users-search-box__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              type="text"
+              id="users-search-input"
+              class="users-search-box__input"
+              placeholder="Tìm kiếm theo tên, email, số điện thoại..."
+              autocomplete="off"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded="false"
+              aria-controls="users-search-suggestions"
+            >
+            <ul id="users-search-suggestions" class="users-search-suggestions hidden" role="listbox" aria-label="Gợi ý người dùng"></ul>
+          </div>
+
+          <select id="users-role-filter" class="users-filter-select" aria-label="Lọc theo vai trò">
+            <option value="">Tất cả vai trò</option>
+            <option value="CUSTOMER">Khách hàng</option>
+            <option value="MANAGER">Quản lý</option>
+          </select>
+
+          <select id="users-status-filter" class="users-filter-select" aria-label="Lọc theo trạng thái">
+            <option value="">Tất cả trạng thái</option>
+            <option value="ACTIVE">Hoạt động</option>
+            <option value="LOCKED">Bị khóa</option>
+          </select>
+
+          <button type="button" id="users-reset-btn" class="btn btn--outline users-filter-btn">Đặt lại</button>
+          <button type="submit" id="users-search-btn" class="btn btn--primary users-filter-btn">Tìm kiếm</button>
+        </form>
+      </section>
+
+      <!-- 4. BẢNG DANH SÁCH NGƯỜI DÙNG -->
+      <section class="users-table-card">
+        <div class="users-table-wrap">
+          <table class="users-table">
+            <thead>
+              <tr>
+                <th class="users-table__col-check">
+                  <input type="checkbox" id="users-select-all" aria-label="Chọn tất cả">
+                </th>
+                <th class="users-table__col-stt">STT</th>
+                <th>Họ và tên</th>
+                <th>Email</th>
+                <th>Số điện thoại</th>
+                <th>Vai trò</th>
+                <th>Trạng thái</th>
+                <th class="users-table__col-actions">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="users-table-body">
+              <!-- Render qua <template id="user-row-template"> -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Chân bảng: Thống kê + Phân trang + Nhập số lượng/trang -->
+        <div class="users-table-footer">
+          <span id="users-summary-text" class="users-table-footer__summary">Đang tải dữ liệu...</span>
+          <div id="users-pagination" class="users-pagination"></div>
+          <label class="users-page-size-box" for="users-page-size-input">
+            <input type="number" id="users-page-size-input" class="users-page-size-input" min="1" max="100" value="10" aria-label="Số người dùng mỗi trang">
+            <span>/ trang</span>
+          </label>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ==================== FOOTER CHÍNH ==================== -->
+  <div id="site-footer" data-component="footer"></div>
+
+  <!-- ==================== TEMPLATES ==================== -->
+  <template id="user-suggestion-item-template">
+    <li class="users-search-suggestion__item" role="option" aria-selected="false">
+      <div class="users-search-suggestion__top">
+        <span class="users-search-suggestion__name"></span>
+        <span class="users-search-suggestion__role"></span>
+      </div>
+      <div class="users-search-suggestion__meta"></div>
+    </li>
+  </template>
+
+  <template id="user-suggestion-empty-template">
+    <li class="users-search-suggestion__empty" role="option" aria-disabled="true">
+      Không tìm thấy người dùng phù hợp
+    </li>
+  </template>
+
+  <template id="user-row-template">
+    <tr>
+      <td class="users-table__col-check">
+        <input type="checkbox" class="user-row-checkbox" aria-label="Chọn người dùng">
+      </td>
+      <td class="users-table__col-stt user-cell-stt"></td>
+      <td class="user-cell-name"></td>
+      <td class="user-cell-email"></td>
+      <td class="user-cell-phone"></td>
+      <td><span class="user-role-pill"></span></td>
+      <td>
+        <span class="user-status-dot-wrap">
+          <span class="user-status-dot"></span>
+          <span class="user-status-text"></span>
+        </span>
+      </td>
+      <td class="users-table__col-actions">
+        <div class="user-row-actions">
+          <button type="button" class="user-action-icon-btn user-action-icon-btn--view" data-action="view" title="Xem chi tiết" aria-label="Xem chi tiết">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </button>
+          <button type="button" class="user-action-icon-btn user-action-icon-btn--lock" data-action="toggle-lock" title="Khóa / Mở khóa" aria-label="Khóa hoặc mở khóa">
+            <svg class="icon-lock" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <svg class="icon-unlock hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
+            </svg>
+          </button>
+        </div>
+      </td>
+    </tr>
+  </template>
+
+  <template id="users-empty-row-template">
+    <tr>
+      <td colspan="8" class="text-center">
+        <div class="state-box">
+          <h4 class="state-box__title users-empty-title">Không tìm thấy người dùng phù hợp</h4>
+          <p class="state-box__desc">Thử thay đổi từ khóa tìm kiếm hoặc bộ lọc trạng thái.</p>
+        </div>
+      </td>
+    </tr>
+  </template>
+
+  <script type="module" src="../../js/pages/manager-customers.js"></script>
+</body>
+</html>

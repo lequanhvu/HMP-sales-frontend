@@ -23,6 +23,14 @@ export const userApi = {
   },
 
   /**
+   * Kiểm tra hệ thống có yêu cầu xác thực OTP khi lưu số điện thoại hay không
+   * @returns {Promise<{ otpRequired: boolean }>}
+   */
+  getOtpConfig() {
+    return client.get('/me/otp/config');
+  },
+
+  /**
    * Gửi yêu cầu mã OTP đến số điện thoại cần liên kết / đổi mới
    * @param {string} phone
    * @returns {Promise<Object>}

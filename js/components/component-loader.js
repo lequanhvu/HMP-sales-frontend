@@ -153,6 +153,8 @@ function highlightActiveNav(headerEl) {
       activeNavKey = 'manager-debts';
     } else if (path.includes('products.html') || path.includes('product-detail.html')) {
       activeNavKey = 'manager-products';
+    } else if (path.includes('customers.html') || path.includes('customer-detail.html')) {
+      activeNavKey = 'manager-customers';
     } else if (path.includes('profile.html')) {
       activeNavKey = 'manager-profile';
     } else {

@@ -210,5 +210,23 @@ export const adminSettingApi = {
     return client.put(`/admin/roles/${encodeURIComponent(roleId)}/permissions`, {
       permissions: Array.isArray(permissions) ? permissions : []
     });
+  },
+
+  /* ==================== KÊNH THÔNG BÁO (NOTIFICATION PLATFORMS) ==================== */
+
+  /**
+   * Lấy danh sách cấu hình các kênh thông báo (SMS, ZALO, EMAIL)
+   * GET /api/v1/admin/notification-platforms
+   */
+  listNotificationPlatforms() {
+    return client.get('/admin/notification-platforms');
+  },
+
+  /**
+   * Bật/tắt hoặc cập nhật thông tin kênh thông báo
+   * PATCH /api/v1/admin/notification-platforms/{code}
+   */
+  updateNotificationPlatform(code, payload) {
+    return client.patch(`/admin/notification-platforms/${encodeURIComponent(code)}`, payload);
   }
 };

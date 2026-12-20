@@ -95,6 +95,14 @@
               </svg>
               <span>Quyền hạn</span>
             </button>
+
+            <button type="button" class="settings-tab-btn" data-tab="notifications">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+              </svg>
+              <span>Thông báo</span>
+            </button>
           </nav>
         </aside>
 
@@ -388,6 +396,46 @@
                 <button type="button" id="perm-revert-btn" class="btn btn--outline" disabled>Hoàn tác</button>
                 <button type="button" id="perm-save-btn" class="btn btn--primary" disabled>Lưu thay đổi</button>
               </div>
+            </div>
+          </div>
+
+          <!-- ========== TAB 6: CẤU HÌNH KÊNH THÔNG BÁO ========== -->
+          <div id="panel-notifications" class="settings-card hidden">
+            <div class="settings-card__header">
+              <div class="settings-card__heading">
+                <span class="settings-card__heading-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                  </svg>
+                </span>
+                <h2 class="settings-card__title">Thông báo</h2>
+              </div>
+              <button type="button" id="notifications-refresh-btn" class="btn btn--outline">Làm mới</button>
+            </div>
+
+            <p class="settings-card__summary">
+              Quản lý bật/tắt các kênh gửi thông báo (SMS, Zalo, Email). Khi bật cả Zalo và SMS, hệ thống ưu tiên gửi Zalo trước; khi tắt SMS, khách hàng có thể lưu số điện thoại trực tiếp không cần mã OTP.
+            </p>
+
+            <div class="settings-table-wrap">
+              <table class="settings-table">
+                <thead>
+                  <tr>
+                    <th class="col-stt">STT</th>
+                    <th>Kênh thông báo</th>
+                    <th>Mã</th>
+                    <th>Mô tả</th>
+                    <th class="col-status">Trạng thái</th>
+                    <th class="col-actions">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="notifications-tbody"></tbody>
+              </table>
+            </div>
+
+            <div class="settings-card__footer">
+              <span id="notifications-summary" class="settings-card__summary"></span>
             </div>
           </div>
 
@@ -685,6 +733,21 @@
         </span>
       </span>
     </label>
+  </template>
+
+  <template id="notification-platform-row-template">
+    <tr>
+      <td class="col-stt row-stt"></td>
+      <td class="row-name"></td>
+      <td><code class="row-code"></code></td>
+      <td class="row-desc"></td>
+      <td class="col-status"><span class="status-badge"></span></td>
+      <td class="col-actions">
+        <div class="row-actions">
+          <button type="button" class="btn btn--sm row-toggle-btn"></button>
+        </div>
+      </td>
+    </tr>
   </template>
 
   <!-- ==================== SCRIPTS ==================== -->

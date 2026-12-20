@@ -1,6 +1,6 @@
 # Project Status — Sales Website Frontend
 
-> Last updated: 2026-12-14 | By: @antigravity | Session: #39
+> Last updated: 2026-12-20 | By: @antigravity | Session: #40
 >
 > AI: update this file at the end of every session when asked.
 > Follow this exact format. Preserve full milestone checklists and project specifications.
@@ -8,6 +8,14 @@
 ---
 
 ## Completed
+- ✅ **Trang Quản Lý Khách Hàng Cho Role Quản Lý & Mục Thông Báo Trong Cài Đặt Admin (Session #40 - Completed)**:
+  - **Quản lý Khách hàng cho `MANAGER` ([`pages/manager/customers.html`](file:///d:/HMP/sales-frontend/pages/manager/customers.html), [`pages/manager/customer-detail.html`](file:///d:/HMP/sales-frontend/pages/manager/customer-detail.html))**:
+    - Tạo [`js/api/manager-user.api.js`](file:///d:/HMP/sales-frontend/js/api/manager-user.api.js), [`js/pages/manager-customers.js`](file:///d:/HMP/sales-frontend/js/pages/manager-customers.js) và [`js/pages/manager-customer-detail.js`](file:///d:/HMP/sales-frontend/js/pages/manager-customer-detail.js).
+    - Giao diện đồng bộ với trang Người dùng Admin, giới hạn vai trò lọc `CUSTOMER`/`MANAGER`, chỉ cho phép Xem chi tiết, Khóa và Mở khóa tài khoản.
+    - Cập nhật liên kết `"Khách hàng"` trên [`manager/header.html`](file:///d:/HMP/sales-frontend/pages/components/manager/header.html) và active nav trong [`component-loader.js`](file:///d:/HMP/sales-frontend/js/components/component-loader.js).
+  - **Cấu hình Kênh Thông báo (`Thông báo`) trong Cài đặt Admin & Bỏ qua OTP khi tắt SMS**:
+    - Bổ sung tab `"Thông báo"` (`#panel-notifications`) trong [`pages/admin/settings.html`](file:///d:/HMP/sales-frontend/pages/admin/settings.html), [`js/api/admin-setting.api.js`](file:///d:/HMP/sales-frontend/js/api/admin-setting.api.js) và [`js/pages/admin-settings.js`](file:///d:/HMP/sales-frontend/js/pages/admin-settings.js) cho phép Admin bật/tắt `SMS`, `ZALO`, `EMAIL`.
+    - Bổ sung `getOtpConfig()` trong [`js/api/user.api.js`](file:///d:/HMP/sales-frontend/js/api/user.api.js) và cập nhật [`js/pages/profile.js`](file:///d:/HMP/sales-frontend/js/pages/profile.js) cho phép lưu SĐT trực tiếp khi kênh `SMS` đang tắt.
 - ✅ **Xây Dựng Giao Diện Nhật Ký Hệ Thống Admin (`system-logs.html` & `system-log-detail.html`) (Session #39 - Completed)**:
   - **API, Định dạng & Dịch thuật**:
     - Tạo [`js/api/admin-system-log.api.js`](file:///d:/HMP/sales-frontend/js/api/admin-system-log.api.js) kết nối `GET /api/v1/admin/system-logs` và `GET /api/v1/admin/system-logs/{logId}`.

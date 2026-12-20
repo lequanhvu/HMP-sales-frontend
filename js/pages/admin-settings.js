@@ -26,7 +26,8 @@ const state = {
   brands: { page: 0, keyword: '', status: '', loaded: false },
   units: { page: 0, keyword: '', status: '', loaded: false },
   settings: { keyword: '', items: [], loaded: false },
-  permissions: { loaded: false }
+  permissions: { loaded: false },
+  notifications: { items: [], loaded: false }
 };
 
 let editingColor = null;
@@ -45,9 +46,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   initUnitEvents();
   initSettingEvents();
   initPermissionsTab();
+  initNotificationPlatformEvents();
 
   const urlTab = new URLSearchParams(window.location.search).get('tab');
-  const initialTab = ['colors', 'brands', 'units', 'settings', 'permissions'].includes(urlTab) ? urlTab : 'colors';
+  const initialTab = ['colors', 'brands', 'units', 'settings', 'permissions', 'notifications'].includes(urlTab) ? urlTab : 'colors';
   await switchTab(initialTab);
 });
 
@@ -70,7 +72,7 @@ async function switchTab(tabName) {
     btn.classList.toggle('settings-tab-btn--active', btn.dataset.tab === tabName);
   });
 
-  ['colors', 'brands', 'units', 'settings', 'permissions'].forEach(name => {
+  ['colors', 'brands', 'units', 'settings', 'permissions', 'notifications'].forEach(name => {
     document.getElementById(`panel-${name}`)?.classList.toggle('hidden', name !== tabName);
   });
 
@@ -89,6 +91,8 @@ async function switchTab(tabName) {
   } else if (tabName === 'permissions' && !state.permissions.loaded) {
     state.permissions.loaded = true;
     await loadPermissionsTab();
+  } else if (tabName === 'notifications' && !state.notifications.loaded) {
+    await loadNotificationPlatforms();
   }
 }
 
@@ -943,4 +947,96 @@ async function handleSettingSubmit(e) {
   } finally {
     submitBtn.disabled = false;
   }
+}
+
+/* ==========================================================================
+   TAB 6: CẤU HÌNH KÊNH THÔNG BÁO (NOTIFICATION PLATFORMS)
+   ========================================================================== */
+
+function initNotificationPlatformEvents() {
+  const refreshBtn = document.getElementById('notifications-refresh-btn');
+  refreshBtn?.addEventListener('click', async () => {
+    await loadNotificationPlatforms();
+  });
+}
+
+async function loadNotificationPlatforms() {
+  const tbody = document.getElementById('notifications-tbody');
+  const summaryEl = document.getElementById('notifications-summary');
+  if (!tbody) return;
+
+  renderTableState(tbody, 6, 'Đang tải cấu hình kênh thông báo...');
+
+  try {
+    const res = await adminSettingApi.listNotificationPlatforms();
+    const items = Array.isArray(res) ? res : (res?.result || []);
+    state.notifications.items = items;
+    state.notifications.loaded = true;
+    renderNotificationPlatformsTable();
+    if (summaryEl) {
+      summaryEl.textContent = `Tổng cộng ${items.length} kênh thông báo`;
+    }
+  } catch (err) {
+    renderTableState(tbody, 6, err.message || 'Không thể tải cấu hình kênh thông báo.');
+    toast.error(err.message || 'Không thể tải cấu hình kênh thông báo.');
+  }
+}
+
+function renderNotificationPlatformsTable() {
+  const tbody = document.getElementById('notifications-tbody');
+  if (!tbody) return;
+
+  const items = state.notifications.items || [];
+  if (items.length === 0) {
+    renderTableState(tbody, 6, 'Chưa có cấu hình kênh thông báo nào.');
+    return;
+  }
+
+  const tpl = document.getElementById('notification-platform-row-template');
+  const fragment = document.createDocumentFragment();
+
+  items.forEach((item, index) => {
+    const clone = tpl.content.cloneNode(true);
+    const isEnabled = Boolean(item.enabled);
+
+    clone.querySelector('.row-stt').textContent = String(index + 1);
+    clone.querySelector('.row-name').textContent = item.name || item.code || '-';
+    clone.querySelector('.row-code').textContent = item.code || '-';
+    clone.querySelector('.row-desc').textContent = item.description || '-';
+
+    const badge = clone.querySelector('.status-badge');
+    badge.textContent = isEnabled ? 'Đang mở' : 'Đã đóng';
+    badge.classList.add(isEnabled ? 'status-badge--active' : 'status-badge--locked');
+
+    const toggleBtn = clone.querySelector('.row-toggle-btn');
+    toggleBtn.textContent = isEnabled ? 'Tắt' : 'Bật';
+    toggleBtn.classList.add(isEnabled ? 'btn--outline' : 'btn--primary');
+    toggleBtn.addEventListener('click', () => handleToggleNotificationPlatform(item));
+
+    fragment.appendChild(clone);
+  });
+
+  tbody.replaceChildren(fragment);
+}
+
+function handleToggleNotificationPlatform(item) {
+  const nextEnabled = !Boolean(item.enabled);
+  const actionLabel = nextEnabled ? 'Bật' : 'Tắt';
+
+  showConfirmModal({
+    title: `${actionLabel} kênh thông báo`,
+    message: `Bạn có chắc chắn muốn ${actionLabel.toLowerCase()} kênh thông báo "${item.name}" (${item.code})?`,
+    confirmText: actionLabel,
+    cancelText: 'Hủy',
+    type: nextEnabled ? 'success' : 'danger',
+    onConfirm: async () => {
+      try {
+        await adminSettingApi.updateNotificationPlatform(item.code, { enabled: nextEnabled });
+        toast.success(`Đã ${actionLabel.toLowerCase()} kênh thông báo ${item.name}.`);
+        await loadNotificationPlatforms();
+      } catch (err) {
+        toast.error(err.message || `Không thể ${actionLabel.toLowerCase()} kênh thông báo.`);
+      }
+    }
+  });
 }
