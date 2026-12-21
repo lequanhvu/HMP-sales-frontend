@@ -1,6 +1,6 @@
 # Project Status — Sales Website Frontend
 
-> Last updated: 2026-12-20 | By: @antigravity | Session: #41
+> Last updated: 2026-12-22 | By: @antigravity | Session: #42
 >
 > AI: update this file at the end of every session when asked.
 > Follow this exact format. Preserve full milestone checklists and project specifications.
@@ -8,6 +8,17 @@
 ---
 
 ## Completed
+- ✅ **Thống Kê Công Nợ 3 Role, Thống Kê Đơn Hàng Theo Bộ Lọc & Nâng Cấp Dashboard Tổng Quan Dữ Liệu Thật (Session #42 - Completed)**:
+  - **Công nợ 3 role ([`admin/debts.html`](file:///d:/HMP/sales-frontend/pages/admin/debts.html), [`manager/debts.html`](file:///d:/HMP/sales-frontend/pages/manager/debts.html), [`customer/debts.html`](file:///d:/HMP/sales-frontend/pages/customer/debts.html))**:
+    - Bổ sung thẻ thống kê thứ 4 **"Tổng tiền cần tất toán"** (`#stat-total-remaining-amount`) và cập nhật grid 4 cột trong [`role-debts.css`](file:///d:/HMP/sales-frontend/assets/css/pages/role-debts.css).
+    - Kết nối `GET /api/v1/manager/debts/stats` và `GET /api/v1/debts/stats` trong [`debt.api.js`](file:///d:/HMP/sales-frontend/js/api/debt.api.js), [`role-debts.js`](file:///d:/HMP/sales-frontend/js/pages/role-debts.js), [`customer-debts.js`](file:///d:/HMP/sales-frontend/js/pages/customer-debts.js): 4 ô thống kê tự động tính theo bộ lọc & tìm kiếm hiện tại, đồng bộ bộ lọc lên URL query string và không gọi lại `/stats` khi chuyển phân trang.
+  - **Đơn hàng Admin & Manager ([`admin/orders.html`](file:///d:/HMP/sales-frontend/pages/admin/orders.html), [`manager/orders.html`](file:///d:/HMP/sales-frontend/pages/manager/orders.html))**:
+    - Thay ô *"Đang giao hàng"* bằng **"Hoàn thành"** (`#stat-completed-orders`) và ô *"Đã hoàn thành"* bằng **"Tổng tiền"** (`#stat-total-amount`).
+    - Kết nối `GET /api/v1/manager/orders/stats` trong [`order.api.js`](file:///d:/HMP/sales-frontend/js/api/order.api.js) và [`role-orders.js`](file:///d:/HMP/sales-frontend/js/pages/role-orders.js): 4 ô thống kê tính theo bộ lọc & tìm kiếm hiện tại, loại trừ đơn `CANCELLED` khỏi tổng tiền, đồng bộ URL và không gọi lại `/stats` khi chuyển phân trang.
+  - **Dashboard Tổng quan Admin & Manager ([`admin/dashboard.html`](file:///d:/HMP/sales-frontend/pages/admin/dashboard.html), [`manager/dashboard.html`](file:///d:/HMP/sales-frontend/pages/manager/dashboard.html), [`dashboard-charts.js`](file:///d:/HMP/sales-frontend/js/utils/dashboard-charts.js))**:
+    - Cập nhật 4 thẻ: `Sản phẩm`, **`Đơn hàng tháng này`**, **`Người dùng đang hoạt động`**, **`Công nợ năm nay`** (tổng đơn chưa tất toán trong năm hiện tại).
+    - Tách **biểu đồ miền thống kê đơn hàng 12 tháng trong năm hiện tại** chiếm trọn 1 dòng riêng (`viewBox="0 0 960 315"`, trục hoành `80px`/tháng, trục tung `42px`/100 đơn) lấy dữ liệu thật từ DB.
+    - Hàng dưới chia 2 cột: **biểu đồ vành khuyên đơn hàng hôm nay** (6 trạng thái hiển thị số lượng đơn) và **bảng Top 5 khách hàng đăng ký gần nhất** (3 cột `Tên`, `Ngày`, `Trạng thái` + link `Xem tất cả`).
 - ✅ **Tính Năng Tạo Đơn Hàng Hộ Khách Cho Admin & Manager (Session #41 - Completed)**:
   - **Header, Banner & Chi tiết Sản phẩm**:
     - Bổ sung icon Giỏ hàng (`#header-cart-btn`, `#header-cart-badge`) trên [`admin/header.html`](file:///d:/HMP/sales-frontend/pages/components/admin/header.html) và [`manager/header.html`](file:///d:/HMP/sales-frontend/pages/components/manager/header.html).

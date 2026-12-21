@@ -86,9 +86,15 @@
   margin-bottom: 1.25rem;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 576px) {
   .role-debts-stats {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 992px) {
+  .role-debts-stats {
+    grid-template-columns: repeat(4, 1fr);
   }
 }
 
@@ -116,6 +122,7 @@
 .debts-stat-card__icon--blue { background: #eff6ff; color: #1d4ed8; }
 .debts-stat-card__icon--amber { background: #fffbeb; color: #d97706; }
 .debts-stat-card__icon--green { background: #ecfdf5; color: #059669; }
+.debts-stat-card__icon--rose { background: #fff1f2; color: #e11d48; }
 
 .debts-stat-card__label {
   display: block;

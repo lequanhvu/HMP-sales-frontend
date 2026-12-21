@@ -129,7 +129,7 @@ async function request(endpoint, options = {}) {
 }
 
 export const client = {
-  get(endpoint, params = {}) {
+  get(endpoint, params = {}, fetchOptions = {}) {
     const query = new URLSearchParams();
     Object.entries(params).forEach(([key, value]) => {
       if (value !== undefined && value !== null && value !== '') {
@@ -138,7 +138,7 @@ export const client = {
     });
     const queryString = query.toString();
     const fullPath = queryString ? `${endpoint}?${queryString}` : endpoint;
-    return request(fullPath, { method: 'GET' });
+    return request(fullPath, { method: 'GET', ...fetchOptions });
   },
 
   post(endpoint, body = {}) {

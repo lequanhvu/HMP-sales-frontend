@@ -20,10 +20,10 @@
   <link rel="stylesheet" href="../../assets/css/components/breadcrumb.css">
 
   <!-- CSS Riêng cho Trang Đặt Hàng (Pages) -->
-  <link rel="stylesheet" href="../../assets/css/pages/order.css">
+  <link rel="stylesheet" href="../../assets/css/pages/order.css?v=20261222_01">
 
-  <!-- Thư viện bản đồ Leaflet CSS -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <!-- Thư viện bản đồ Vector Goong Map JS CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@goongmaps/goong-js@1.0.9/dist/goong-js.css">
 </head>
 <body>
 
@@ -216,7 +216,7 @@
                     </div>
 
                     <div id="order-map-container" class="order-map-container"></div>
-                    <p class="map-guide-hint">💡 Nhấp hoặc kéo thả ghim đỏ để chọn vị trí công trình nhận tôn. Bạn có thể dùng nút góc trên bên phải để chuyển sang "Ảnh vệ tinh thực tế".</p>
+                    <p class="map-guide-hint">💡 Nhấp hoặc kéo thả ghim đỏ để chọn vị trí công trình nhận tôn. Bạn có thể bấm nút <strong>"Vệ tinh"</strong> ở góc phải trên bản đồ để nhìn rõ mái nhà, ao hồ, đường thôn.</p>
 
                     <!-- Huy hiệu trạng thái khoảng cách tính toán -->
                     <div id="map-distance-badge" class="distance-badge-box hidden">
@@ -225,6 +225,7 @@
                         <div class="distance-badge-texts">
                           <p id="distance-badge-main" class="distance-badge-main"></p>
                           <p id="distance-badge-sub" class="distance-badge-sub"></p>
+                          <button type="button" id="btn-switch-pickup-hint" class="btn-switch-pickup-inline hidden">Chuyển sang Nhận tại cửa hàng →</button>
                         </div>
                       </div>
                     </div>
@@ -369,9 +370,9 @@
     </label>
   </template>
 
-  <!-- Thư viện bản đồ Leaflet JS -->
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <!-- Thư viện bản đồ Vector Goong Map JS SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@goongmaps/goong-js@1.0.9/dist/goong-js.js"></script>
   <!-- Script điều khiển Đặt Hàng -->
-  <script type="module" src="../../js/pages/order.js?v=20261127_02"></script>
+  <script type="module" src="../../js/pages/order.js?v=20261222_01"></script>
 </body>
 </html>

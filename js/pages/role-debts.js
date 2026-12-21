@@ -7,7 +7,7 @@ import { initCommonLayout } from '../components/component-loader.js';
 import { renderPagination } from '../components/pagination.js';
 import { toast } from '../components/toast.js';
 import { debtApi } from '../api/debt.api.js';
-import { formatDateTime } from '../utils/format.js';
+import { formatDateTime, formatVnd } from '../utils/format.js';
 import { translatePaymentMethod } from '../utils/i18n.js';
 import { debounce } from '../utils/debounce.js';
 
@@ -26,9 +26,57 @@ document.addEventListener('DOMContentLoaded', async () => {
   const user = await requireStaffAuth();
   if (!user) return;
 
+  restoreFiltersFromUrl();
   bindEvents();
   await Promise.all([loadDebtStats(), loadDebts()]);
 });
+
+function restoreFiltersFromUrl() {
+  const qs = new URLSearchParams(window.location.search);
+  const page = Number(qs.get('page'));
+  state.page = Number.isInteger(page) && page >= 0 ? page : 0;
+  state.isCompleted = qs.get('isCompleted') ?? '';
+  state.keyword = qs.get('keyword') ?? '';
+  state.updatedFrom = qs.get('updatedFrom') ?? '';
+  state.updatedTo = qs.get('updatedTo') ?? '';
+
+  const searchInput = document.getElementById('debts-search-input');
+  const updatedFromInput = document.getElementById('debts-updated-from');
+  const updatedToInput = document.getElementById('debts-updated-to');
+  if (searchInput) searchInput.value = state.keyword;
+  if (updatedFromInput) updatedFromInput.value = state.updatedFrom;
+  if (updatedToInput) updatedToInput.value = state.updatedTo;
+
+  document.querySelectorAll('.debts-tab-btn').forEach(b => {
+    b.classList.toggle('debts-tab-btn--active', (b.dataset.completed ?? '') === state.isCompleted);
+  });
+}
+
+function syncFiltersToUrl() {
+  const qs = new URLSearchParams();
+  if (state.isCompleted !== '') qs.set('isCompleted', state.isCompleted);
+  if (state.keyword) qs.set('keyword', state.keyword);
+  if (state.updatedFrom) qs.set('updatedFrom', state.updatedFrom);
+  if (state.updatedTo) qs.set('updatedTo', state.updatedTo);
+  if (state.page > 0) qs.set('page', String(state.page));
+  const query = qs.toString();
+  const target = query ? `${window.location.pathname}?${query}` : window.location.pathname;
+  window.history.replaceState(null, '', target);
+}
+
+function buildFilterParams() {
+  const params = {};
+  if (state.keyword) params.keyword = state.keyword;
+  if (state.isCompleted !== '') params.isCompleted = state.isCompleted;
+  if (state.updatedFrom) params.updatedFrom = state.updatedFrom;
+  if (state.updatedTo) params.updatedTo = state.updatedTo;
+  return params;
+}
+
+function refreshWithFilters() {
+  syncFiltersToUrl();
+  return Promise.all([loadDebtStats(), loadDebts()]);
+}
 
 function bindEvents() {
   const tabBtns = document.querySelectorAll('.debts-tab-btn');
@@ -38,7 +86,7 @@ function bindEvents() {
       btn.classList.add('debts-tab-btn--active');
       state.isCompleted = btn.dataset.completed ?? '';
       state.page = 0;
-      loadDebts();
+      refreshWithFilters();
     });
   });
 
@@ -52,7 +100,7 @@ function bindEvents() {
     searchInput.addEventListener('input', debounce(() => {
       state.keyword = searchInput.value.trim();
       state.page = 0;
-      loadDebts();
+      refreshWithFilters();
     }, 350));
     searchInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
@@ -76,7 +124,7 @@ function bindEvents() {
     tabBtns.forEach(b => {
       b.classList.toggle('debts-tab-btn--active', (b.dataset.completed ?? '') === '');
     });
-    loadDebts();
+    refreshWithFilters();
   });
 
   function applyDebtFilters() {
@@ -84,7 +132,7 @@ function bindEvents() {
     state.updatedFrom = updatedFromInput ? updatedFromInput.value : '';
     state.updatedTo = updatedToInput ? updatedToInput.value : '';
     state.page = 0;
-    loadDebts();
+    refreshWithFilters();
   }
 
   // Create Debt Modal
@@ -103,14 +151,11 @@ function bindEvents() {
 
 async function loadDebtStats() {
   try {
-    const [allRes, pendingRes, completedRes] = await Promise.all([
-      debtApi.getManagerDebts({ size: 1 }),
-      debtApi.getManagerDebts({ isCompleted: false, size: 1 }),
-      debtApi.getManagerDebts({ isCompleted: true, size: 1 })
-    ]);
-    setText('stat-total-debts', allRes?.meta?.totalElements ?? 0);
-    setText('stat-pending-debts', pendingRes?.meta?.totalElements ?? 0);
-    setText('stat-completed-debts', completedRes?.meta?.totalElements ?? 0);
+    const stats = await debtApi.getManagerDebtStats(buildFilterParams());
+    setText('stat-total-debts', stats?.totalDebts ?? 0);
+    setText('stat-pending-debts', stats?.pendingDebts ?? 0);
+    setText('stat-completed-debts', stats?.completedDebts ?? 0);
+    setText('stat-total-remaining-amount', formatVnd(stats?.totalRemainingAmount ?? 0));
   } catch (err) {
     console.warn('[role-debts] Lỗi tải thống kê công nợ:', err);
   }
@@ -124,11 +169,7 @@ async function loadDebts() {
   const paginationEl = document.getElementById('debts-pagination');
 
   try {
-    const params = { page: state.page, size: state.size };
-    if (state.keyword) params.keyword = state.keyword;
-    if (state.isCompleted !== '') params.isCompleted = state.isCompleted;
-    if (state.updatedFrom) params.updatedFrom = state.updatedFrom;
-    if (state.updatedTo) params.updatedTo = state.updatedTo;
+    const params = { page: state.page, size: state.size, ...buildFilterParams() };
 
     const pageData = await debtApi.getManagerDebts(params);
     const items = pageData?.result || pageData?.content || [];
@@ -187,6 +228,7 @@ async function loadDebts() {
       showFirstLast: true,
       onPageChange: (nextPage) => {
         state.page = nextPage;
+        syncFiltersToUrl();
         loadDebts();
       }
     });

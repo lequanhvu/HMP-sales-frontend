@@ -14,13 +14,13 @@
 
 import { initCommonLayout } from '../components/component-loader.js';
 import { orderApi } from '../api/order.api.js';
-import { deliveryApi } from '../api/delivery.api.js?v=20261127_02';
+import { deliveryApi } from '../api/delivery.api.js?v=20261222_01';
 import { provincesApi } from '../api/provinces.api.js?v=20261127_02';
 import { getProductDetail } from '../api/product.api.js';
 import { authState } from '../auth/auth.state.js';
 import { formatVnd } from '../utils/format.js';
 import { toast } from '../components/toast.js';
-import { MapPicker } from '../components/map-picker.js?v=20261127_02';
+import { MapPicker } from '../components/map-picker.js?v=20261222_02';
 
 // Trạng thái trang
 let orderMode = 'cart';
@@ -127,7 +127,18 @@ function initDeliveryMethodEvents() {
       const newAddressBox = document.getElementById('new-address-box');
       if (newAddressBox) newAddressBox.classList.add('hidden');
     }
+
+    validateSelectedAddressDistance();
   };
+
+  const btnSwitchPickupHint = document.getElementById('btn-switch-pickup-hint');
+  if (btnSwitchPickupHint && radioPickup) {
+    btnSwitchPickupHint.addEventListener('click', () => {
+      radioPickup.checked = true;
+      updateDeliveryMethodUI('PICKUP');
+      toast.info('Đã chuyển sang hình thức Nhận hàng tại cửa hàng / xưởng.');
+    });
+  }
 
   if (radioShipping) {
     radioShipping.addEventListener('change', () => {
@@ -379,20 +390,26 @@ async function loadAddresses() {
  */
 function validateSelectedAddressDistance() {
   const errorAddress = document.getElementById('error-receiver-address');
+  const btnSubmit = document.getElementById('btn-submit-order');
   if (!errorAddress) return true;
 
   if (currentDeliveryMethod === 'PICKUP') {
     errorAddress.textContent = '';
     errorAddress.classList.add('hidden');
+    if (btnSubmit) btnSubmit.disabled = false;
     return true;
   }
 
   const selectedAddr = addressList.find(a => String(a.addressId || a.id) === String(selectedAddressId));
-  if (!selectedAddr) return false;
+  if (!selectedAddr) {
+    if (btnSubmit) btnSubmit.disabled = false;
+    return false;
+  }
 
   if (selectedAddr.latitude === null || selectedAddr.latitude === undefined) {
     errorAddress.textContent = 'Địa chỉ đã chọn chưa có vị trí ghim trên bản đồ. Vui lòng bấm "+ Thêm địa chỉ mới" và ghim vị trí.';
     errorAddress.classList.remove('hidden');
+    if (btnSubmit) btnSubmit.disabled = true;
     return false;
   }
 
@@ -400,13 +417,15 @@ function validateSelectedAddressDistance() {
     const dist = selectedAddr._distanceCheck.distanceKm;
     const maxR = selectedAddr._distanceCheck.maxRadiusKm;
     const hotline = selectedAddr._distanceCheck.storeHotline || (storeInfoData && storeInfoData.storeHotline) || '0987654321';
-    errorAddress.textContent = `Địa chỉ này cách xưởng ${dist} km, vượt quá bán kính giao tận nơi tối đa (${maxR} km). Vui lòng chọn "Khách tự bốc hàng tại xưởng" hoặc liên hệ Hotline ${hotline}.`;
+    errorAddress.textContent = `Rất tiếc, địa chỉ này cách đại lý ${dist} km (vượt giới hạn giao tận nơi ${maxR} km). Quý khách vui lòng chuyển sang "Khách tự bốc hàng tại xưởng" hoặc liên hệ Hotline ${hotline} để được hỗ trợ.`;
     errorAddress.classList.remove('hidden');
+    if (btnSubmit) btnSubmit.disabled = true;
     return false;
   }
 
   errorAddress.textContent = '';
   errorAddress.classList.add('hidden');
+  if (btnSubmit) btnSubmit.disabled = false;
   return true;
 }
 
@@ -461,21 +480,38 @@ function updateDistanceBadge(info) {
   const iconEl = document.getElementById('distance-badge-icon');
   const mainEl = document.getElementById('distance-badge-main');
   const subEl = document.getElementById('distance-badge-sub');
+  const btnSwitchPickup = document.getElementById('btn-switch-pickup-hint');
+  const btnSaveNewAddr = document.getElementById('btn-save-new-address');
 
   if (!badgeBox || !iconEl || !mainEl || !subEl) return;
 
   badgeBox.classList.remove('hidden');
 
+  if (info.checkFailed) {
+    badgeBox.className = 'distance-badge-box distance-badge-box--danger';
+    iconEl.textContent = '⚠';
+    mainEl.textContent = 'Chưa kiểm tra được khoảng cách giao hàng';
+    subEl.textContent = 'Kết nối mạng tạm thời gián đoạn. Quý khách vui lòng kéo nhẹ lại ghim đỏ để kiểm tra lại khoảng cách.';
+    btnSwitchPickup?.classList.add('hidden');
+    if (btnSaveNewAddr) btnSaveNewAddr.disabled = true;
+    return;
+  }
+
   if (info.withinRadius) {
     badgeBox.className = 'distance-badge-box distance-badge-box--success';
     iconEl.textContent = '✓';
-    mainEl.textContent = `Hợp lệ — Khoảng cách: ${info.distanceKm} km`;
-    subEl.textContent = `Nằm trong phạm vi giao hàng tận nơi của xưởng (Bán kính tối đa: ${info.maxRadiusKm} km).`;
+    mainEl.textContent = `Hợp lệ — Khoảng cách thực tế: ${info.distanceKm} km (Tối đa ${info.maxRadiusKm} km)`;
+    subEl.textContent = 'Vị trí công trình nằm trong phạm vi phục vụ giao hàng tận nơi của đại lý.';
+    btnSwitchPickup?.classList.add('hidden');
+    if (btnSaveNewAddr) btnSaveNewAddr.disabled = false;
   } else {
+    const hotline = info.storeHotline || (storeInfoData && storeInfoData.storeHotline) || '0987654321';
     badgeBox.className = 'distance-badge-box distance-badge-box--danger';
     iconEl.textContent = '⚠';
-    mainEl.textContent = `Vượt quá bán kính phục vụ (${info.distanceKm} km / Tối đa ${info.maxRadiusKm} km)`;
-    subEl.textContent = `Xưởng HMP chỉ phục vụ giao hàng trong bán kính ${info.maxRadiusKm} km. Bạn có thể chọn "Khách tự bốc hàng tại xưởng" hoặc liên hệ Hotline: ${info.storeHotline}.`;
+    mainEl.textContent = `Ngoài phạm vi giao tận nơi (${info.distanceKm} km / Giới hạn ${info.maxRadiusKm} km)`;
+    subEl.textContent = `Rất tiếc, đại lý hiện chỉ phục vụ giao hàng tận nơi trong bán kính ${info.maxRadiusKm} km. Quý khách vui lòng kiểm tra lại vị trí ghim, chuyển sang nhận hàng tại cửa hàng hoặc gọi Hotline ${hotline} để được hỗ trợ.`;
+    btnSwitchPickup?.classList.remove('hidden');
+    if (btnSaveNewAddr) btnSaveNewAddr.disabled = true;
   }
 }
 
@@ -499,6 +535,9 @@ function initAddressEvents() {
   const statusGeocode = document.getElementById('address-geocode-status');
 
   let geocodeDebounceTimer = null;
+  let autocompleteAbortController = null;
+  let lastAutocompleteQuery = '';
+  let goongSessionToken = deliveryApi.createSessionToken();
   let isProvincesLoaded = false;
 
   const clearNewAddressError = () => {
@@ -512,17 +551,32 @@ function initAddressEvents() {
     }
   };
 
+  const selectDefaultThaiBinh = () => {
+    if (!selectProvince) return;
+    const targetOpt = Array.from(selectProvince.options).find((opt) =>
+      (opt.dataset.name || opt.textContent || '').toLowerCase().includes('thái bình')
+    );
+    if (targetOpt) {
+      selectProvince.value = targetOpt.value;
+      selectProvince.dispatchEvent(new Event('change'));
+    }
+  };
+
   const resetAddressForm = () => {
     clearNewAddressError();
     if (inputNewAddr) inputNewAddr.value = '';
-    if (selectProvince) selectProvince.value = '';
-    if (selectDistrict) {
-      selectDistrict.innerHTML = '<option value="">-- Chọn Quận / Huyện --</option>';
-      selectDistrict.disabled = true;
-    }
-    if (selectWard) {
-      selectWard.innerHTML = '<option value="">-- Chọn Phường / Xã --</option>';
-      selectWard.disabled = true;
+    if (isProvincesLoaded) {
+      selectDefaultThaiBinh();
+    } else {
+      if (selectProvince) selectProvince.value = '';
+      if (selectDistrict) {
+        selectDistrict.innerHTML = '<option value="">-- Chọn Quận / Huyện --</option>';
+        selectDistrict.disabled = true;
+      }
+      if (selectWard) {
+        selectWard.innerHTML = '<option value="">-- Chọn Phường / Xã --</option>';
+        selectWard.disabled = true;
+      }
     }
     if (suggestionsDropdown) {
       suggestionsDropdown.replaceChildren();
@@ -532,6 +586,11 @@ function initAddressEvents() {
       statusGeocode.textContent = '';
       statusGeocode.classList.add('hidden');
     }
+    if (btnSave) {
+      btnSave.disabled = false;
+    }
+    lastAutocompleteQuery = '';
+    goongSessionToken = deliveryApi.createSessionToken();
   };
 
   /**
@@ -557,21 +616,151 @@ function initAddressEvents() {
         selectProvince.appendChild(opt);
       });
       isProvincesLoaded = true;
+      selectDefaultThaiBinh();
     } catch (err) {
       console.warn('Lỗi khi nạp danh sách tỉnh thành:', err);
     }
   };
 
+  const getSelectedDivisionNames = () => {
+    const ward = selectWard && selectWard.selectedIndex > 0
+      ? (selectWard.options[selectWard.selectedIndex]?.dataset.name || selectWard.options[selectWard.selectedIndex]?.text || '')
+      : '';
+    const district = selectDistrict && selectDistrict.selectedIndex > 0
+      ? (selectDistrict.options[selectDistrict.selectedIndex]?.dataset.name || selectDistrict.options[selectDistrict.selectedIndex]?.text || '')
+      : '';
+    const province = selectProvince && selectProvince.selectedIndex > 0
+      ? (selectProvince.options[selectProvince.selectedIndex]?.dataset.name || selectProvince.options[selectProvince.selectedIndex]?.text || '')
+      : '';
+    return { ward, district, province };
+  };
+
+  const resetSearchBtnLabel = () => {
+    if (!btnSearchMap) return;
+    btnSearchMap.disabled = false;
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('width', '16');
+    svg.setAttribute('height', '16');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '2');
+    const c = document.createElementNS(ns, 'circle');
+    c.setAttribute('cx', '11');
+    c.setAttribute('cy', '11');
+    c.setAttribute('r', '8');
+    const l = document.createElementNS(ns, 'line');
+    l.setAttribute('x1', '21');
+    l.setAttribute('y1', '21');
+    l.setAttribute('x2', '16.65');
+    l.setAttribute('y2', '16.65');
+    svg.append(c, l);
+    const span = document.createElement('span');
+    span.textContent = 'Tìm vị trí';
+    btnSearchMap.replaceChildren(svg, span);
+  };
+
   /**
-   * Tự động tìm kiếm tọa độ từ địa chỉ người dùng gõ và ghim lên bản đồ.
-   * YÊU CẦU ĐẶC BIỆT: Nếu có nhiều hơn 1 output, luôn mặc định chọn output đầu tiên.
+   * Gợi ý địa danh Goong Place Autocomplete khi người dùng gõ địa chỉ chi tiết (Debounce 700ms + sessionToken)
    */
-  const performGeocode = async (queryText, isManual = false) => {
-    const text = (queryText || '').trim();
-    if (!text || text.length < 3) {
+  const fetchAutocompleteSuggestions = async () => {
+    const detail = (inputNewAddr ? inputNewAddr.value : '').trim();
+    if (!detail || detail.length < 3) {
       if (suggestionsDropdown) suggestionsDropdown.classList.add('hidden');
-      if (statusGeocode) statusGeocode.classList.add('hidden');
       return;
+    }
+
+    // Nếu dán trực tiếp tọa độ GPS -> ghim ngay lập tức, tốn 0 request Goong
+    const directGps = deliveryApi.parseDirectGps(detail);
+    if (directGps) {
+      if (suggestionsDropdown) suggestionsDropdown.classList.add('hidden');
+      mapPickerInstance?.panToLocation(directGps.lat, directGps.lng, 17);
+      if (statusGeocode) {
+        statusGeocode.textContent = `📍 Đã ghim chính xác theo Tọa độ GPS (${directGps.lat.toFixed(6)}, ${directGps.lng.toFixed(6)}).`;
+        statusGeocode.classList.remove('hidden');
+      }
+      return;
+    }
+
+    const { ward, district, province } = getSelectedDivisionNames();
+    const compositeQuery = [detail, ward, district, province].filter(Boolean).join(', ');
+    if (compositeQuery === lastAutocompleteQuery) {
+      return;
+    }
+    lastAutocompleteQuery = compositeQuery;
+
+    if (autocompleteAbortController) {
+      autocompleteAbortController.abort();
+    }
+    autocompleteAbortController = new AbortController();
+
+    const predictions = await deliveryApi.autocompletePlaces(compositeQuery, {
+      sessionToken: goongSessionToken,
+      signal: autocompleteAbortController.signal
+    });
+
+    if (!suggestionsDropdown) return;
+    suggestionsDropdown.replaceChildren();
+
+    if (!predictions || predictions.length === 0) {
+      suggestionsDropdown.classList.add('hidden');
+      return;
+    }
+
+    const fragment = document.createDocumentFragment();
+    predictions.forEach((pred) => {
+      const item = document.createElement('div');
+      item.className = 'address-suggestion-item';
+
+      const icon = document.createElement('span');
+      icon.className = 'address-suggestion-icon';
+      icon.textContent = '📍';
+
+      const txt = document.createElement('span');
+      txt.className = 'address-suggestion-text';
+      txt.textContent = pred.description || pred.mainText;
+
+      item.append(icon, txt);
+      item.addEventListener('click', async () => {
+        suggestionsDropdown.classList.add('hidden');
+        const loc = await deliveryApi.getPlaceDetail(pred.placeId, goongSessionToken);
+        goongSessionToken = deliveryApi.createSessionToken();
+
+        if (loc && mapPickerInstance) {
+          mapPickerInstance.panToLocation(loc.lat, loc.lng, 17);
+          if (statusGeocode) {
+            statusGeocode.textContent = `📍 Đã ghim vị trí theo "${pred.description}". Bạn có thể bật chế độ Vệ tinh và kéo ghim đỏ để tinh chỉnh chính xác tới cổng nhà.`;
+            statusGeocode.classList.remove('hidden');
+          }
+        }
+      });
+      fragment.appendChild(item);
+    });
+
+    suggestionsDropdown.appendChild(fragment);
+    suggestionsDropdown.classList.remove('hidden');
+  };
+
+  /**
+   * Tự động định vị & ghim bản đồ qua Goong Forward Geocode kèm Fallback đa tầng (Chi tiết -> Tâm Xã -> Tâm Huyện)
+   */
+  const triggerCompositeGeocode = async (isManual = false) => {
+    const detail = (inputNewAddr ? inputNewAddr.value : '').trim();
+    const { ward, district, province } = getSelectedDivisionNames();
+
+    if (!detail && !ward && !district) {
+      if (isManual) {
+        toast.warning('Vui lòng chọn Phường/Xã hoặc nhập địa chỉ chi tiết trước khi tìm vị trí.');
+      }
+      return;
+    }
+
+    if (autocompleteAbortController) {
+      autocompleteAbortController.abort();
+    }
+    if (suggestionsDropdown) {
+      suggestionsDropdown.classList.add('hidden');
     }
 
     if (btnSearchMap) {
@@ -580,116 +769,47 @@ function initAddressEvents() {
     }
 
     try {
-      const candidates = await deliveryApi.geocodeAddress(text);
-      if (suggestionsDropdown) {
-        suggestionsDropdown.replaceChildren();
-        suggestionsDropdown.classList.add('hidden');
-      }
-
+      const candidates = await deliveryApi.geocodeAddress({ detail, ward, district, province });
       if (candidates && candidates.length > 0) {
-        // MẶC ĐỊNH CHỌN OUTPUT ĐẦU TIÊN theo đúng yêu cầu
         const best = candidates[0];
-        const zoomLevel = best.isGps ? 17 : (best.isFallback ? 15 : 16);
-        if (mapPickerInstance) {
-          mapPickerInstance.panToLocation(best.lat, best.lng, zoomLevel);
-        }
+        const zoomLevel = best.isGps ? 17 : (best.isFallback ? 15 : 16.5);
 
-        if (statusGeocode) {
-          if (best.isGps) {
-            statusGeocode.textContent = `📍 Đã ghim chính xác theo Tọa độ GPS (${best.lat.toFixed(6)}, ${best.lng.toFixed(6)}).`;
-          } else if (best.isFallback && best.landmarkHint) {
-            statusGeocode.textContent = `📍 Đã định vị theo khu vực: "${best.address}". Do "${best.landmarkHint}" là địa danh cầu đường / thôn xóm dân sinh, bạn chỉ cần kéo thả ghim đỏ trên bản đồ để đặt đúng vị trí công trình nhận tôn.`;
-          } else {
-            statusGeocode.textContent = `📍 Đã tự động chọn vị trí: "${best.address}". Bạn có thể kéo thả ghim đỏ để tinh chỉnh nếu có xê dịch.`;
+        if (!detail && ward && mapPickerInstance) {
+          // Khi mới chỉ chọn dropdown Phường/Xã (chưa gõ thôn/xóm): đưa camera về tâm Xã để khách dễ nhìn
+          mapPickerInstance.flyToArea(best.lat, best.lng, 14.5);
+          if (statusGeocode) {
+            statusGeocode.textContent = `📍 Đã đưa bản đồ về khu vực ${ward}. Hãy nhập thêm thôn/xóm/địa danh hoặc nhấp trực tiếp lên bản đồ để đặt ghim.`;
+            statusGeocode.classList.remove('hidden');
           }
-          statusGeocode.classList.remove('hidden');
-        }
-
-        // Nếu có nhiều hơn 1 output, hiển thị dropdown để người dùng xem hoặc chọn lại
-        if (candidates.length > 1 && suggestionsDropdown) {
-          candidates.forEach((cand, idx) => {
-            const item = document.createElement('div');
-            item.className = 'address-suggestion-item' + (idx === 0 ? ' address-suggestion-item--selected' : '');
-            
-            const icon = document.createElement('span');
-            icon.className = 'address-suggestion-icon';
-            icon.textContent = idx === 0 ? '✓' : '📍';
-
-            const txt = document.createElement('span');
-            txt.className = 'address-suggestion-text';
-            txt.textContent = cand.address;
-
-            item.appendChild(icon);
-            item.appendChild(txt);
-
-            item.addEventListener('click', () => {
-              if (mapPickerInstance) {
-                mapPickerInstance.panToLocation(cand.lat, cand.lng, 16);
-              }
-              if (statusGeocode) {
-                statusGeocode.textContent = `📍 Đã ghim vị trí theo: "${cand.address}". Bạn có thể kéo ghim đỏ để tinh chỉnh.`;
-                statusGeocode.classList.remove('hidden');
-              }
-              suggestionsDropdown.classList.add('hidden');
-            });
-
-            suggestionsDropdown.appendChild(item);
-          });
-          suggestionsDropdown.classList.remove('hidden');
-        }
-
-        if (isManual) {
-          toast.success('Đã tìm thấy và ghim vị trí trên bản đồ.');
+        } else {
+          mapPickerInstance?.panToLocation(best.lat, best.lng, zoomLevel);
+          if (statusGeocode) {
+            if (best.isGps) {
+              statusGeocode.textContent = `📍 Đã ghim chính xác theo Tọa độ GPS (${best.lat.toFixed(6)}, ${best.lng.toFixed(6)}).`;
+            } else if (best.isFallback) {
+              statusGeocode.textContent = `📍 Đã đưa bản đồ về trung tâm "${best.address}". Do địa chỉ thôn/xóm chi tiết chưa có trên bản đồ số, quý khách vui lòng bật chế độ "Vệ tinh" và kéo ghim đỏ tới đúng vị trí nhà/công trình.`;
+            } else {
+              statusGeocode.textContent = `📍 Đã tự động ghim vị trí: "${best.address}". Bạn có thể kéo thả ghim đỏ để tinh chỉnh nếu cần.`;
+            }
+            statusGeocode.classList.remove('hidden');
+          }
+          if (isManual) {
+            toast.success(best.isFallback
+              ? 'Đã đưa bản đồ về trung tâm Xã. Vui lòng kéo ghim đỏ tới đúng vị trí nhà.'
+              : 'Đã tìm thấy và ghim vị trí trên bản đồ Goong.');
+          }
         }
       } else if (isManual) {
-        toast.info('Chưa tìm thấy tọa độ tự động. Quý khách vui lòng nhấp trực tiếp trên bản đồ để ghim vị trí.');
+        toast.info('Chưa tìm thấy tọa độ tự động. Quý khách vui lòng nhấp trực tiếp trên bản đồ để đặt ghim.');
         if (statusGeocode) {
-          statusGeocode.textContent = 'ℹ Không tìm thấy vị trí tự động. Quý khách vui lòng nhấp trực tiếp trên bản đồ để ghim vị trí.';
+          statusGeocode.textContent = 'ℹ Không tìm thấy vị trí tự động. Quý khách vui lòng bật chế độ "Vệ tinh" và nhấp trực tiếp lên bản đồ để ghim vị trí nhà.';
           statusGeocode.classList.remove('hidden');
         }
       }
     } catch (err) {
-      console.warn('Lỗi định vị địa chỉ:', err);
+      console.warn('Lỗi định vị địa chỉ Goong:', err);
     } finally {
-      if (btnSearchMap) {
-        btnSearchMap.disabled = false;
-        btnSearchMap.innerHTML = `
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
-          <span>Tìm vị trí</span>
-        `;
-      }
-    }
-  };
-
-  /**
-   * Ghép chuỗi địa chỉ từ 3 dropdown (Tỉnh, Huyện, Xã) + Địa chỉ cụ thể để tìm kiếm
-   */
-  const triggerCompositeGeocode = (isManual = false) => {
-    const detail = (inputNewAddr ? inputNewAddr.value : '').trim();
-
-    // Nếu người dùng nhập thẳng tọa độ GPS (hoặc dán từ Google Maps)
-    const coordMatch = detail.match(/(?:@)?([+-]?\d{1,2}\.\d+)[,\s]+([+-]?\d{1,3}\.\d+)/);
-    if (coordMatch) {
-      performGeocode(detail, isManual);
-      return;
-    }
-
-    const wardName = selectWard && selectWard.selectedIndex > 0 ? (selectWard.options[selectWard.selectedIndex]?.dataset.name || selectWard.options[selectWard.selectedIndex]?.text) : '';
-    const distName = selectDistrict && selectDistrict.selectedIndex > 0 ? (selectDistrict.options[selectDistrict.selectedIndex]?.dataset.name || selectDistrict.options[selectDistrict.selectedIndex]?.text) : '';
-    const provName = selectProvince && selectProvince.selectedIndex > 0 ? (selectProvince.options[selectProvince.selectedIndex]?.dataset.name || selectProvince.options[selectProvince.selectedIndex]?.text) : '';
-
-    const parts = [];
-    if (detail) parts.push(detail);
-    if (wardName) parts.push(wardName);
-    if (distName) parts.push(distName);
-    if (provName) parts.push(provName);
-
-    const query = parts.join(', ');
-    if (query) {
-      performGeocode(query, isManual);
+      resetSearchBtnLabel();
     }
   };
 
@@ -739,9 +859,7 @@ function initAddressEvents() {
       } catch (err) {
         console.warn('Lỗi khi nạp quận huyện:', err);
       }
-
-      // Tự động định vị cấp Tỉnh
-      triggerCompositeGeocode(false);
+      // Tiết kiệm quota Goong: không gọi geocode khi mới chọn Tỉnh
     });
   }
 
@@ -758,7 +876,6 @@ function initAddressEvents() {
       }
 
       if (!distCode) {
-        triggerCompositeGeocode(false);
         return;
       }
 
@@ -788,9 +905,7 @@ function initAddressEvents() {
       } catch (err) {
         console.warn('Lỗi khi nạp phường xã:', err);
       }
-
-      // Tự động định vị cấp Huyện + Tỉnh
-      triggerCompositeGeocode(false);
+      // Tiết kiệm quota Goong: không gọi geocode khi mới chọn Huyện, chờ chọn tới Phường/Xã
     });
   }
 
@@ -798,12 +913,13 @@ function initAddressEvents() {
   if (selectWard) {
     selectWard.addEventListener('change', () => {
       clearNewAddressError();
-      // Tự động định vị cấp Xã + Huyện + Tỉnh
+      lastAutocompleteQuery = '';
+      // Đưa bản đồ bay về khu vực Phường/Xã (hoặc tự động ghim nếu khách đã gõ địa chỉ chi tiết trước đó)
       triggerCompositeGeocode(false);
     });
   }
 
-  // Lắng nghe người dùng gõ địa chỉ chi tiết: Debounce 600ms tự động ghim vị trí
+  // Lắng nghe người dùng gõ địa chỉ chi tiết: Debounce 700ms gợi ý Goong Autocomplete
   if (inputNewAddr) {
     inputNewAddr.addEventListener('input', () => {
       clearNewAddressError();
@@ -813,8 +929,8 @@ function initAddressEvents() {
       }
 
       geocodeDebounceTimer = setTimeout(() => {
-        triggerCompositeGeocode(false);
-      }, 600);
+        fetchAutocompleteSuggestions();
+      }, 700);
     });
 
     // Nhấn Enter trong ô nhập địa chỉ: Tìm kiếm ngay lập tức
@@ -868,7 +984,7 @@ function initAddressEvents() {
           statusGeocode.classList.remove('hidden');
         }
       } catch (err) {
-        toast.warning('Không thể lấy vị trí GPS từ trình duyệt. Vui lòng bấm trực tiếp trên bản đồ.');
+        toast.warning(err?.message || 'Không thể lấy vị trí GPS từ trình duyệt. Vui lòng bấm trực tiếp trên bản đồ.');
       } finally {
         btnGps.disabled = false;
         btnGps.innerHTML = `
@@ -959,10 +1075,21 @@ function initAddressEvents() {
       // 5. Bắt buộc phải ghim vị trí trên bản đồ
       if (!newAddressCoordinates.lat || !newAddressCoordinates.lng) {
         if (errorNewAddr) {
-          errorNewAddr.textContent = 'Vui lòng nhấp trên bản đồ để ghim vị trí nhận hàng.';
+          errorNewAddr.textContent = 'Vui lòng bấm "Tìm vị trí" hoặc nhấp trên bản đồ để ghim vị trí nhận hàng.';
           errorNewAddr.classList.remove('hidden');
         }
         toast.warning('Vui lòng ghim vị trí công trình nhận hàng trên bản đồ.');
+        return;
+      }
+
+      // 6. Chặn lưu địa chỉ giao tận nơi nếu vị trí ghim nằm ngoài bán kính phục vụ (limitedDistance)
+      if (currentDeliveryMethod === 'SHIPPING' && newAddressDistanceInfo && !newAddressDistanceInfo.withinRadius) {
+        const hotline = newAddressDistanceInfo.storeHotline || (storeInfoData && storeInfoData.storeHotline) || '0987654321';
+        if (errorNewAddr) {
+          errorNewAddr.textContent = `Vị trí ghim hiện vượt quá bán kính phục vụ (${newAddressDistanceInfo.distanceKm ?? '?'} km / tối đa ${newAddressDistanceInfo.maxRadiusKm} km). Quý khách vui lòng kiểm tra lại vị trí ghim, chọn "Nhận tại cửa hàng" hoặc liên hệ Hotline ${hotline}.`;
+          errorNewAddr.classList.remove('hidden');
+        }
+        toast.warning('Vị trí ghim nằm ngoài bán kính giao hàng tận nơi của đại lý.');
         return;
       }
 

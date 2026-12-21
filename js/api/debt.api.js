@@ -26,6 +26,15 @@ export const debtApi = {
   },
 
   /**
+   * Lấy thống kê tổng hợp công nợ toàn hệ thống theo bộ lọc (Admin / Manager)
+   * @param {Object} params - { keyword, orderId, isCompleted, updatedFrom, updatedTo }
+   * @returns {Promise<Object>}
+   */
+  getManagerDebtStats(params = {}) {
+    return client.get(`/manager/debts/stats${buildQuery(params)}`);
+  },
+
+  /**
    * Xem chi tiết công nợ theo ID (Admin / Manager)
    * @param {number|string} debtId
    * @returns {Promise<Object>}
@@ -80,6 +89,15 @@ export const debtApi = {
    */
   getMyDebts(params = {}) {
     return client.get(`/debts${buildQuery(params)}`);
+  },
+
+  /**
+   * Khách hàng lấy thống kê tổng hợp công nợ của chính mình theo bộ lọc (chỉ đọc)
+   * @param {Object} params - { orderId, isCompleted, updatedFrom, updatedTo }
+   * @returns {Promise<Object>}
+   */
+  getMyDebtStats(params = {}) {
+    return client.get(`/debts/stats${buildQuery(params)}`);
   },
 
   /**

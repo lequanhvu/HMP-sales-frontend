@@ -875,6 +875,25 @@
   margin: 0;
 }
 
+.btn-switch-pickup-inline {
+  margin-top: 6px;
+  align-self: flex-start;
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid #dc2626;
+  background-color: #ffffff;
+  color: #b91c1c;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-switch-pickup-inline:hover {
+  background-color: #dc2626;
+  color: #ffffff;
+}
+
 /* 5. Marker Pins trên Leaflet */
 .map-marker-badge {
   display: flex;

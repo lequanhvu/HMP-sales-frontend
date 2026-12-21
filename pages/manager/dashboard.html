@@ -64,7 +64,7 @@
             </div>
           </a>
 
-          <!-- Card 2: Đơn hàng -->
+          <!-- Card 2: Đơn hàng tháng này -->
           <a href="./orders.html" class="admin-metric-card admin-metric-card--link">
             <div class="admin-metric-card__icon-box admin-metric-card__icon-box--cyan">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -75,12 +75,12 @@
             </div>
             <div class="admin-metric-card__data">
               <span id="metric-orders-count" class="admin-metric-card__number">0</span>
-              <span class="admin-metric-card__label">Đơn hàng</span>
+              <span class="admin-metric-card__label">Đơn hàng tháng này</span>
             </div>
           </a>
 
-          <!-- Card 3: Khách hàng -->
-          <a href="./customers.html" class="admin-metric-card admin-metric-card--link">
+          <!-- Card 3: Người dùng đang hoạt động -->
+          <a href="./customers.html?status=ACTIVE" class="admin-metric-card admin-metric-card--link">
             <div class="admin-metric-card__icon-box admin-metric-card__icon-box--indigo">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
@@ -89,123 +89,109 @@
             </div>
             <div class="admin-metric-card__data">
               <span id="metric-users-count" class="admin-metric-card__number">0</span>
-              <span class="admin-metric-card__label">Khách hàng</span>
+              <span class="admin-metric-card__label">Người dùng đang hoạt động</span>
             </div>
           </a>
 
-          <!-- Card 4: Doanh thu -->
-          <div class="admin-metric-card">
+          <!-- Card 4: Công nợ năm nay (chưa tất toán) -->
+          <a href="./debts.html?isCompleted=false" class="admin-metric-card admin-metric-card--link">
             <div class="admin-metric-card__icon-box admin-metric-card__icon-box--amber">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"></circle>
-                <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"></path>
-                <line x1="12" y1="6" x2="12" y2="8"></line>
-                <line x1="12" y1="16" x2="12" y2="18"></line>
+                <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                <line x1="2" y1="10" x2="22" y2="10"></line>
               </svg>
             </div>
             <div class="admin-metric-card__data">
-              <span class="admin-metric-card__number">2.8 tỷ</span>
-              <span class="admin-metric-card__label">Doanh thu</span>
+              <span id="metric-debts-count" class="admin-metric-card__number">0</span>
+              <span class="admin-metric-card__label">Công nợ năm nay</span>
             </div>
-          </div>
+          </a>
         </section>
 
-        <!-- Khối Biểu đồ & Phân tích Đồ họa -->
+        <!-- Hàng 2: Biểu đồ tròn đơn hàng hôm nay & Top 5 khách hàng đăng ký gần nhất -->
         <section class="admin-charts-grid">
-          <!-- Biểu đồ 1: Doanh thu theo thời gian -->
+          <!-- Cột trái: Đơn hàng hôm nay theo trạng thái -->
           <div class="admin-chart-card">
             <div class="admin-chart-card__header">
-              <h2 class="admin-chart-card__title">Doanh thu theo thời gian</h2>
-              <span class="admin-chart-card__badge">Năm 2026</span>
-            </div>
-            <div class="admin-chart-card__body">
-              <div class="admin-line-chart-wrap">
-                <svg class="admin-line-chart" viewBox="0 0 600 240" preserveAspectRatio="none">
-                  <defs>
-                    <linearGradient id="revenue-area" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.3"></stop>
-                      <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.0"></stop>
-                    </linearGradient>
-                  </defs>
-                  <line x1="40" y1="40" x2="580" y2="40" stroke="#f1f5f9" stroke-width="1"></line>
-                  <line x1="40" y1="90" x2="580" y2="90" stroke="#f1f5f9" stroke-width="1"></line>
-                  <line x1="40" y1="140" x2="580" y2="140" stroke="#f1f5f9" stroke-width="1"></line>
-                  <line x1="40" y1="190" x2="580" y2="190" stroke="#e2e8f0" stroke-width="1.5"></line>
-
-                  <text x="10" y="44" fill="#94a3b8" font-size="11" font-family="sans-serif">3.0</text>
-                  <text x="10" y="94" fill="#94a3b8" font-size="11" font-family="sans-serif">2.0</text>
-                  <text x="10" y="144" fill="#94a3b8" font-size="11" font-family="sans-serif">1.0</text>
-                  <text x="25" y="194" fill="#94a3b8" font-size="11" font-family="sans-serif">0</text>
-
-                  <polygon points="50,185 90,170 135,178 180,150 225,142 270,146 315,135 360,138 405,100 450,118 495,95 540,65 540,190 50,190" fill="url(#revenue-area)"></polygon>
-                  <polyline points="50,185 90,170 135,178 180,150 225,142 270,146 315,135 360,138 405,100 450,118 495,95 540,65" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></polyline>
-
-                  <circle cx="405" cy="100" r="5" fill="#ffffff" stroke="#2563eb" stroke-width="3"></circle>
-                  <circle cx="540" cy="65" r="5" fill="#ffffff" stroke="#2563eb" stroke-width="3"></circle>
-
-                  <g transform="translate(375, 45)">
-                    <rect x="0" y="0" width="60" height="30" rx="6" fill="#ffffff" filter="drop-shadow(0 2px 5px rgba(0,0,0,0.15))" stroke="#e2e8f0"></rect>
-                    <text x="30" y="13" text-anchor="middle" fill="#64748b" font-size="9" font-weight="600">T8</text>
-                    <text x="30" y="24" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="800">2,1 tỷ</text>
-                  </g>
-
-                  <text x="50" y="212" text-anchor="middle" fill="#94a3b8" font-size="11">T1</text>
-                  <text x="95" y="212" text-anchor="middle" fill="#94a3b8" font-size="11">T2</text>
-                  <text x="140" y="212" text-anchor="middle" fill="#94a3b8" font-size="11">T3</text>
-                  <text x="185" y="212" text-anchor="middle" fill="#94a3b8" font-size="11">T4</text>
-                  <text x="230" y="212" text-anchor="middle" fill="#94a3b8" font-size="11">T5</text>
-                  <text x="275" y="212" text-anchor="middle" fill="#94a3b8" font-size="11">T6</text>
-                  <text x="320" y="212" text-anchor="middle" fill="#94a3b8" font-size="11">T7</text>
-                  <text x="365" y="212" text-anchor="middle" fill="#94a3b8" font-size="11">T8</text>
-                  <text x="410" y="212" text-anchor="middle" fill="#94a3b8" font-size="11">T9</text>
-                  <text x="455" y="212" text-anchor="middle" fill="#94a3b8" font-size="11">T10</text>
-                  <text x="500" y="212" text-anchor="middle" fill="#94a3b8" font-size="11">T11</text>
-                  <text x="540" y="212" text-anchor="middle" fill="#94a3b8" font-size="11">T12</text>
-                </svg>
-              </div>
-            </div>
-          </div>
-
-          <!-- Biểu đồ 2: Đơn hàng theo trạng thái -->
-          <div class="admin-chart-card">
-            <div class="admin-chart-card__header">
-              <h2 class="admin-chart-card__title">Đơn hàng theo trạng thái</h2>
+              <h2 class="admin-chart-card__title">Đơn hàng hôm nay</h2>
+              <span class="admin-chart-card__badge">Hôm nay</span>
             </div>
             <div class="admin-chart-card__body admin-donut-card-body">
               <div class="admin-donut-wrap">
-                <svg class="admin-donut-svg" viewBox="0 0 160 160">
+                <svg id="donut-chart-svg" class="admin-donut-svg" viewBox="0 0 160 160">
                   <circle cx="80" cy="80" r="54" fill="none" stroke="#f1f5f9" stroke-width="22"></circle>
-                  <circle cx="80" cy="80" r="54" fill="none" stroke="#10b981" stroke-width="22" stroke-dasharray="152 340" stroke-dashoffset="0"></circle>
-                  <circle cx="80" cy="80" r="54" fill="none" stroke="#3b82f6" stroke-width="22" stroke-dasharray="136 340" stroke-dashoffset="-152"></circle>
-                  <circle cx="80" cy="80" r="54" fill="none" stroke="#f59e0b" stroke-width="22" stroke-dasharray="52 340" stroke-dashoffset="-288"></circle>
                 </svg>
                 <div class="admin-donut-center">
                   <span id="donut-total-number" class="admin-donut-number">0</span>
-                  <span class="admin-donut-label">Tổng cộng</span>
+                  <span class="admin-donut-label">Tổng hôm nay</span>
                 </div>
               </div>
 
-              <div class="admin-donut-legend">
-                <div class="admin-legend-item">
-                  <span class="admin-legend-dot admin-legend-dot--amber"></span>
-                  <span class="admin-legend-text">Chờ xác nhận</span>
-                  <span class="admin-legend-percent">15%</span>
+              <div id="donut-legend-list" class="admin-donut-legend"></div>
+            </div>
+          </div>
+
+          <!-- Cột phải: Top 5 khách hàng đăng ký gần nhất -->
+          <div class="admin-chart-card recent-customers-card">
+            <div class="admin-chart-card__header">
+              <div class="recent-customers-card__heading">
+                <div class="recent-customers-card__title-row">
+                  <svg class="recent-customers-card__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                  </svg>
+                  <h2 class="admin-chart-card__title">Khách hàng đăng ký gần nhất</h2>
                 </div>
-                <div class="admin-legend-item">
-                  <span class="admin-legend-dot admin-legend-dot--blue"></span>
-                  <span class="admin-legend-text">Đang xử lý</span>
-                  <span class="admin-legend-percent">40%</span>
-                </div>
-                <div class="admin-legend-item">
-                  <span class="admin-legend-dot admin-legend-dot--green"></span>
-                  <span class="admin-legend-text">Đã giao</span>
-                  <span class="admin-legend-percent">45%</span>
-                </div>
+                <p class="recent-customers-card__subtitle">5 khách hàng mới đăng ký tài khoản gần đây</p>
               </div>
+              <span class="admin-chart-card__badge">Top 5</span>
+            </div>
+
+            <div id="recent-customers-table-wrap" class="recent-customers-table-wrap">
+              <table class="recent-customers-table">
+                <thead>
+                  <tr>
+                    <th>Tên</th>
+                    <th>Ngày</th>
+                    <th>Trạng thái</th>
+                  </tr>
+                </thead>
+                <tbody id="recent-customers-tbody"></tbody>
+              </table>
+            </div>
+            <p id="recent-customers-empty" class="recent-customers-empty hidden">Chưa có khách hàng đăng ký gần đây.</p>
+
+            <div class="recent-customers-footer">
+              <span id="recent-customers-footer-count">Tổng số khách hàng mới hiển thị: 0</span>
+              <a href="./users.html?role=CUSTOMER" class="recent-customers-link">Xem tất cả &rarr;</a>
             </div>
           </div>
         </section>
 
+        <template id="recent-customer-row-template">
+          <tr>
+            <td class="recent-customers-table__name"></td>
+            <td class="recent-customers-table__date"></td>
+            <td><span class="recent-status-badge"></span></td>
+          </tr>
+        </template>
+
+        <!-- Hàng 3: Biểu đồ miền thống kê đơn hàng trong năm hiện tại (Full width) -->
+        <section class="admin-area-chart-section">
+          <div class="admin-chart-card">
+            <div class="admin-chart-card__header">
+              <h2 class="admin-chart-card__title">Đơn hàng theo thời gian</h2>
+              <span id="dashboard-chart-year" class="admin-chart-card__badge">Năm hiện tại</span>
+            </div>
+            <div class="admin-chart-card__body">
+              <div class="admin-line-chart-wrap">
+                <svg id="orders-area-chart" class="admin-line-chart" viewBox="0 0 960 315"></svg>
+              </div>
+            </div>
+          </div>
+        </section>
       </section>
     </div>
   </main>

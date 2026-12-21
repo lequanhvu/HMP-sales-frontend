@@ -152,16 +152,20 @@
   font-weight: 500;
 }
 
-/* 4. KHỐI BIỂU ĐỒ (CHARTS GRID) */
+/* 4. KHỐI BIỂU ĐỒ (HÀNG 2 FULL-WIDTH + HÀNG 3 2 CỘT) */
+.admin-area-chart-section {
+  width: 100%;
+}
+
 .admin-charts-grid {
   display: grid;
   grid-template-columns: 1fr;
   gap: 1.5rem;
 }
 
-@media (min-width: 1200px) {
+@media (min-width: 992px) {
   .admin-charts-grid {
-    grid-template-columns: 1.6fr 1.2fr;
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 
@@ -207,15 +211,18 @@
   justify-content: center;
 }
 
-/* Biểu đồ Line Chart */
+/* Biểu đồ Line Chart full-width (viewBox 960x315) */
 .admin-line-chart-wrap {
   width: 100%;
-  height: 240px;
+  overflow-x: auto;
+  padding-bottom: 0.25rem;
 }
 
 .admin-line-chart {
+  display: block;
   width: 100%;
-  height: 100%;
+  min-width: 640px;
+  height: auto;
 }
 
 /* Biểu đồ Donut Chart */
@@ -295,12 +302,24 @@
   background-color: #f59e0b;
 }
 
+.admin-legend-dot--cyan {
+  background-color: #06b6d4;
+}
+
 .admin-legend-dot--blue {
   background-color: #3b82f6;
 }
 
+.admin-legend-dot--indigo {
+  background-color: #6366f1;
+}
+
 .admin-legend-dot--green {
   background-color: #10b981;
+}
+
+.admin-legend-dot--red {
+  background-color: #ef4444;
 }
 
 .admin-legend-text {
@@ -311,4 +330,133 @@
 .admin-legend-percent {
   font-weight: 700;
   color: #0f172a;
+}
+
+/* 5. THẺ TOP 5 KHÁCH HÀNG ĐĂNG KÝ GẦN NHẤT */
+.recent-customers-card__heading {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.recent-customers-card__title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.recent-customers-card__icon {
+  color: #1351b4;
+  flex-shrink: 0;
+}
+
+.recent-customers-card__subtitle {
+  font-size: 0.825rem;
+  color: #64748b;
+  margin: 0;
+}
+
+.recent-customers-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.recent-customers-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.recent-customers-table th {
+  text-align: left;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #64748b;
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid #e2e8f0;
+  background-color: #f8fafc;
+}
+
+.recent-customers-table th:last-child,
+.recent-customers-table td:last-child {
+  text-align: right;
+}
+
+.recent-customers-table td {
+  padding: 0.8rem 0.75rem;
+  border-bottom: 1px solid #f1f5f9;
+  color: #1e293b;
+  vertical-align: middle;
+}
+
+.recent-customers-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.recent-customers-table tbody tr:hover {
+  background-color: #f8fafc;
+}
+
+.recent-customers-table__name {
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.recent-customers-table__date {
+  color: #475569;
+  white-space: nowrap;
+}
+
+.recent-status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.65rem;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.recent-status-badge--active {
+  background-color: #ecfdf5;
+  color: #059669;
+}
+
+.recent-status-badge--locked {
+  background-color: #fef2f2;
+  color: #dc2626;
+}
+
+.recent-customers-empty {
+  text-align: center;
+  color: #64748b;
+  font-size: 0.875rem;
+  padding: 2rem 1rem;
+  margin: 0;
+}
+
+.recent-customers-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 1rem;
+  margin-top: auto;
+  border-top: 1px solid #f1f5f9;
+  font-size: 0.825rem;
+  color: #64748b;
+}
+
+.recent-customers-link {
+  color: #0f172a;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  white-space: nowrap;
+}
+
+.recent-customers-link:hover {
+  color: #1351b4;
 }

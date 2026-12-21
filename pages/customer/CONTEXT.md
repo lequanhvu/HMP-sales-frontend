@@ -44,6 +44,12 @@ The Customer Module (`pages/customer/`) provides a complete, modern e-commerce s
   - `js/utils/format.js`, `js/utils/storage.js`
 
 ## Refactor Log
+### 2026-12-22 | @antigravity
+- **Nâng cấp Toàn diện Bản đồ & Tự động Ghim Địa chỉ Nông thôn sang Goong Map (`order.html`, `profile.html`, `map-picker.js`, `delivery.api.js`)**:
+  - **Hiển thị Vector WebGL (`@goongmaps/goong-js@1.0.9`)**: Thay thế hoàn toàn Leaflet 1.9.4 bằng Goong Map JS SDK với cụm nút chuyển đổi trực quan **"Đường phố"** (`goong_map_web.json`) và **"Vệ tinh"** (`goong_satellite.json`), kèm vẽ vòng tròn bán kính phục vụ bằng GeoJSON Polygon 64 cạnh tự khôi phục khi đổi style và fallback lớp nền tự động nếu môi trường dev chưa điền `GOONG_MAPTILES_KEY`.
+  - **Định vị Goong qua Backend Proxy & Tối ưu Quota**: Thay thế ArcGIS Geocoder bằng các API `/api/v1/delivery/places/autocomplete`, `/places/detail`, `/geocode` (giấu `GOONG_API_KEY` ở Backend + Redis Cache 24h + IP Rate Limit 30 req/phút). Áp dụng Lazy Map Init, bỏ gọi geocode thừa khi mới chọn Tỉnh/Huyện, Debounce 700ms kèm `sessionToken` + `AbortController`, và tuyệt đối **không gọi Reverse Geocoding khi `dragend`** để bảo toàn ghi chú thôn/xóm của khách.
+  - **Fallback Nông thôn Đa tầng & Kiểm soát Bán kính**: Tự động lùi về tâm Xã (`WARD`) hoặc Huyện (`DISTRICT`) nếu thôn/xóm quá sâu chưa có dữ liệu số; khóa nút Lưu địa chỉ mới / nút Xác nhận đặt hàng giao tận nơi khi vượt `maxRadiusKm` kèm nút gợi ý chuyển nhanh sang *Nhận tại cửa hàng*.
+
 ### 2026-11-27 | @antigravity (Session #33)
 - **Chuẩn hóa Hiệu ứng Hover Nút Trạng Thái & Nút Sidebar Đã Chọn (Standardize Button Hover)**:
   - Khắc phục triệt để lỗi màu nền sáng chói làm mất chữ khi hover vào các nút đang active / selected:

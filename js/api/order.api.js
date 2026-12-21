@@ -96,6 +96,22 @@ export const orderApi = {
   },
 
   /**
+   * Lấy thống kê tổng hợp đơn hàng theo bộ lọc hiện tại (không tính tiền đơn hủy)
+   * @param {Object} params - { orderId, dateFrom, dateTo, customerName, customerPhone, customerEmail, status }
+   * @returns {Promise<Object>}
+   */
+  getManagerOrderStats(params = {}) {
+    const searchParams = new URLSearchParams();
+    Object.entries(params).forEach(([key, val]) => {
+      if (val !== undefined && val !== null && val !== '') {
+        searchParams.append(key, val);
+      }
+    });
+    const qs = searchParams.toString();
+    return client.get(qs ? `/manager/orders/stats${qs}` : '/manager/orders/stats');
+  },
+
+  /**
    * Admin / Manager tạo đơn hàng hộ khách hàng
    * @param {Object} payload - { customerId, receiverName, receiverPhone, shippingAddress, deliveryMethod, note, items }
    * @returns {Promise<Object>}

@@ -6,6 +6,20 @@ import { client } from './client.js';
 
 export const dashboardApi = {
   /**
+   * Lấy dữ liệu tổng quan Dashboard dành cho Admin (GET /api/v1/admin/dashboard/overview)
+   */
+  getAdminOverview() {
+    return client.get('/admin/dashboard/overview');
+  },
+
+  /**
+   * Lấy dữ liệu tổng quan Dashboard dành cho Quản lý (GET /api/v1/manager/dashboard/overview)
+   */
+  getManagerOverview() {
+    return client.get('/manager/dashboard/overview');
+  },
+
+  /**
    * Lấy tổng số lượng sản phẩm từ backend (GET /api/v1/products?size=1)
    */
   async getProductsTotal() {

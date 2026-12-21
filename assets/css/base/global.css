@@ -145,7 +145,13 @@
   margin-top: var(--spacing-4);
 }
 
-/* Leaflet Map Marker Pins Chung Toàn Hệ Thống */
+/* Goong Map Marker Pins & Controls Chung Toàn Hệ Thống */
+.goong-marker-root {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .map-marker-badge {
   display: flex;
   align-items: center;
@@ -157,7 +163,7 @@
 }
 
 .map-marker-badge:hover {
-  transform: scale(1.15);
+  transform: scale(1.12);
 }
 
 .map-marker-badge--store {
@@ -172,7 +178,83 @@
   width: 36px;
   height: 40px;
   color: #ef4444;
-  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+  box-shadow: none;
+  border-radius: 0;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+}
+
+.goong-style-switcher {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 5;
+  display: inline-flex;
+  background-color: rgba(255, 255, 255, 0.96);
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 2px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
+}
+
+.goong-style-btn {
+  border: none;
+  background: transparent;
+  color: #334155;
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.goong-style-btn:hover {
+  color: #1351b4;
+}
+
+.goong-style-btn--active {
+  background-color: #1351b4;
+  color: #ffffff;
+}
+
+.goong-style-btn--active:hover {
+  background-color: #0c3e8e;
+  color: #ffffff;
+}
+
+.goong-popup-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: #1e293b;
+  padding: 2px 4px;
+}
+
+.goong-popup-card__title {
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.goong-popup-card__status--ok {
+  color: #059669;
+  font-weight: 600;
+}
+
+.goong-popup-card__status--danger {
+  color: #dc2626;
+  font-weight: 600;
+}
+
+.goong-popup-card__status--brand {
+  color: #1351b4;
+  font-weight: 600;
+}
+
+.goong-popup-card__hint {
+  font-size: 0.73rem;
+  color: #64748b;
 }
 
 

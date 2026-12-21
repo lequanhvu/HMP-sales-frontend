@@ -8,7 +8,7 @@ import { renderPagination } from '../components/pagination.js';
 import { showConfirmModal } from '../components/confirm-modal.js';
 import { toast } from '../components/toast.js';
 import { orderApi } from '../api/order.api.js';
-import { formatDateTime } from '../utils/format.js';
+import { formatDateTime, formatVnd } from '../utils/format.js';
 import { getStatusBadgeClass, translateOrderStatus } from '../utils/i18n.js';
 import { debounce } from '../utils/debounce.js';
 
@@ -26,9 +26,46 @@ document.addEventListener('DOMContentLoaded', async () => {
   const user = await requireStaffAuth();
   if (!user) return;
 
+  restoreFiltersFromUrl();
   bindEvents();
   await Promise.all([loadOrderStats(), loadOrders()]);
 });
+
+function restoreFiltersFromUrl() {
+  const qs = new URLSearchParams(window.location.search);
+  const page = Number(qs.get('page'));
+  state.page = Number.isInteger(page) && page >= 0 ? page : 0;
+  state.status = qs.get('status') ?? '';
+  state.keyword = qs.get('keyword') ?? '';
+  state.dateFrom = qs.get('dateFrom') ?? '';
+  state.dateTo = qs.get('dateTo') ?? '';
+
+  const statusSelect = document.getElementById('filter-status');
+  const searchInput = document.getElementById('filter-keyword');
+  const dateFromInput = document.getElementById('filter-date-from');
+  const dateToInput = document.getElementById('filter-date-to');
+  if (statusSelect) statusSelect.value = state.status;
+  if (searchInput) searchInput.value = state.keyword;
+  if (dateFromInput) dateFromInput.value = state.dateFrom;
+  if (dateToInput) dateToInput.value = state.dateTo;
+}
+
+function syncFiltersToUrl() {
+  const qs = new URLSearchParams();
+  if (state.status) qs.set('status', state.status);
+  if (state.keyword) qs.set('keyword', state.keyword);
+  if (state.dateFrom) qs.set('dateFrom', state.dateFrom);
+  if (state.dateTo) qs.set('dateTo', state.dateTo);
+  if (state.page > 0) qs.set('page', String(state.page));
+  const query = qs.toString();
+  const target = query ? `${window.location.pathname}?${query}` : window.location.pathname;
+  window.history.replaceState(null, '', target);
+}
+
+function refreshWithFilters() {
+  syncFiltersToUrl();
+  return Promise.all([loadOrderStats(), loadOrders()]);
+}
 
 function bindEvents() {
   const statusSelect = document.getElementById('filter-status');
@@ -42,7 +79,7 @@ function bindEvents() {
     statusSelect.addEventListener('change', () => {
       state.status = statusSelect.value || '';
       state.page = 0;
-      loadOrders();
+      refreshWithFilters();
     });
   }
 
@@ -50,7 +87,7 @@ function bindEvents() {
     searchInput.addEventListener('input', debounce(() => {
       state.keyword = searchInput.value.trim();
       state.page = 0;
-      loadOrders();
+      refreshWithFilters();
     }, 350));
   }
 
@@ -61,7 +98,7 @@ function bindEvents() {
       state.dateFrom = dateFromInput ? dateFromInput.value : '';
       state.dateTo = dateToInput ? dateToInput.value : '';
       state.page = 0;
-      loadOrders();
+      refreshWithFilters();
     });
   }
 
@@ -76,16 +113,13 @@ function bindEvents() {
       state.dateTo = '';
       state.status = '';
       state.page = 0;
-      loadOrders();
+      refreshWithFilters();
     });
   }
 }
 
-function buildFilterParams() {
-  const params = {
-    page: state.page,
-    size: state.size
-  };
+function buildFilterCriteria() {
+  const params = {};
 
   if (state.status) params.status = state.status;
   if (state.dateFrom) params.dateFrom = state.dateFrom;
@@ -110,17 +144,11 @@ function buildFilterParams() {
 
 async function loadOrderStats() {
   try {
-    const [allRes, pendingRes, shippingRes, completedRes] = await Promise.all([
-      orderApi.getManagerOrders({ size: 1 }),
-      orderApi.getManagerOrders({ status: 'PENDING', size: 1 }),
-      orderApi.getManagerOrders({ status: 'SHIPPING', size: 1 }),
-      orderApi.getManagerOrders({ status: 'COMPLETED', size: 1 })
-    ]);
-
-    setText('stat-total-orders', allRes?.meta?.totalElements ?? 0);
-    setText('stat-pending-orders', pendingRes?.meta?.totalElements ?? 0);
-    setText('stat-shipping-orders', shippingRes?.meta?.totalElements ?? 0);
-    setText('stat-completed-orders', completedRes?.meta?.totalElements ?? 0);
+    const stats = await orderApi.getManagerOrderStats(buildFilterCriteria());
+    setText('stat-total-orders', stats?.totalOrders ?? 0);
+    setText('stat-pending-orders', stats?.pendingOrders ?? 0);
+    setText('stat-completed-orders', stats?.completedOrders ?? 0);
+    setText('stat-total-amount', formatVnd(stats?.totalAmount ?? 0));
   } catch (err) {
     console.warn('[role-orders] Không thể tải thống kê đơn hàng:', err);
   }
@@ -134,7 +162,11 @@ async function loadOrders() {
   const paginationEl = document.getElementById('orders-pagination');
 
   try {
-    const pageData = await orderApi.getManagerOrders(buildFilterParams());
+    const pageData = await orderApi.getManagerOrders({
+      page: state.page,
+      size: state.size,
+      ...buildFilterCriteria()
+    });
     const items = pageData?.result || pageData?.content || [];
     const meta = pageData?.meta || { page: 0, size: state.size, totalElements: items.length, totalPages: 1 };
 
@@ -282,6 +314,7 @@ async function loadOrders() {
       showFirstLast: true,
       onPageChange: (nextPage) => {
         state.page = nextPage;
+        syncFiltersToUrl();
         loadOrders();
       }
     });

@@ -5,9 +5,9 @@
 import { requireCustomerAuth } from '../auth/auth.guard.js';
 import { loadHeader, loadFooter } from '../components/component-loader.js';
 import { userApi } from '../api/user.api.js';
-import { deliveryApi } from '../api/delivery.api.js';
+import { deliveryApi } from '../api/delivery.api.js?v=20261222_01';
 import { provincesApi } from '../api/provinces.api.js';
-import { MapPicker } from '../components/map-picker.js';
+import { MapPicker } from '../components/map-picker.js?v=20261222_02';
 import { toast } from '../components/toast.js';
 import { storage } from '../utils/storage.js';
 import { authState } from '../auth/auth.state.js';
@@ -487,10 +487,14 @@ function initAddressModalEvents() {
     if (!modalOverlay) return;
     modalOverlay.classList.add('modal-overlay--open');
 
-    // Nạp tỉnh thành lần đầu
-    loadProvincesDropdown();
+    // Nạp tỉnh thành lần đầu và đặt mặc định Thái Bình khi thêm mới
+    loadProvincesDropdown().then(() => {
+      if (!editingAddressId) {
+        selectDefaultThaiBinh();
+      }
+    });
 
-    // Lazy init Leaflet Map & tự động canh chuẩn kích thước sau khi hiệu ứng mở modal hoàn tất
+    // Lazy init Goong Map & tự động canh chuẩn kích thước sau khi hiệu ứng mở modal hoàn tất
     initModalMap();
     setTimeout(() => {
       if (mapPickerInstance) {
@@ -536,7 +540,7 @@ function initAddressModalEvents() {
         await mapPickerInstance.locateCurrentPosition();
         toast.info('Đã xác định vị trí GPS hiện tại của bạn.');
       } catch (err) {
-        toast.error('Không thể lấy tọa độ GPS từ trình duyệt.');
+        toast.error(err?.message || 'Không thể lấy tọa độ GPS từ trình duyệt.');
       } finally {
         btnGps.disabled = false;
         btnGps.innerHTML = `
@@ -550,13 +554,13 @@ function initAddressModalEvents() {
     });
   }
 
-  // Tự động tìm kiếm tọa độ (Forward Geocoding) khi nhập địa chỉ
+  // Tự động tìm kiếm tọa độ (Forward Geocoding) khi nhập địa chỉ — Debounce 700ms tiết kiệm quota Goong
   if (inputAddress) {
     inputAddress.addEventListener('input', () => {
       clearTimeout(geocodeDebounceTimer);
       geocodeDebounceTimer = setTimeout(() => {
         handleForwardGeocode();
-      }, 500);
+      }, 700);
     });
 
     // Khi người dùng bấm Enter trong ô nhập địa chỉ: Tìm kiếm và ghim ngay
@@ -566,12 +570,6 @@ function initAddressModalEvents() {
         clearTimeout(geocodeDebounceTimer);
         handleForwardGeocode();
       }
-    });
-
-    // Khi rời khỏi ô nhập địa chỉ (blur): Kích hoạt tìm kiếm ngay nếu chưa kịp debounce
-    inputAddress.addEventListener('blur', () => {
-      clearTimeout(geocodeDebounceTimer);
-      handleForwardGeocode();
     });
   }
 
@@ -601,16 +599,20 @@ function resetAddressModalForm() {
   if (inputAddress) inputAddress.value = '';
   if (checkboxDefault) checkboxDefault.checked = savedAddresses.length === 0; // Mặc định nếu là địa chỉ đầu tiên
 
-  if (selectProvince) selectProvince.value = '';
-  if (selectDistrict) {
-    selectDistrict.replaceChildren();
-    selectDistrict.appendChild(new Option('-- Chọn Quận / Huyện --', ''));
-    selectDistrict.disabled = true;
-  }
-  if (selectWard) {
-    selectWard.replaceChildren();
-    selectWard.appendChild(new Option('-- Chọn Phường / Xã --', ''));
-    selectWard.disabled = true;
+  if (isProvincesLoaded) {
+    selectDefaultThaiBinh();
+  } else {
+    if (selectProvince) selectProvince.value = '';
+    if (selectDistrict) {
+      selectDistrict.replaceChildren();
+      selectDistrict.appendChild(new Option('-- Chọn Quận / Huyện --', ''));
+      selectDistrict.disabled = true;
+    }
+    if (selectWard) {
+      selectWard.replaceChildren();
+      selectWard.appendChild(new Option('-- Chọn Phường / Xã --', ''));
+      selectWard.disabled = true;
+    }
   }
 
   modalCoordinates = { lat: null, lng: null };
@@ -702,6 +704,18 @@ function updateCoordsDisplay(lat, lng) {
    6. ĐỊA GIỚI HÀNH CHÍNH & FORWARD GEOCODING
    ========================================================================== */
 
+function selectDefaultThaiBinh() {
+  const selectProvince = document.getElementById('modal-select-province');
+  if (!selectProvince) return;
+  const targetOpt = Array.from(selectProvince.options).find((opt) =>
+    (opt.dataset.name || opt.textContent || '').toLowerCase().includes('thái bình')
+  );
+  if (targetOpt) {
+    selectProvince.value = targetOpt.value;
+    selectProvince.dispatchEvent(new Event('change'));
+  }
+}
+
 async function loadProvincesDropdown() {
   if (isProvincesLoaded) return;
   const selectProvince = document.getElementById('modal-select-province');
@@ -751,8 +765,7 @@ async function loadProvincesDropdown() {
       } catch (err) {
         console.warn('[Profile] Lỗi nạp quận huyện:', err);
       }
-
-      handleForwardGeocode();
+      // Tiết kiệm quota Goong: không gọi geocode khi mới chọn Tỉnh
     });
 
     // Lắng nghe thay đổi Huyện -> nạp Xã
@@ -779,8 +792,7 @@ async function loadProvincesDropdown() {
       } catch (err) {
         console.warn('[Profile] Lỗi nạp phường xã:', err);
       }
-
-      handleForwardGeocode();
+      // Tiết kiệm quota Goong: chờ chọn xong Phường/Xã
     });
 
     // Lắng nghe thay đổi Xã -> Geocode
@@ -799,7 +811,11 @@ async function preselectAddressDivisions(provName, distName, wardName) {
   const selectDistrict = document.getElementById('modal-select-district');
   const selectWard = document.getElementById('modal-select-ward');
 
-  if (!selectProvince || !provName) return;
+  if (!selectProvince) return;
+  if (!provName) {
+    selectDefaultThaiBinh();
+    return;
+  }
 
   // Tìm tỉnh theo tên
   const provOption = Array.from(selectProvince.options).find(opt => opt.dataset.name === provName);
@@ -884,14 +900,16 @@ async function handleForwardGeocode() {
   const distText = getOptionName(selectDistrict);
   const wardText = getOptionName(selectWard);
 
-  const fullQueryParts = [addrVal, wardText, distText, provText].filter(Boolean);
-  if (fullQueryParts.length === 0) return;
-
-  const searchQuery = fullQueryParts.join(', ');
+  if (!addrVal && !wardText && !distText) return;
 
   try {
-    if (geocodeStatus) geocodeStatus.textContent = 'Đang tìm kiếm vị trí...';
-    const candidates = await deliveryApi.geocodeAddress(searchQuery);
+    if (geocodeStatus) geocodeStatus.textContent = 'Đang tìm kiếm vị trí trên bản đồ Goong...';
+    const candidates = await deliveryApi.geocodeAddress({
+      detail: addrVal,
+      ward: wardText,
+      district: distText,
+      province: provText
+    });
 
     if (candidates && candidates.length > 0) {
       const best = candidates[0];
@@ -899,12 +917,12 @@ async function handleForwardGeocode() {
       updateCoordsDisplay(best.lat, best.lng);
 
       if (mapPickerInstance) {
-        mapPickerInstance.panToLocation(best.lat, best.lng, best.isFallback ? 15 : 16);
+        mapPickerInstance.panToLocation(best.lat, best.lng, best.isFallback ? 15 : 16.5);
       }
 
       if (geocodeStatus) {
-        if (best.isFallback && best.landmarkHint) {
-          geocodeStatus.textContent = `📍 Định vị theo: "${best.address}". Kéo thả ghim đỏ để đặt chính xác vị trí nhận tôn.`;
+        if (best.isFallback) {
+          geocodeStatus.textContent = `📍 Đã đưa bản đồ về trung tâm "${best.address}". Hãy bật "Vệ tinh" và kéo ghim đỏ tới đúng mái nhà/công trình.`;
         } else {
           geocodeStatus.textContent = `✓ Đã tự động ghim vị trí: ${best.address}`;
         }
