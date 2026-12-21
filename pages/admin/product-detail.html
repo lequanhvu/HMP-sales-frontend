@@ -112,6 +112,52 @@
               <div id="product-colors-list" class="product-colors-list"></div>
             </div>
 
+            <!-- Khối Thông Số & Thêm Vào Giỏ Hàng Tạo Đơn Hộ Khách -->
+            <div id="group-product-size" class="product-option-group">
+              <label for="input-product-size" class="product-option-group__label">
+                <span>Chiều dài (mét)</span>
+                <span class="product-option-group__note">(Cắt theo yêu cầu)</span>
+              </label>
+              <div class="product-input-row">
+                <input type="number" id="input-product-size" class="form-input-number" min="0.1" max="50" step="0.01" value="1">
+              </div>
+              <span id="error-product-size" class="input-error-message hidden" role="alert"></span>
+            </div>
+
+            <div id="group-product-dimensions" class="product-option-group hidden">
+              <label for="input-product-dimensions" class="product-option-group__label">
+                <span>Quy cách kích thước / Chi tiết bẻ chấn</span>
+                <span id="hint-product-dimensions" class="product-option-group__note"></span>
+              </label>
+              <input type="text" id="input-product-dimensions" class="form-input-text" maxlength="255" placeholder="">
+              <span id="error-product-dimensions" class="input-error-message hidden" role="alert"></span>
+            </div>
+
+            <div id="group-product-quantity" class="product-option-group">
+              <label for="input-product-quantity" class="product-option-group__label">
+                <span>Số lượng</span>
+              </label>
+              <div class="product-input-row">
+                <div class="stepper">
+                  <button type="button" id="btn-qty-minus" class="stepper__btn" aria-label="Giảm">-</button>
+                  <input type="number" id="input-product-quantity" class="stepper__input" value="1" min="1" max="10000" step="1">
+                  <button type="button" id="btn-qty-plus" class="stepper__btn" aria-label="Tăng">+</button>
+                </div>
+              </div>
+              <span id="error-product-quantity" class="input-error-message hidden" role="alert"></span>
+            </div>
+
+            <div class="product-option-group">
+              <button type="button" id="btn-role-add-to-cart" class="btn btn--primary">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                  <circle cx="9" cy="21" r="1"></circle>
+                  <circle cx="20" cy="21" r="1"></circle>
+                  <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                </svg>
+                <span>Thêm vào giỏ hàng</span>
+              </button>
+            </div>
+
             <!-- Nút Hành Động Quản Trị -->
             <div class="product-actions">
               <button type="button" id="btn-role-edit-product" class="btn role-detail-btn role-detail-btn--edit">

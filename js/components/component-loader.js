@@ -12,6 +12,8 @@
 import { initHeader } from './header.js';
 import { initFooter } from './footer.js';
 import { initCustomerSidebar, initRoleSidebar } from './sidebar.js';
+import { authState } from '../auth/auth.state.js';
+import { storage } from '../utils/storage.js';
 
 /**
  * Đảm bảo file CSS của component đã được liên kết trong thẻ <head>
@@ -198,7 +200,7 @@ function highlightActiveNav(headerEl) {
  * Nhúng Header vào phần tử mục tiêu (container)
  * 
  * @param {string} targetSelector - Selector phần tử chứa (mặc định '#site-header' hoặc '[data-component="header"]')
- * @param {string} [customComponentPath] - Đường dẫn tùy chỉnh tới file header (mặc định dùng common/header.html)
+ * @param {string} [customComponentPath] - Đường dẫn tùy chỉnh tới file header (mặc định dùng customer/header.html)
  */
 export async function loadHeader(targetSelector = '#site-header', customComponentPath = null) {
   const container = document.querySelector(targetSelector)
@@ -210,10 +212,18 @@ export async function loadHeader(targetSelector = '#site-header', customComponen
   // 1. Tự động bảo đảm CSS Header được nạp (kèm cache-buster)
   ensureStylesheet(`${prefix}assets/css/components/header.css?v=20261206_03`);
 
-  const role = container.getAttribute('data-role');
-  const defaultPath = (role === 'admin' || role === 'manager')
-    ? `${prefix}pages/components/${role}/header.html`
-    : `${prefix}pages/components/common/header.html`;
+  const explicitRole = (container.getAttribute('data-role') || '').toLowerCase();
+  const currentUser = authState.getCurrentUser() || storage.getUser();
+  const sessionRole = (currentUser?.role || '').toLowerCase();
+  const effectiveRole = (explicitRole === 'admin' || explicitRole === 'manager')
+    ? explicitRole
+    : ((sessionRole === 'admin' || sessionRole === 'manager') && authState.hasSessionIndicator()
+      ? sessionRole
+      : '');
+
+  const defaultPath = (effectiveRole === 'admin' || effectiveRole === 'manager')
+    ? `${prefix}pages/components/${effectiveRole}/header.html`
+    : `${prefix}pages/components/customer/header.html`;
   const componentUrl = customComponentPath || defaultPath;
   const fetchUrl = `${componentUrl}?v=20261206_03`;
 

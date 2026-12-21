@@ -17,8 +17,10 @@ export const adminUserApi = {
    * Gợi ý tìm kiếm người dùng tức thời từ RAM Backend
    * GET /api/v1/admin/users/suggestions
    */
-  getUserSuggestions(keyword, limit = 7) {
-    return client.get('/admin/users/suggestions', { keyword, limit });
+  getUserSuggestions(keyword, limit = 7, role = null) {
+    const params = { keyword, limit };
+    if (role) params.role = role;
+    return client.get('/admin/users/suggestions', params);
   },
 
   /**

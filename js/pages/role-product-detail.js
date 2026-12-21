@@ -7,6 +7,7 @@
 import { initCommonLayout } from '../components/component-loader.js';
 import { getProductDetail, getActiveColors } from '../api/product.api.js';
 import { managerProductApi } from '../api/manager-product.api.js';
+import { cartApi } from '../api/cart.api.js';
 import { formatVnd } from '../utils/format.js';
 import { toast } from '../components/toast.js';
 import { showConfirmModal } from '../components/confirm-modal.js';
@@ -14,6 +15,7 @@ import { showConfirmModal } from '../components/confirm-modal.js';
 const DEFAULT_EMPTY_IMG = '../../assets/images/empty-picture.png';
 let productData = null;
 let selectedVariant = null;
+let selectedColorId = null;
 let activeColorsMap = new Map();
 
 export async function initRoleProductDetailPage({ authGuard }) {
@@ -72,6 +74,7 @@ async function loadProduct(productId) {
     renderVariants();
     renderPriceTable();
     renderColorPalette();
+    initAddToCartAction();
     initManageActions();
   } catch (err) {
     showError(err.message || 'Không thể tải chi tiết sản phẩm.');
@@ -257,6 +260,7 @@ function renderColorsForVariant(v) {
   if (!listEl || !tpl) return;
 
   if (!Array.isArray(colors) || colors.length === 0) {
+    selectedColorId = null;
     listEl.textContent = 'Không có thông tin màu sắc';
     return;
   }
@@ -271,6 +275,7 @@ function renderColorsForVariant(v) {
 
     const colorName = typeof c === 'string' ? c : (c.colorName || c.name || 'Màu chuẩn');
     const matched = activeColorsMap.get(colorName.trim().toLowerCase());
+    const resolvedColorId = (typeof c === 'object' && (c?.colorId || c?.id)) || matched?.colorId || matched?.id || null;
     const imgUrl = (typeof c === 'object' && c?.imageUrl) || matched?.imageUrl;
 
     nameEl.textContent = colorName;
@@ -280,10 +285,14 @@ function renderColorsForVariant(v) {
     } else {
       dot.classList.remove('hidden');
     }
-    if (idx === 0) btn.classList.add('color-swatch-btn--active');
+    if (idx === 0) {
+      btn.classList.add('color-swatch-btn--active');
+      selectedColorId = resolvedColorId;
+    }
     btn.addEventListener('click', () => {
       listEl.querySelectorAll('.color-swatch-btn').forEach(b => b.classList.remove('color-swatch-btn--active'));
       btn.classList.add('color-swatch-btn--active');
+      selectedColorId = resolvedColorId;
       document.getElementById('selected-color-name').textContent = `(${colorName})`;
     });
     fragment.appendChild(clone);
@@ -443,5 +452,168 @@ function initManageActions() {
         setTimeout(() => { window.location.href = './products.html'; }, 300);
       }
     });
+  });
+}
+
+function initAddToCartAction() {
+  const groupSize = document.getElementById('group-product-size');
+  const inputSize = document.getElementById('input-product-size');
+  const errorSizeEl = document.getElementById('error-product-size');
+
+  const groupDimensions = document.getElementById('group-product-dimensions');
+  const inputDimensions = document.getElementById('input-product-dimensions');
+  const hintDimensions = document.getElementById('hint-product-dimensions');
+  const errorDimensionsEl = document.getElementById('error-product-dimensions');
+
+  const inputQty = document.getElementById('input-product-quantity');
+  const btnMinus = document.getElementById('btn-qty-minus');
+  const btnPlus = document.getElementById('btn-qty-plus');
+  const errorQtyEl = document.getElementById('error-product-quantity');
+  const stepperEl = inputQty ? inputQty.closest('.stepper') : null;
+
+  const addBtn = document.getElementById('btn-role-add-to-cart');
+
+  const typeCode = String(productData?.productType?.code || 'UNKNOWN').toUpperCase();
+  const dbNote = productData?.productType?.note || '';
+  const isRetail = typeCode === 'RETAIL';
+  const showDimensions = !isRetail && typeCode !== 'ROOFING_SHEET';
+
+  if (groupSize) groupSize.classList.toggle('hidden', isRetail);
+  if (groupDimensions) groupDimensions.classList.toggle('hidden', !showDimensions);
+  if (inputDimensions) {
+    inputDimensions.placeholder = dbNote || 'VD: Chiều cao thành × Đáy × Mép gập';
+  }
+  if (hintDimensions && dbNote) {
+    hintDimensions.textContent = `(Gợi ý: ${dbNote})`;
+  }
+
+  function clearErrors() {
+    inputSize?.classList.remove('form-input--error');
+    if (errorSizeEl) { errorSizeEl.textContent = ''; errorSizeEl.classList.add('hidden'); }
+    inputDimensions?.classList.remove('form-input--error');
+    if (errorDimensionsEl) { errorDimensionsEl.textContent = ''; errorDimensionsEl.classList.add('hidden'); }
+    stepperEl?.classList.remove('stepper--error');
+    if (errorQtyEl) { errorQtyEl.textContent = ''; errorQtyEl.classList.add('hidden'); }
+  }
+
+  function setError(inputEl, errEl, msg) {
+    inputEl?.classList.add('form-input--error');
+    if (errEl) {
+      errEl.textContent = msg;
+      errEl.classList.remove('hidden');
+    }
+    toast.warning(msg);
+    inputEl?.focus();
+  }
+
+  inputSize?.addEventListener('input', clearErrors);
+  inputDimensions?.addEventListener('input', clearErrors);
+  inputQty?.addEventListener('input', clearErrors);
+
+  btnMinus?.addEventListener('click', () => {
+    clearErrors();
+    const cur = parseInt(inputQty?.value || '1', 10) || 1;
+    if (inputQty && cur > 1) inputQty.value = String(cur - 1);
+  });
+
+  btnPlus?.addEventListener('click', () => {
+    clearErrors();
+    const cur = parseInt(inputQty?.value || '1', 10) || 1;
+    if (inputQty && cur < 10000) inputQty.value = String(cur + 1);
+  });
+
+  addBtn?.addEventListener('click', async () => {
+    clearErrors();
+    if (!productData?.productId && !productData?.id) return;
+    if ((productData?.status || 'ACTIVE').toUpperCase() !== 'ACTIVE') {
+      toast.warning('Sản phẩm hiện đang bị khóa, không thể thêm vào giỏ hàng.');
+      return;
+    }
+
+    let sizeVal = null;
+    if (!isRetail && inputSize) {
+      const rawSize = inputSize.value.trim();
+      if (rawSize === '') {
+        setError(inputSize, errorSizeEl, 'Vui lòng nhập chiều dài (mét) theo yêu cầu công trình.');
+        return;
+      }
+      const numSize = parseFloat(rawSize);
+      if (isNaN(numSize) || numSize <= 0) {
+        setError(inputSize, errorSizeEl, 'Chiều dài phải là số dương lớn hơn 0 (ví dụ: 5.5).');
+        return;
+      }
+      if (numSize < 0.1) {
+        setError(inputSize, errorSizeEl, 'Chiều dài tối thiểu có thể cắt theo yêu cầu là 0.1 mét (10 cm).');
+        return;
+      }
+      if (numSize > 50) {
+        setError(inputSize, errorSizeEl, 'Chiều dài tối đa một tấm tôn là 50 mét để đảm bảo điều kiện vận chuyển.');
+        return;
+      }
+      sizeVal = numSize;
+    } else {
+      sizeVal = 1;
+    }
+
+    let dimVal = null;
+    if (showDimensions && inputDimensions) {
+      dimVal = inputDimensions.value.trim();
+      const isDimRequired = ['GUTTER', 'GABLE_FLASHING', 'RIDGE_CAP', 'FLASHING'].includes(typeCode);
+      if (isDimRequired && dimVal === '') {
+        const hint = dbNote || 'quy cách bẻ chấn';
+        setError(inputDimensions, errorDimensionsEl, `Vui lòng nhập quy cách chi tiết (Gợi ý: ${hint}).`);
+        return;
+      }
+      if (dimVal.length > 255) {
+        setError(inputDimensions, errorDimensionsEl, 'Quy cách kích thước không được vượt quá 255 ký tự.');
+        return;
+      }
+      if (dimVal === '') dimVal = null;
+    }
+
+    const rawQty = inputQty ? inputQty.value.trim() : '1';
+    const qtyVal = parseInt(rawQty, 10);
+    if (rawQty === '' || isNaN(qtyVal) || qtyVal < 1 || !Number.isInteger(Number(rawQty))) {
+      const msg = 'Số lượng đặt mua phải là số nguyên từ 1 trở lên.';
+      stepperEl?.classList.add('stepper--error');
+      if (errorQtyEl) { errorQtyEl.textContent = msg; errorQtyEl.classList.remove('hidden'); }
+      toast.warning(msg);
+      inputQty?.focus();
+      return;
+    }
+    if (qtyVal > 10000) {
+      const msg = 'Số lượng đặt mua tối đa trong một lần là 10.000 sản phẩm.';
+      stepperEl?.classList.add('stepper--error');
+      if (errorQtyEl) { errorQtyEl.textContent = msg; errorQtyEl.classList.remove('hidden'); }
+      toast.warning(msg);
+      inputQty?.focus();
+      return;
+    }
+
+    const prices = selectedVariant?.prices;
+    let unitId = null;
+    if (Array.isArray(prices) && prices.length > 0) {
+      const preferred = prices.find(p => /^m(é|e)t$|^m$/i.test(String(p.unitName || '').trim())) || prices[0];
+      unitId = preferred?.unitId || null;
+    }
+
+    try {
+      addBtn.disabled = true;
+      await cartApi.addToCart({
+        productId: productData.productId || productData.id,
+        variantId: selectedVariant?.variantId || selectedVariant?.id || null,
+        colorId: selectedColorId || null,
+        unitId,
+        size: sizeVal,
+        dimensions: dimVal,
+        quantity: qtyVal
+      });
+      window.dispatchEvent(new CustomEvent('hmp:cart-updated'));
+      toast.success('Đã thêm sản phẩm vào giỏ hàng tạo đơn.');
+    } catch (err) {
+      toast.error(err.message || 'Không thể thêm sản phẩm vào giỏ hàng.');
+    } finally {
+      addBtn.disabled = false;
+    }
   });
 }

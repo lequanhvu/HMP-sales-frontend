@@ -13,12 +13,15 @@
  */
 
 import { initCommonLayout } from '../components/component-loader.js';
+import { requireStaffAuth } from '../auth/auth.guard.js';
 import { cartApi } from '../api/cart.api.js';
 import { getProductDetail } from '../api/product.api.js';
 import { authState } from '../auth/auth.state.js';
 import { formatVnd, formatDateTime } from '../utils/format.js';
 import { toast } from '../components/toast.js';
 import { showConfirmModal } from '../components/confirm-modal.js';
+
+const IS_STAFF_CART = window.location.pathname.includes('/pages/admin/') || window.location.pathname.includes('/pages/manager/');
 
 // Trạng thái cục bộ của trang
 let cartData = null;
@@ -31,7 +34,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   await initCommonLayout();
 
   // 2. Kiểm tra trạng thái đăng nhập
-  if (!authState.isAuthenticated()) {
+  if (IS_STAFF_CART) {
+    const staff = await requireStaffAuth();
+    if (!staff) return;
+  } else if (!authState.isAuthenticated()) {
     showEmptyState(true);
     return;
   }
@@ -100,12 +106,15 @@ function initStaticEvents() {
       const selectedItems = cartData.items.filter(item => selectedItemIds.has(item.id || item.cartItemId));
 
       try {
-        sessionStorage.setItem('hmp_cart_checkout_items', JSON.stringify(selectedItems));
+        sessionStorage.setItem(
+          IS_STAFF_CART ? 'hmp_staff_cart_checkout_items' : 'hmp_cart_checkout_items',
+          JSON.stringify(selectedItems)
+        );
       } catch (err) {
         console.warn('Không thể lưu session checkout:', err);
       }
 
-      window.location.href = './order.html?mode=cart';
+      window.location.href = IS_STAFF_CART ? './order-create.html?mode=cart' : './order.html?mode=cart';
     });
   }
 }
@@ -222,6 +231,13 @@ function showEmptyState(isNotLoggedIn = false) {
         btnEl.textContent = 'Đăng nhập ngay';
         btnEl.href = '../auth/login.html?returnUrl=' + encodeURIComponent(window.location.href);
       }
+    } else if (IS_STAFF_CART) {
+      if (titleEl) titleEl.textContent = 'Giỏ hàng tạo đơn đang trống';
+      if (descEl) descEl.textContent = 'Hãy chọn sản phẩm từ trang Sản phẩm và thêm vào giỏ hàng để tạo đơn hộ khách hàng.';
+      if (btnEl) {
+        btnEl.textContent = 'Chọn sản phẩm';
+        btnEl.href = './products.html';
+      }
     } else {
       if (titleEl) titleEl.textContent = 'Giỏ hàng của bạn đang trống';
       if (descEl) descEl.textContent = 'Hãy khám phá các sản phẩm tôn lợp mái, máng xối và phụ kiện chất lượng cao của HMP.';
@@ -336,7 +352,9 @@ function renderCartItems(items, containerEl) {
     // Tên sản phẩm và liên kết
     const nameLinkEl = clone.querySelector('.cart-item-card__name-link');
     nameLinkEl.textContent = item.productName || 'Sản phẩm tôn thép HMP';
-    nameLinkEl.href = `../product/detail.html?id=${item.productId}`;
+    nameLinkEl.href = IS_STAFF_CART
+      ? `./product-detail.html?id=${item.productId}`
+      : `../product/detail.html?id=${item.productId}`;
 
     // Biến thể & Màu sắc
     const variantEl = clone.querySelector('.cart-item-card__variant');

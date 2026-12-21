@@ -1,6 +1,6 @@
 # Project Status — Sales Website Frontend
 
-> Last updated: 2026-12-20 | By: @antigravity | Session: #40
+> Last updated: 2026-12-20 | By: @antigravity | Session: #41
 >
 > AI: update this file at the end of every session when asked.
 > Follow this exact format. Preserve full milestone checklists and project specifications.
@@ -8,6 +8,16 @@
 ---
 
 ## Completed
+- ✅ **Tính Năng Tạo Đơn Hàng Hộ Khách Cho Admin & Manager (Session #41 - Completed)**:
+  - **Header, Banner & Chi tiết Sản phẩm**:
+    - Bổ sung icon Giỏ hàng (`#header-cart-btn`, `#header-cart-badge`) trên [`admin/header.html`](file:///d:/HMP/sales-frontend/pages/components/admin/header.html) và [`manager/header.html`](file:///d:/HMP/sales-frontend/pages/components/manager/header.html).
+    - Bổ sung nút `"+ Tạo đơn hàng"` (dẫn tới `./cart.html`) tại banner [`pages/admin/orders.html`](file:///d:/HMP/sales-frontend/pages/admin/orders.html) và [`pages/manager/orders.html`](file:///d:/HMP/sales-frontend/pages/manager/orders.html).
+    - Bổ sung khối nhập thông số và nút `"Thêm vào giỏ hàng"` trên [`pages/admin/product-detail.html`](file:///d:/HMP/sales-frontend/pages/admin/product-detail.html), [`pages/manager/product-detail.html`](file:///d:/HMP/sales-frontend/pages/manager/product-detail.html) và [`js/pages/role-product-detail.js`](file:///d:/HMP/sales-frontend/js/pages/role-product-detail.js).
+  - **Giỏ hàng & Trang Tạo Đơn Hàng Mới**:
+    - Tạo [`pages/admin/cart.html`](file:///d:/HMP/sales-frontend/pages/admin/cart.html), [`pages/manager/cart.html`](file:///d:/HMP/sales-frontend/pages/manager/cart.html) và mở rộng [`js/pages/cart.js`](file:///d:/HMP/sales-frontend/js/pages/cart.js) với nút `"Tạo đơn hàng"` chuyển sang trang tạo đơn (giữ nguyên giỏ hàng sau khi tạo).
+    - Tạo [`pages/admin/order-create.html`](file:///d:/HMP/sales-frontend/pages/admin/order-create.html), [`pages/manager/order-create.html`](file:///d:/HMP/sales-frontend/pages/manager/order-create.html), [`assets/css/pages/role-order-create.css`](file:///d:/HMP/sales-frontend/assets/css/pages/role-order-create.css) và [`js/pages/role-order-create.js`](file:///d:/HMP/sales-frontend/js/pages/role-order-create.js) hỗ trợ gợi ý khách hàng từ RAM (tên không dấu, SĐT, email, tối đa 7 gợi ý), điền thông tin người nhận và tạo đơn ở trạng thái `PENDING`.
+  - **Chi tiết đơn hàng**:
+    - Bổ sung trường **`Người tạo`** (`#od-created-by`) trong [`pages/admin/order-detail.html`](file:///d:/HMP/sales-frontend/pages/admin/order-detail.html), [`pages/manager/order-detail.html`](file:///d:/HMP/sales-frontend/pages/manager/order-detail.html) và [`js/pages/role-order-detail.js`](file:///d:/HMP/sales-frontend/js/pages/role-order-detail.js).
 - ✅ **Trang Quản Lý Khách Hàng Cho Role Quản Lý & Mục Thông Báo Trong Cài Đặt Admin (Session #40 - Completed)**:
   - **Quản lý Khách hàng cho `MANAGER` ([`pages/manager/customers.html`](file:///d:/HMP/sales-frontend/pages/manager/customers.html), [`pages/manager/customer-detail.html`](file:///d:/HMP/sales-frontend/pages/manager/customer-detail.html))**:
     - Tạo [`js/api/manager-user.api.js`](file:///d:/HMP/sales-frontend/js/api/manager-user.api.js), [`js/pages/manager-customers.js`](file:///d:/HMP/sales-frontend/js/pages/manager-customers.js) và [`js/pages/manager-customer-detail.js`](file:///d:/HMP/sales-frontend/js/pages/manager-customer-detail.js).

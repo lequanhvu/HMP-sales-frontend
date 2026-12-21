@@ -96,6 +96,15 @@ export const orderApi = {
   },
 
   /**
+   * Admin / Manager tạo đơn hàng hộ khách hàng
+   * @param {Object} payload - { customerId, receiverName, receiverPhone, shippingAddress, deliveryMethod, note, items }
+   * @returns {Promise<Object>}
+   */
+  createOrderForCustomer(payload) {
+    return client.post('/manager/orders', payload);
+  },
+
+  /**
    * Xem chi tiết đơn hàng bất kỳ (Admin / Manager)
    * @param {number|string} orderId
    * @returns {Promise<Object>}

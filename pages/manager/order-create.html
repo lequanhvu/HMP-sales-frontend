@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Tạo đơn hàng hộ khách hàng — Quản lý HMP">
+  <title>Tạo Đơn Hàng Hộ Khách — Quản lý HMP</title>
+
+  <link rel="stylesheet" href="../../assets/css/base/variables.css">
+  <link rel="stylesheet" href="../../assets/css/base/reset.css">
+  <link rel="stylesheet" href="../../assets/css/base/global.css">
+
+  <link rel="stylesheet" href="../../assets/css/components/button.css">
+  <link rel="stylesheet" href="../../assets/css/components/header.css">
+  <link rel="stylesheet" href="../../assets/css/components/footer.css">
+  <link rel="stylesheet" href="../../assets/css/components/breadcrumb.css">
+  <link rel="stylesheet" href="../../assets/css/components/toast.css">
+  <link rel="stylesheet" href="../../assets/css/components/confirm-modal.css">
+
+  <link rel="stylesheet" href="../../assets/css/pages/role-order-create.css">
+</head>
+<body>
+
+  <div id="site-header" data-component="header" data-role="manager"></div>
+
+  <main class="oc-page">
+    <div class="container oc-container">
+
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="./dashboard.html" class="breadcrumb__link">Quản lý</a>
+        <span class="breadcrumb__separator">/</span>
+        <a href="./orders.html" class="breadcrumb__link">Đơn hàng</a>
+        <span class="breadcrumb__separator">/</span>
+        <a href="./cart.html" class="breadcrumb__link">Giỏ hàng</a>
+        <span class="breadcrumb__separator">/</span>
+        <span class="breadcrumb__current">Tạo đơn hàng</span>
+      </nav>
+
+      <section class="oc-banner">
+        <div class="oc-banner__left">
+          <div class="oc-banner__icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 5v14M5 12h14"></path>
+            </svg>
+          </div>
+          <div>
+            <h1 class="oc-banner__title">Tạo đơn hàng hộ khách hàng</h1>
+            <p class="oc-banner__subtitle">Chọn khách hàng, điền thông tin nhận hàng và khởi tạo đơn ở trạng thái Chờ xác nhận</p>
+          </div>
+        </div>
+        <a href="./cart.html" class="btn btn--outline">← Quay lại giỏ hàng</a>
+      </section>
+
+      <div id="oc-empty-state" class="oc-card hidden">
+        <h3 class="oc-card__title">Chưa có sản phẩm nào được chọn</h3>
+        <p class="oc-banner__subtitle">Vui lòng chọn sản phẩm từ giỏ hàng để tiến hành tạo đơn hàng hộ khách.</p>
+        <div class="oc-actions">
+          <a href="./products.html" class="btn btn--outline">Xem sản phẩm</a>
+          <a href="./cart.html" class="btn btn--primary">Mở giỏ hàng</a>
+        </div>
+      </div>
+
+      <form id="oc-create-form" class="oc-grid">
+        <div class="oc-stack">
+          <section class="oc-card">
+            <h2 class="oc-card__title">Người tạo đơn</h2>
+            <div class="oc-creator-box">
+              <div>
+                <div id="oc-creator-name" class="oc-creator-box__name">-</div>
+                <div id="oc-creator-email" class="oc-creator-box__meta">-</div>
+              </div>
+              <span id="oc-creator-role" class="oc-creator-box__badge">Quản lý</span>
+            </div>
+          </section>
+
+          <section class="oc-card">
+            <h2 class="oc-card__title">Thông tin khách hàng &amp; giao nhận</h2>
+
+            <div class="oc-form-group">
+              <label for="oc-customer-search" class="oc-label">
+                Khách hàng <span class="oc-required">*</span>
+              </label>
+              <div class="oc-autocomplete">
+                <input
+                  type="text"
+                  id="oc-customer-search"
+                  class="oc-input"
+                  placeholder="Nhập tên (có/không dấu), số điện thoại hoặc email..."
+                  autocomplete="off"
+                  role="combobox"
+                  aria-autocomplete="list"
+                  aria-expanded="false"
+                  aria-controls="oc-customer-suggestions"
+                >
+                <ul id="oc-customer-suggestions" class="oc-suggestions hidden" role="listbox"></ul>
+              </div>
+              <div id="oc-selected-customer-box" class="oc-selected-customer hidden">
+                <div>
+                  <div id="oc-selected-customer-name" class="oc-selected-customer__name"></div>
+                  <div id="oc-selected-customer-meta" class="oc-selected-customer__meta"></div>
+                </div>
+                <button type="button" id="oc-clear-customer-btn" class="btn btn--outline btn--sm">Đổi khách</button>
+              </div>
+            </div>
+
+            <div id="oc-saved-address-group" class="oc-form-group hidden">
+              <label for="oc-saved-address-select" class="oc-label">Chọn nhanh địa chỉ đã lưu của khách</label>
+              <select id="oc-saved-address-select" class="oc-select">
+                <option value="">-- Nhập địa chỉ thủ công --</option>
+              </select>
+            </div>
+
+            <div class="oc-form-row">
+              <div class="oc-form-group">
+                <label for="oc-receiver-name" class="oc-label">Tên người nhận <span class="oc-required">*</span></label>
+                <input type="text" id="oc-receiver-name" class="oc-input" maxlength="150" required placeholder="Nhập họ tên người nhận">
+              </div>
+              <div class="oc-form-group">
+                <label for="oc-receiver-phone" class="oc-label">Số điện thoại người nhận <span class="oc-required">*</span></label>
+                <input type="tel" id="oc-receiver-phone" class="oc-input" maxlength="15" required placeholder="Ví dụ: 0912345678">
+              </div>
+            </div>
+
+            <div class="oc-form-group">
+              <label for="oc-delivery-method" class="oc-label">Hình thức nhận hàng</label>
+              <select id="oc-delivery-method" class="oc-select">
+                <option value="SHIPPING">Giao hàng tận nơi</option>
+                <option value="PICKUP">Khách tự bốc hàng tại xưởng</option>
+              </select>
+            </div>
+
+            <div class="oc-form-group">
+              <label for="oc-shipping-address" class="oc-label">Địa chỉ nhận hàng <span class="oc-required">*</span></label>
+              <textarea id="oc-shipping-address" class="oc-textarea" rows="2" maxlength="1000" required placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành phố..."></textarea>
+            </div>
+
+            <div class="oc-form-group">
+              <label for="oc-note" class="oc-label">Ghi chú đơn hàng</label>
+              <textarea id="oc-note" class="oc-textarea" rows="2" maxlength="1000" placeholder="Ghi chú thêm (nếu có)..."></textarea>
+            </div>
+          </section>
+        </div>
+
+        <div class="oc-stack">
+          <section class="oc-card">
+            <h2 class="oc-card__title">Sản phẩm trong đơn (<span id="oc-items-count">0</span>)</h2>
+            <div id="oc-items-list" class="oc-items-list"></div>
+
+            <div class="oc-summary-rows">
+              <div class="oc-summary-row">
+                <span>Trạng thái khởi tạo</span>
+                <strong>Chờ xác nhận (PENDING)</strong>
+              </div>
+              <div class="oc-summary-row oc-summary-row--total">
+                <span>Tổng tạm tính</span>
+                <span id="oc-subtotal-display">0 ₫</span>
+              </div>
+            </div>
+
+            <div class="oc-actions">
+              <a href="./cart.html" class="btn btn--outline">Hủy</a>
+              <button type="submit" id="btn-submit-create-order" class="btn btn--primary">Tạo đơn hàng</button>
+            </div>
+          </section>
+        </div>
+      </form>
+
+    </div>
+  </main>
+
+  <div id="site-footer" data-component="footer"></div>
+
+  <template id="oc-customer-suggestion-tpl">
+    <li class="oc-suggestion-item" role="option" aria-selected="false">
+      <span class="oc-suggestion-item__name"></span>
+      <span class="oc-suggestion-item__meta"></span>
+    </li>
+  </template>
+
+  <template id="oc-customer-empty-tpl">
+    <li class="oc-suggestion-empty" role="option" aria-disabled="true">
+      Không tìm thấy khách hàng phù hợp
+    </li>
+  </template>
+
+  <template id="oc-order-item-tpl">
+    <div class="oc-item-row">
+      <div>
+        <div class="oc-item-row__name"></div>
+        <div class="oc-item-row__specs"></div>
+      </div>
+      <div class="oc-item-row__pricing">
+        <div class="oc-item-row__unit"></div>
+        <div class="oc-item-row__total"></div>
+      </div>
+    </div>
+  </template>
+
+  <script type="module" src="../../js/pages/role-order-create.js"></script>
+</body>
+</html>

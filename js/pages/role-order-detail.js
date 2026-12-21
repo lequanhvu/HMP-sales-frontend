@@ -275,6 +275,11 @@ async function handleReasonModalSubmit() {
 }
 
 function renderDeliveryInfo(order) {
+  const creator = order.createdBy || order.customer;
+  const creatorText = creator
+    ? [creator.fullName || creator.email, creator.phone || creator.email].filter(Boolean).join(' • ')
+    : '-';
+  setText('od-created-by', creatorText);
   setText('od-customer-name', order.customer?.fullName || order.receiverName || '-');
   setText('od-customer-phone', order.customer?.phone || order.receiverPhone || '-');
   setText('od-receiver-name', order.receiverName || '-');

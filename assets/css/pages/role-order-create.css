@@ -1,0 +1,333 @@
+/* ==========================================================================
+   role-order-create.css — Trang Tạo Đơn Hàng Hộ Khách (Admin & Manager)
+   ========================================================================== */
+
+.oc-page {
+  background-color: var(--color-bg, #f4f7fb);
+  min-height: calc(100vh - 80px);
+  padding: 1.5rem 0 3.5rem;
+}
+
+.oc-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.oc-banner {
+  background-color: #e8f1fc;
+  background-image:
+    linear-gradient(180deg, rgba(244, 247, 251, 0) 58%, #f4f7fb 100%),
+    linear-gradient(90deg, rgba(240, 247, 255, 0.9) 0%, rgba(240, 247, 255, 0.55) 50%, rgba(255, 255, 255, 0) 100%),
+    url('../../images/manger/banner-user.png');
+  background-size: cover;
+  background-position: center right;
+  border-radius: var(--radius-lg, 16px);
+  padding: 1.75rem 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.oc-banner__left {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.oc-banner__icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background-color: #1351b4;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.oc-banner__title {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #0c3e8e;
+}
+
+.oc-banner__subtitle {
+  margin: 0.25rem 0 0;
+  font-size: 0.92rem;
+  color: #475569;
+}
+
+.oc-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+@media (min-width: 992px) {
+  .oc-grid {
+    grid-template-columns: 1.15fr 1fr;
+    align-items: start;
+  }
+}
+
+.oc-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.oc-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 1.35rem 1.5rem;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
+.oc-card__title {
+  margin: 0 0 1rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.oc-creator-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.oc-creator-box__name {
+  font-weight: 700;
+  color: #0f172a;
+  font-size: 0.95rem;
+}
+
+.oc-creator-box__meta {
+  font-size: 0.85rem;
+  color: #64748b;
+  margin-top: 0.15rem;
+}
+
+.oc-creator-box__badge {
+  padding: 0.25rem 0.7rem;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.oc-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+
+.oc-form-group:last-child {
+  margin-bottom: 0;
+}
+
+.oc-form-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 640px) {
+  .oc-form-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.oc-label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #334155;
+}
+
+.oc-required {
+  color: #dc2626;
+}
+
+.oc-input,
+.oc-select,
+.oc-textarea {
+  width: 100%;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  font-size: 0.92rem;
+  color: #0f172a;
+  background: #ffffff;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.oc-input:focus,
+.oc-select:focus,
+.oc-textarea:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.oc-autocomplete {
+  position: relative;
+}
+
+.oc-suggestions {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 40;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+  max-height: 300px;
+  overflow-y: auto;
+  list-style: none;
+  margin: 0;
+  padding: 0.35rem;
+}
+
+.oc-suggestion-item {
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.oc-suggestion-item:hover,
+.oc-suggestion-item--active {
+  background: #eff6ff;
+}
+
+.oc-suggestion-item__name {
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: #0f172a;
+}
+
+.oc-suggestion-item__meta {
+  font-size: 0.82rem;
+  color: #475569;
+}
+
+.oc-suggestion-empty {
+  padding: 0.75rem;
+  text-align: center;
+  color: #64748b;
+  font-size: 0.88rem;
+}
+
+.oc-selected-customer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+  padding: 0.7rem 0.9rem;
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  border-radius: 10px;
+}
+
+.oc-selected-customer__name {
+  font-weight: 700;
+  color: #0369a1;
+  font-size: 0.9rem;
+}
+
+.oc-selected-customer__meta {
+  font-size: 0.82rem;
+  color: #475569;
+}
+
+.oc-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.oc-item-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+
+.oc-item-row__name {
+  font-weight: 700;
+  color: #0f172a;
+  font-size: 0.93rem;
+}
+
+.oc-item-row__specs {
+  font-size: 0.83rem;
+  color: #64748b;
+  margin-top: 0.25rem;
+}
+
+.oc-item-row__pricing {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.oc-item-row__unit {
+  font-size: 0.82rem;
+  color: #64748b;
+}
+
+.oc-item-row__total {
+  font-weight: 700;
+  color: #0c3e8e;
+  font-size: 0.95rem;
+  margin-top: 0.2rem;
+}
+
+.oc-summary-rows {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px dashed #cbd5e1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.oc-summary-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.92rem;
+  color: #334155;
+}
+
+.oc-summary-row--total {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #0c3e8e;
+}
+
+.oc-actions {
+  margin-top: 1.25rem;
+  display: flex;
+  gap: 0.75rem;
+  justify-content: flex-end;
+}
