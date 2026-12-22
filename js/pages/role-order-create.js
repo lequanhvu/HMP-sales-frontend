@@ -10,9 +10,11 @@ import { orderApi } from '../api/order.api.js';
 import { formatVnd } from '../utils/format.js';
 import { debounce } from '../utils/debounce.js';
 import { toast } from '../components/toast.js';
+import { orderDraft } from '../utils/order-draft.js';
 
 const STORAGE_KEY = 'hmp_staff_cart_checkout_items';
 
+let orderMode = 'cart';
 let currentStaff = null;
 let staffRole = 'MANAGER';
 let selectedCustomer = null;
@@ -26,10 +28,15 @@ document.addEventListener('DOMContentLoaded', async () => {
   currentStaff = await requireStaffAuth();
   if (!currentStaff) return;
 
+  const params = new URLSearchParams(window.location.search);
+  orderMode = params.get('mode') === 'draft' ? 'draft' : 'cart';
+
   staffRole = String(currentStaff.role || 'MANAGER').toUpperCase();
   renderCreatorInfo();
   loadCheckoutItems();
+  initDraftFormPersistence();
   initCustomerAutocomplete();
+  initAddProductAction();
   initFormSubmit();
 });
 
@@ -48,20 +55,31 @@ function renderCreatorInfo() {
 }
 
 function loadCheckoutItems() {
+  if (orderMode === 'draft') {
+    checkoutItems = orderDraft.getDraft('staff').items;
+  } else {
+    try {
+      const raw = sessionStorage.getItem(STORAGE_KEY);
+      checkoutItems = raw ? JSON.parse(raw) : [];
+    } catch {
+      checkoutItems = [];
+    }
+  }
+
+  renderCheckoutItems();
+}
+
+function renderCheckoutItems() {
   const emptyEl = document.getElementById('oc-empty-state');
   const formEl = document.getElementById('oc-create-form');
+  const itemsEmptyEl = document.getElementById('oc-items-empty');
   const listEl = document.getElementById('oc-items-list');
   const countEl = document.getElementById('oc-items-count');
   const subtotalEl = document.getElementById('oc-subtotal-display');
 
-  try {
-    const raw = sessionStorage.getItem(STORAGE_KEY);
-    checkoutItems = raw ? JSON.parse(raw) : [];
-  } catch {
-    checkoutItems = [];
-  }
+  if (!Array.isArray(checkoutItems)) checkoutItems = [];
 
-  if (!Array.isArray(checkoutItems) || checkoutItems.length === 0) {
+  if (orderMode !== 'draft' && checkoutItems.length === 0) {
     emptyEl?.classList.remove('hidden');
     formEl?.classList.add('hidden');
     return;
@@ -69,14 +87,15 @@ function loadCheckoutItems() {
 
   emptyEl?.classList.add('hidden');
   formEl?.classList.remove('hidden');
+  itemsEmptyEl?.classList.toggle('hidden', checkoutItems.length > 0);
   if (countEl) countEl.textContent = String(checkoutItems.length);
 
   const tpl = document.getElementById('oc-order-item-tpl');
   const fragment = document.createDocumentFragment();
   let subtotal = 0;
-  let allPriced = true;
+  let allPriced = checkoutItems.length > 0;
 
-  checkoutItems.forEach(item => {
+  checkoutItems.forEach((item, idx) => {
     const clone = tpl.content.cloneNode(true);
     clone.querySelector('.oc-item-row__name').textContent = item.productName || 'Sản phẩm';
 
@@ -100,20 +119,101 @@ function loadCheckoutItems() {
       totalEl.textContent = 'Chờ tính giá';
     }
 
+    const removeBtn = clone.querySelector('.oc-item-row__remove');
+    removeBtn?.addEventListener('click', () => {
+      checkoutItems.splice(idx, 1);
+      if (orderMode === 'draft') {
+        orderDraft.removeItem('staff', idx);
+      } else {
+        try {
+          sessionStorage.setItem(STORAGE_KEY, JSON.stringify(checkoutItems));
+        } catch {
+          // ignore
+        }
+      }
+      renderCheckoutItems();
+    });
+
     fragment.appendChild(clone);
   });
 
   listEl?.replaceChildren(fragment);
   if (subtotalEl) {
-    subtotalEl.textContent = allPriced ? formatVnd(subtotal) : `${formatVnd(subtotal)} (tạm tính)`;
+    if (checkoutItems.length === 0) {
+      subtotalEl.textContent = '0 ₫';
+    } else {
+      subtotalEl.textContent = allPriced ? formatVnd(subtotal) : `${formatVnd(subtotal)} (tạm tính)`;
+    }
   }
+}
+
+function collectCurrentFormState() {
+  return {
+    selectedCustomer: selectedCustomer || null,
+    receiverName: document.getElementById('oc-receiver-name')?.value || '',
+    receiverPhone: document.getElementById('oc-receiver-phone')?.value || '',
+    deliveryMethod: document.getElementById('oc-delivery-method')?.value || 'SHIPPING',
+    shippingAddress: document.getElementById('oc-shipping-address')?.value || '',
+    note: document.getElementById('oc-note')?.value || ''
+  };
+}
+
+function initDraftFormPersistence() {
+  const recvName = document.getElementById('oc-receiver-name');
+  const recvPhone = document.getElementById('oc-receiver-phone');
+  const deliveryMethod = document.getElementById('oc-delivery-method');
+  const shippingAddr = document.getElementById('oc-shipping-address');
+  const noteEl = document.getElementById('oc-note');
+
+  if (orderMode === 'draft') {
+    const form = orderDraft.getDraft('staff').form || {};
+    if (form.selectedCustomer?.userId) {
+      applySelectedCustomerUI(form.selectedCustomer, false);
+    }
+    if (recvName && typeof form.receiverName === 'string') recvName.value = form.receiverName;
+    if (recvPhone && typeof form.receiverPhone === 'string') recvPhone.value = form.receiverPhone;
+    if (deliveryMethod && form.deliveryMethod) deliveryMethod.value = form.deliveryMethod;
+    if (shippingAddr && typeof form.shippingAddress === 'string') shippingAddr.value = form.shippingAddress;
+    if (noteEl && typeof form.note === 'string') noteEl.value = form.note;
+  }
+
+  const persist = () => {
+    if (orderMode !== 'draft') return;
+    orderDraft.saveForm('staff', collectCurrentFormState());
+  };
+
+  recvName?.addEventListener('input', persist);
+  recvPhone?.addEventListener('input', persist);
+  deliveryMethod?.addEventListener('change', persist);
+  shippingAddr?.addEventListener('input', persist);
+  noteEl?.addEventListener('input', persist);
+}
+
+function initAddProductAction() {
+  const btnAdd = document.getElementById('btn-oc-add-product');
+  btnAdd?.addEventListener('click', () => {
+    if (orderMode !== 'draft') {
+      orderDraft.setItems('staff', checkoutItems);
+    }
+    orderDraft.saveForm('staff', collectCurrentFormState());
+    window.location.href = './products.html';
+  });
+}
+
+function normalizeForSearch(str) {
+  return String(str || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D')
+    .toLowerCase()
+    .trim();
 }
 
 function initCustomerAutocomplete() {
   const input = document.getElementById('oc-customer-search');
   const dropdown = document.getElementById('oc-customer-suggestions');
   const clearBtn = document.getElementById('oc-clear-customer-btn');
-  const savedAddrSelect = document.getElementById('oc-saved-address-select');
   if (!input || !dropdown) return;
 
   const fetchSuggestions = debounce(async (rawVal) => {
@@ -126,9 +226,21 @@ function initCustomerAutocomplete() {
 
     const reqId = ++suggestionSeq;
     try {
-      const items = await getUserApi().getUserSuggestions(term, 7, 'CUSTOMER');
+      const items = await getUserApi().getUserSuggestions(term, 20, 'CUSTOMER');
       if (reqId !== suggestionSeq) return;
-      renderSuggestions(Array.isArray(items) ? items.slice(0, 7) : []);
+      const normalizedTerm = normalizeForSearch(term);
+      const filtered = (Array.isArray(items) ? items : [])
+        .filter(u => {
+          if (String(u.role || '').toUpperCase() !== 'CUSTOMER') return false;
+          const nameNorm = normalizeForSearch(u.fullName);
+          const emailNorm = normalizeForSearch(u.email);
+          const phoneNorm = String(u.phone || '').trim();
+          return nameNorm.includes(normalizedTerm)
+            || emailNorm.includes(normalizedTerm)
+            || phoneNorm.includes(term);
+        })
+        .slice(0, 7);
+      renderSuggestions(filtered);
     } catch {
       if (reqId === suggestionSeq) hideSuggestions();
     }
@@ -169,16 +281,11 @@ function initCustomerAutocomplete() {
   clearBtn?.addEventListener('click', () => {
     selectedCustomer = null;
     document.getElementById('oc-selected-customer-box')?.classList.add('hidden');
-    document.getElementById('oc-saved-address-group')?.classList.add('hidden');
     input.classList.remove('hidden');
     input.value = '';
     input.focus();
-  });
-
-  savedAddrSelect?.addEventListener('change', () => {
-    const addrInput = document.getElementById('oc-shipping-address');
-    if (addrInput && savedAddrSelect.value) {
-      addrInput.value = savedAddrSelect.value;
+    if (orderMode === 'draft') {
+      orderDraft.saveForm('staff', { selectedCustomer: null });
     }
   });
 }
@@ -249,7 +356,7 @@ function hideSuggestions() {
   input?.setAttribute('aria-expanded', 'false');
 }
 
-async function selectCustomer(u) {
+function applySelectedCustomerUI(u, autoFillReceiver = true) {
   selectedCustomer = u;
   hideSuggestions();
 
@@ -263,50 +370,18 @@ async function selectCustomer(u) {
   if (nameEl) nameEl.textContent = u.fullName || u.email || 'Khách hàng';
   if (metaEl) metaEl.textContent = [u.phone || 'Chưa có SĐT', u.email].filter(Boolean).join(' • ');
 
-  const recvName = document.getElementById('oc-receiver-name');
-  const recvPhone = document.getElementById('oc-receiver-phone');
-  if (recvName && !recvName.value.trim()) recvName.value = u.fullName || '';
-  if (recvPhone && !recvPhone.value.trim() && u.phone) recvPhone.value = u.phone;
-
-  await loadCustomerAddresses(u.userId);
+  if (autoFillReceiver) {
+    const recvName = document.getElementById('oc-receiver-name');
+    const recvPhone = document.getElementById('oc-receiver-phone');
+    if (recvName && !recvName.value.trim()) recvName.value = u.fullName || '';
+    if (recvPhone && !recvPhone.value.trim() && u.phone) recvPhone.value = u.phone;
+  }
 }
 
-async function loadCustomerAddresses(userId) {
-  const group = document.getElementById('oc-saved-address-group');
-  const select = document.getElementById('oc-saved-address-select');
-  const addrInput = document.getElementById('oc-shipping-address');
-  if (!group || !select) return;
-
-  try {
-    const res = await getUserApi().getUserAddresses(userId, { page: 0, size: 10 });
-    const list = res?.result || res?.content || [];
-    select.replaceChildren();
-
-    const defaultOpt = document.createElement('option');
-    defaultOpt.value = '';
-    defaultOpt.textContent = '-- Nhập địa chỉ thủ công --';
-    select.appendChild(defaultOpt);
-
-    if (list.length === 0) {
-      group.classList.add('hidden');
-      return;
-    }
-
-    list.forEach(addr => {
-      const fullAddr = [addr.address, addr.ward, addr.district, addr.province].filter(Boolean).join(', ');
-      const opt = document.createElement('option');
-      opt.value = fullAddr;
-      opt.textContent = addr.isDefault ? `${fullAddr} (Mặc định)` : fullAddr;
-      select.appendChild(opt);
-      if (addr.isDefault && addrInput && !addrInput.value.trim()) {
-        addrInput.value = fullAddr;
-        select.value = fullAddr;
-      }
-    });
-
-    group.classList.remove('hidden');
-  } catch {
-    group.classList.add('hidden');
+function selectCustomer(u) {
+  applySelectedCustomerUI(u, true);
+  if (orderMode === 'draft') {
+    orderDraft.saveForm('staff', collectCurrentFormState());
   }
 }
 
@@ -319,6 +394,11 @@ function initFormSubmit() {
     if (!selectedCustomer?.userId) {
       toast.warning('Vui lòng chọn khách hàng từ danh sách gợi ý.');
       document.getElementById('oc-customer-search')?.focus();
+      return;
+    }
+
+    if (!Array.isArray(checkoutItems) || checkoutItems.length === 0) {
+      toast.warning('Vui lòng thêm ít nhất 1 sản phẩm vào đơn hàng.');
       return;
     }
 
@@ -357,6 +437,9 @@ function initFormSubmit() {
         submitBtn.textContent = 'Đang tạo đơn...';
       }
       const created = await orderApi.createOrderForCustomer(payload);
+      if (orderMode === 'draft') {
+        orderDraft.clearDraft('staff');
+      }
       toast.success(`Đã tạo đơn hàng #${created.orderId} thành công.`);
       setTimeout(() => {
         window.location.href = `./order-detail.html?id=${created.orderId}`;

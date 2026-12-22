@@ -21,6 +21,7 @@ import { authState } from '../auth/auth.state.js';
 import { formatVnd } from '../utils/format.js';
 import { toast } from '../components/toast.js';
 import { MapPicker } from '../components/map-picker.js?v=20261222_02';
+import { orderDraft } from '../utils/order-draft.js';
 
 // Trạng thái trang
 let orderMode = 'cart';
@@ -49,9 +50,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     return;
   }
 
-  // 3. Đọc dữ liệu mặt hàng cần đặt (Mua ngay hoặc Giỏ hàng)
+  // 3. Đọc dữ liệu mặt hàng cần đặt (Mua ngay, Giỏ hàng hoặc Bản nháp)
   const isLoaded = initOrderItemsFromSession();
-  if (!isLoaded || orderItems.length === 0) {
+  if (!isLoaded || (orderMode !== 'draft' && orderItems.length === 0)) {
     showEmptyOrderState();
     return;
   }
@@ -60,6 +61,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   initUserInfo();
   initDeliveryMethodEvents();
   initAddressEvents();
+  initAddMoreProductsAction();
   initSubmitOrder();
   renderBreadcrumb();
   window.addEventListener('resize', renderBreadcrumb);
@@ -111,6 +113,9 @@ function initDeliveryMethodEvents() {
 
   const updateDeliveryMethodUI = (method) => {
     currentDeliveryMethod = method;
+    if (orderMode === 'draft') {
+      orderDraft.saveForm('customer', { deliveryMethod: method });
+    }
 
     if (method === 'SHIPPING') {
       if (labelShipping) labelShipping.classList.add('active');
@@ -151,6 +156,14 @@ function initDeliveryMethodEvents() {
       if (radioPickup.checked) updateDeliveryMethodUI('PICKUP');
     });
   }
+
+  if (orderMode === 'draft') {
+    const draftForm = orderDraft.getDraft('customer').form || {};
+    if (draftForm.deliveryMethod === 'PICKUP' && radioPickup) {
+      radioPickup.checked = true;
+      updateDeliveryMethodUI('PICKUP');
+    }
+  }
 }
 
 /**
@@ -170,6 +183,9 @@ function renderBreadcrumb() {
     if (orderItems[0] && orderItems[0].productId) {
       prevLink = `../product/detail.html?id=${orderItems[0].productId}`;
     }
+  } else if (orderMode === 'draft') {
+    prevText = 'Đơn hàng của tôi';
+    prevLink = './my-orders.html';
   } else {
     prevText = 'Giỏ hàng';
     prevLink = './cart.html';
@@ -214,14 +230,18 @@ function renderBreadcrumb() {
 }
 
 /**
- * Đọc dữ liệu đặt hàng từ sessionStorage theo chế độ (mode)
+ * Đọc dữ liệu đặt hàng từ sessionStorage hoặc bản nháp theo chế độ (mode)
  */
 function initOrderItemsFromSession() {
   const urlParams = new URLSearchParams(window.location.search);
   orderMode = urlParams.get('mode') || 'cart';
 
   try {
-    if (orderMode === 'buy-now') {
+    if (orderMode === 'draft') {
+      const draft = orderDraft.getDraft('customer');
+      orderItems = Array.isArray(draft.items) ? draft.items : [];
+      return true;
+    } else if (orderMode === 'buy-now') {
       const raw = sessionStorage.getItem('hmp_buy_now_item');
       if (raw) {
         const singleItem = JSON.parse(raw);
@@ -253,21 +273,77 @@ function showEmptyOrderState() {
 }
 
 /**
- * Điền sẵn thông tin khách hàng từ auth state
+ * Điền sẵn thông tin khách hàng từ bản nháp (nếu mode=draft) hoặc từ auth state,
+ * đồng thời gắn tự động lưu khi người dùng nhập liệu.
  */
 function initUserInfo() {
   const currentUser = authState.getCurrentUser();
   const inputName = document.getElementById('input-receiver-name');
   const inputPhone = document.getElementById('input-receiver-phone');
+  const inputNote = document.getElementById('input-order-note');
+  const draftForm = orderMode === 'draft' ? (orderDraft.getDraft('customer').form || {}) : {};
 
-  if (currentUser) {
-    if (inputName && currentUser.fullName) {
+  if (inputName) {
+    if (orderMode === 'draft' && typeof draftForm.receiverName === 'string' && draftForm.receiverName.trim() !== '') {
+      inputName.value = draftForm.receiverName;
+    } else if (currentUser?.fullName) {
       inputName.value = currentUser.fullName;
     }
-    if (inputPhone && currentUser.phone) {
+  }
+
+  if (inputPhone) {
+    if (orderMode === 'draft' && typeof draftForm.receiverPhone === 'string' && draftForm.receiverPhone.trim() !== '') {
+      inputPhone.value = draftForm.receiverPhone;
+    } else if (currentUser?.phone) {
       inputPhone.value = currentUser.phone;
     }
   }
+
+  if (inputNote && orderMode === 'draft' && typeof draftForm.note === 'string') {
+    inputNote.value = draftForm.note;
+  }
+
+  const persistForm = () => {
+    if (orderMode !== 'draft') return;
+    orderDraft.saveForm('customer', {
+      receiverName: inputName ? inputName.value : '',
+      receiverPhone: inputPhone ? inputPhone.value : '',
+      note: inputNote ? inputNote.value : '',
+      selectedAddressId,
+      deliveryMethod: currentDeliveryMethod
+    });
+  };
+
+  inputName?.addEventListener('input', persistForm);
+  inputPhone?.addEventListener('input', persistForm);
+  inputNote?.addEventListener('input', persistForm);
+}
+
+/**
+ * Gắn sự kiện cho nút "+ Thêm sản phẩm" để sang trang danh mục chọn thêm sản phẩm vào bản nháp
+ */
+function initAddMoreProductsAction() {
+  const btnAddMore = document.getElementById('btn-add-more-products');
+  if (!btnAddMore) return;
+
+  btnAddMore.addEventListener('click', () => {
+    const inputName = document.getElementById('input-receiver-name');
+    const inputPhone = document.getElementById('input-receiver-phone');
+    const inputNote = document.getElementById('input-order-note');
+
+    if (orderMode !== 'draft') {
+      orderDraft.setItems('customer', orderItems);
+    }
+    orderDraft.saveForm('customer', {
+      receiverName: inputName ? inputName.value : '',
+      receiverPhone: inputPhone ? inputPhone.value : '',
+      note: inputNote ? inputNote.value : '',
+      selectedAddressId,
+      deliveryMethod: currentDeliveryMethod
+    });
+
+    window.location.href = '../product/catalog.html';
+  });
 }
 
 /**
@@ -301,6 +377,12 @@ async function loadAddresses() {
 
     const fragment = document.createDocumentFragment();
     let defaultId = null;
+
+    const draftSelectedAddressId = orderMode === 'draft'
+      ? orderDraft.getDraft('customer').form?.selectedAddressId
+      : null;
+    const hasMatchedDraftAddress = draftSelectedAddressId !== null && draftSelectedAddressId !== undefined &&
+      addressList.some(a => String(a.addressId || a.id) === String(draftSelectedAddressId));
 
     for (let idx = 0; idx < addressList.length; idx++) {
       const addr = addressList[idx];
@@ -352,8 +434,13 @@ async function loadAddresses() {
         distDetail.textContent = 'Vui lòng thêm địa chỉ mới có ghim bản đồ để nhận hàng';
       }
 
-      // Chọn mặc định hoặc địa chỉ đầu tiên
-      if (addr.isDefault || (!defaultId && idx === 0)) {
+      // Chọn theo bản nháp nếu có, ngược lại chọn mặc định hoặc địa chỉ đầu tiên
+      if (hasMatchedDraftAddress) {
+        if (String(addrId) === String(draftSelectedAddressId)) {
+          radioInput.checked = true;
+          selectedAddressId = addrId;
+        }
+      } else if (addr.isDefault || (!defaultId && idx === 0)) {
         radioInput.checked = true;
         selectedAddressId = addrId;
       }
@@ -361,6 +448,9 @@ async function loadAddresses() {
       radioInput.addEventListener('change', () => {
         if (radioInput.checked) {
           selectedAddressId = addrId;
+          if (orderMode === 'draft') {
+            orderDraft.saveForm('customer', { selectedAddressId: addrId });
+          }
           validateSelectedAddressDistance();
         }
       });
@@ -1155,20 +1245,25 @@ async function enrichOrderItemsPricing() {
         if (item.priceVisible && Array.isArray(prod.variants) && prod.variants.length > 0) {
           const matchedVariant = prod.variants.find(v => v.id === item.variantId) || prod.variants[0];
           if (matchedVariant && matchedVariant.prices) {
-            const entries = Object.entries(matchedVariant.prices).filter(([, p]) => p !== null && p !== undefined);
+            const entries = Array.isArray(matchedVariant.prices)
+              ? matchedVariant.prices.filter(p => p && p.price !== null && p.price !== undefined)
+              : Object.entries(matchedVariant.prices)
+                .filter(([, p]) => p !== null && p !== undefined)
+                .map(([u, p]) => ({ unitId: null, unitName: u, price: p }));
             if (entries.length > 0) {
               const sizeVal = parseFloat(item.size);
               let preferred = null;
               if (!isNaN(sizeVal) && sizeVal > 0) {
-                preferred = entries.find(([u]) => /^m(é|e)t$|^m$/i.test(u.trim())) || entries[0];
+                preferred = entries.find(p => /^m(é|e)t$|^m$/i.test(String(p.unitName || '').trim())) || entries[0];
               } else {
-                preferred = entries.find(([u]) => !/^m(é|e)t$|^m$/i.test(u.trim())) || entries[0];
+                preferred = entries.find(p => !/^m(é|e)t$|^m$/i.test(String(p.unitName || '').trim())) || entries[0];
               }
 
               if (preferred) {
-                item.unitName = preferred[0];
-                item.unitPrice = preferred[1];
-                const multiplier = (!isNaN(sizeVal) && sizeVal > 0 && /^m(é|e)t$|^m$/i.test(item.unitName.trim())) ? sizeVal : 1;
+                if (!item.unitId && preferred.unitId) item.unitId = preferred.unitId;
+                item.unitName = preferred.unitName;
+                item.unitPrice = preferred.price;
+                const multiplier = (!isNaN(sizeVal) && sizeVal > 0 && /^m(é|e)t$|^m$/i.test(String(item.unitName || '').trim())) ? sizeVal : 1;
                 const qty = parseInt(item.quantity, 10) || 1;
                 item.totalPrice = Math.round(item.unitPrice * multiplier * qty);
               }
@@ -1187,7 +1282,9 @@ async function enrichOrderItemsPricing() {
   await Promise.all(fetchPromises);
 
   try {
-    if (orderMode === 'buy-now' && orderItems.length > 0) {
+    if (orderMode === 'draft') {
+      orderDraft.setItems('customer', orderItems);
+    } else if (orderMode === 'buy-now' && orderItems.length > 0) {
       sessionStorage.setItem('hmp_buy_now_item', JSON.stringify(orderItems[0]));
     } else if (orderMode === 'cart') {
       sessionStorage.setItem('hmp_cart_checkout_items', JSON.stringify(orderItems));
@@ -1202,6 +1299,7 @@ async function enrichOrderItemsPricing() {
  */
 function renderSummaryItems() {
   const listContainer = document.getElementById('order-summary-items-list');
+  const emptyNotice = document.getElementById('summary-items-empty');
   const countBadge = document.getElementById('summary-items-count');
   const subtotalEl = document.getElementById('summary-subtotal');
   const totalAmountEl = document.getElementById('summary-total-amount');
@@ -1212,13 +1310,14 @@ function renderSummaryItems() {
   listContainer.replaceChildren();
 
   if (countBadge) countBadge.textContent = String(orderItems.length);
+  if (emptyNotice) emptyNotice.classList.toggle('hidden', orderItems.length > 0);
 
   let totalAmount = 0;
   let hasAnyPrice = false;
   let hasMissingPricePermission = false;
   const fragment = document.createDocumentFragment();
 
-  orderItems.forEach(item => {
+  orderItems.forEach((item, idx) => {
     const clone = template.content.cloneNode(true);
 
     const imgEl = clone.querySelector('.order-summary-item__thumb');
@@ -1276,6 +1375,24 @@ function renderSummaryItems() {
     } else {
       priceEl.textContent = 'Liên hệ báo giá';
       hasMissingPricePermission = true;
+    }
+
+    const removeBtn = clone.querySelector('.order-summary-item__remove');
+    if (removeBtn) {
+      removeBtn.addEventListener('click', () => {
+        orderItems.splice(idx, 1);
+        if (orderMode === 'draft') {
+          orderDraft.removeItem('customer', idx);
+        } else if (orderMode === 'cart') {
+          sessionStorage.setItem('hmp_cart_checkout_items', JSON.stringify(orderItems));
+        } else if (orderMode === 'buy-now') {
+          sessionStorage.removeItem('hmp_buy_now_item');
+        }
+        renderSummaryItems();
+        if (orderItems.length === 0 && orderMode !== 'draft') {
+          showEmptyOrderState();
+        }
+      });
     }
 
     fragment.appendChild(clone);
@@ -1501,8 +1618,10 @@ function initSubmitOrder() {
       const createdOrder = response || {};
       const orderId = createdOrder.orderId || createdOrder.id || 'HMP-' + Date.now();
 
-      // Dọn dẹp session sau khi tạo đơn thành công
-      if (orderMode === 'buy-now') {
+      // Dọn dẹp session / bản nháp sau khi tạo đơn thành công
+      if (orderMode === 'draft') {
+        orderDraft.clearDraft('customer');
+      } else if (orderMode === 'buy-now') {
         sessionStorage.removeItem('hmp_buy_now_item');
       } else {
         sessionStorage.removeItem('hmp_cart_checkout_items');

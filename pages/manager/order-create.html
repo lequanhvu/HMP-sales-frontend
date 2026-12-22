@@ -48,7 +48,7 @@
             <p class="oc-banner__subtitle">Chọn khách hàng, điền thông tin nhận hàng và khởi tạo đơn ở trạng thái Chờ xác nhận</p>
           </div>
         </div>
-        <a href="./cart.html" class="btn btn--outline">← Quay lại giỏ hàng</a>
+        <a href="./cart.html" class="btn btn--outline oc-banner__back-btn">← Quay lại giỏ hàng</a>
       </section>
 
       <div id="oc-empty-state" class="oc-card hidden">
@@ -103,13 +103,6 @@
               </div>
             </div>
 
-            <div id="oc-saved-address-group" class="oc-form-group hidden">
-              <label for="oc-saved-address-select" class="oc-label">Chọn nhanh địa chỉ đã lưu của khách</label>
-              <select id="oc-saved-address-select" class="oc-select">
-                <option value="">-- Nhập địa chỉ thủ công --</option>
-              </select>
-            </div>
-
             <div class="oc-form-row">
               <div class="oc-form-group">
                 <label for="oc-receiver-name" class="oc-label">Tên người nhận <span class="oc-required">*</span></label>
@@ -143,13 +136,19 @@
 
         <div class="oc-stack">
           <section class="oc-card">
-            <h2 class="oc-card__title">Sản phẩm trong đơn (<span id="oc-items-count">0</span>)</h2>
+            <div class="oc-card__header--between">
+              <h2 class="oc-card__title">Sản phẩm trong đơn (<span id="oc-items-count">0</span>)</h2>
+              <button type="button" id="btn-oc-add-product" class="btn btn--outline btn--sm">+ Thêm sản phẩm</button>
+            </div>
+            <p id="oc-items-empty" class="oc-items-empty hidden">
+              Chưa có sản phẩm nào trong đơn hàng. Bấm "+ Thêm sản phẩm" để chọn sản phẩm.
+            </p>
             <div id="oc-items-list" class="oc-items-list"></div>
 
             <div class="oc-summary-rows">
               <div class="oc-summary-row">
                 <span>Trạng thái khởi tạo</span>
-                <strong>Chờ xác nhận (PENDING)</strong>
+                <strong>Chờ xác nhận</strong>
               </div>
               <div class="oc-summary-row oc-summary-row--total">
                 <span>Tổng tạm tính</span>
@@ -189,9 +188,12 @@
         <div class="oc-item-row__name"></div>
         <div class="oc-item-row__specs"></div>
       </div>
-      <div class="oc-item-row__pricing">
-        <div class="oc-item-row__unit"></div>
-        <div class="oc-item-row__total"></div>
+      <div class="oc-item-row__right">
+        <div class="oc-item-row__pricing">
+          <div class="oc-item-row__unit"></div>
+          <div class="oc-item-row__total"></div>
+        </div>
+        <button type="button" class="oc-item-row__remove" aria-label="Xóa sản phẩm khỏi đơn" title="Xóa sản phẩm">×</button>
       </div>
     </div>
   </template>

@@ -361,14 +361,62 @@
   margin-top: 0.5rem;
 }
 
+.product-actions__row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
 @media (min-width: 576px) {
-  .product-actions {
+  .product-actions__row {
     flex-direction: row;
   }
-  
-  .product-actions .btn {
+
+  .product-actions__row .btn {
     flex: 1;
   }
+}
+
+.btn--add-order {
+  background-color: #eff6ff;
+  color: #0c3e8e;
+  border: 1.5px solid #2563eb;
+  font-weight: 600;
+}
+
+.btn--add-order:hover {
+  background-color: #dbeafe;
+  border-color: #1d4ed8;
+}
+
+.draft-order-shortcut {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 0.5rem;
+  padding: 0.65rem 0.9rem;
+  background-color: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: var(--radius-md);
+  font-size: 0.85rem;
+}
+
+.draft-order-shortcut__text {
+  color: #166534;
+  font-weight: 500;
+}
+
+.draft-order-shortcut__link {
+  color: #0c3e8e;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.draft-order-shortcut__link:hover {
+  text-decoration: underline;
 }
 
 /* Top bar & nút hành động quản trị (Admin/Manager product-detail) */

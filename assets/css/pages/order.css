@@ -963,3 +963,60 @@
   color: var(--color-text-muted);
 }
 
+/* 7. Header nút Thêm sản phẩm & nút xóa item trong đơn hàng */
+.order-card__header--between {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.order-card__title-group {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.order-card__add-btn {
+  flex-shrink: 0;
+}
+
+.order-summary-empty {
+  padding: 1rem;
+  text-align: center;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  background-color: #f8fafc;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--border-radius-md);
+  margin: 0 0 var(--spacing-3);
+}
+
+.order-summary-item {
+  position: relative;
+  padding-right: 1.75rem;
+}
+
+.order-summary-item__remove {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid #e2e8f0;
+  background-color: #ffffff;
+  color: #64748b;
+  font-size: 1rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.order-summary-item__remove:hover {
+  background-color: #fef2f2;
+  border-color: #fecaca;
+  color: #dc2626;
+}
+

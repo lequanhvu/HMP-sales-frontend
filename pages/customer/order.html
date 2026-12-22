@@ -257,14 +257,21 @@
         <!-- Cột Phải: Danh sách sản phẩm & Tổng kết đặt hàng -->
         <aside class="order-summary-section">
           <div class="order-card order-card--sticky">
-            <div class="order-card__header">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
-                <line x1="3" y1="6" x2="21" y2="6"></line>
-                <path d="M16 10a4 4 0 0 1-8 0"></path>
-              </svg>
-              <h2 class="order-card__title">Sản phẩm đặt mua (<span id="summary-items-count">0</span>)</h2>
+            <div class="order-card__header order-card__header--between">
+              <div class="order-card__title-group">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                  <line x1="3" y1="6" x2="21" y2="6"></line>
+                  <path d="M16 10a4 4 0 0 1-8 0"></path>
+                </svg>
+                <h2 class="order-card__title">Sản phẩm đặt mua (<span id="summary-items-count">0</span>)</h2>
+              </div>
+              <button type="button" id="btn-add-more-products" class="btn btn--sm btn--outline order-card__add-btn">+ Thêm sản phẩm</button>
             </div>
+
+            <p id="summary-items-empty" class="order-summary-empty hidden">
+              Chưa có sản phẩm nào trong đơn hàng. Bấm "+ Thêm sản phẩm" để chọn sản phẩm.
+            </p>
 
             <!-- Danh sách sản phẩm tóm tắt -->
             <div id="order-summary-items-list" class="order-summary-items">
@@ -351,6 +358,7 @@
           <span class="order-summary-item__price"></span>
         </div>
       </div>
+      <button type="button" class="order-summary-item__remove" aria-label="Xóa sản phẩm khỏi đơn" title="Xóa sản phẩm">×</button>
     </div>
   </template>
 

@@ -276,20 +276,25 @@ async function enrichCartItemsPricing() {
           if (item.priceVisible && Array.isArray(prod.variants) && prod.variants.length > 0) {
             const matchedVariant = prod.variants.find(v => v.id === item.variantId) || prod.variants[0];
             if (matchedVariant && matchedVariant.prices) {
-              const entries = Object.entries(matchedVariant.prices).filter(([, p]) => p !== null && p !== undefined);
+              const entries = Array.isArray(matchedVariant.prices)
+                ? matchedVariant.prices.filter(p => p && p.price !== null && p.price !== undefined)
+                : Object.entries(matchedVariant.prices)
+                  .filter(([, p]) => p !== null && p !== undefined)
+                  .map(([u, p]) => ({ unitId: null, unitName: u, price: p }));
               if (entries.length > 0) {
                 const sizeVal = parseFloat(item.size);
                 let preferred = null;
                 if (!isNaN(sizeVal) && sizeVal > 0) {
-                  preferred = entries.find(([u]) => /^m(é|e)t$|^m$/i.test(u.trim())) || entries[0];
+                  preferred = entries.find(p => /^m(é|e)t$|^m$/i.test(String(p.unitName || '').trim())) || entries[0];
                 } else {
-                  preferred = entries.find(([u]) => !/^m(é|e)t$|^m$/i.test(u.trim())) || entries[0];
+                  preferred = entries.find(p => !/^m(é|e)t$|^m$/i.test(String(p.unitName || '').trim())) || entries[0];
                 }
 
                 if (preferred) {
-                  item.unitName = preferred[0];
-                  item.unitPrice = preferred[1];
-                  const multiplier = (!isNaN(sizeVal) && sizeVal > 0 && /^m(é|e)t$|^m$/i.test(item.unitName.trim())) ? sizeVal : 1;
+                  if (!item.unitId && preferred.unitId) item.unitId = preferred.unitId;
+                  item.unitName = preferred.unitName;
+                  item.unitPrice = preferred.price;
+                  const multiplier = (!isNaN(sizeVal) && sizeVal > 0 && /^m(é|e)t$|^m$/i.test(String(item.unitName || '').trim())) ? sizeVal : 1;
                   const qty = parseInt(item.quantity, 10) || 1;
                   item.totalPrice = Math.round(item.unitPrice * multiplier * qty);
                 }

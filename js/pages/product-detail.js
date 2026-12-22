@@ -19,6 +19,7 @@ import { authState } from '../auth/auth.state.js';
 import { storage } from '../utils/storage.js';
 import { toast } from '../components/toast.js';
 import { formatVnd } from '../utils/format.js';
+import { orderDraft } from '../utils/order-draft.js';
 
 // Trạng thái cục bộ của trang
 let productData = null;
@@ -556,6 +557,33 @@ function resolveColorImage(colorItem) {
  * Cập nhật khung đơn giá của biến thể đang chọn.
  * Thiếu quyền PRODUCT_PRICE_VIEW (giá null) thì hiển thị "Liên hệ báo giá", không bao giờ lộ 0đ hay NaN.
  */
+/**
+ * Chuẩn hóa danh sách giá biến thể từ Backend (mảng [{ unitId, unitName, price }] hoặc map cũ)
+ * thành mảng chuẩn [{ unitId, unitName, price }].
+ */
+function normalizeVariantPrices(prices) {
+  if (!prices) return [];
+  if (Array.isArray(prices)) {
+    return prices
+      .filter(p => p && p.price !== null && p.price !== undefined)
+      .map(p => ({
+        unitId: p.unitId || null,
+        unitName: p.unitName || '',
+        price: p.price
+      }));
+  }
+  if (typeof prices === 'object') {
+    return Object.entries(prices)
+      .filter(([, price]) => price !== null && price !== undefined)
+      .map(([unitName, price]) => ({
+        unitId: null,
+        unitName,
+        price
+      }));
+  }
+  return [];
+}
+
 function updatePriceAndTotal() {
   const priceAmountEl = document.getElementById('product-price-amount');
   const priceUnitEl = document.getElementById('product-price-unit');
@@ -566,12 +594,12 @@ function updatePriceAndTotal() {
   let unitName = '';
 
   if (productData && productData.priceVisible && selectedVariant && selectedVariant.prices) {
-    const entries = Object.entries(selectedVariant.prices).filter(([, price]) => price !== null && price !== undefined);
+    const entries = normalizeVariantPrices(selectedVariant.prices);
     // Ưu tiên đơn vị "mét" (giá theo chiều dài), nếu không có thì lấy đơn vị đầu tiên
-    const preferred = entries.find(([unit]) => /^m(é|e)t$|^m$/i.test(unit.trim())) || entries[0];
+    const preferred = entries.find(e => /^m(é|e)t$|^m$/i.test(e.unitName.trim())) || entries[0];
     if (preferred) {
-      unitName = preferred[0];
-      unitPrice = preferred[1];
+      unitName = preferred.unitName;
+      unitPrice = preferred.price;
     }
   }
 
@@ -639,8 +667,8 @@ function renderPriceTable(product) {
   // 2. Tập hợp các đơn vị tính (cột) theo thứ tự xuất hiện
   const units = [];
   variants.forEach(variant => {
-    Object.keys(variant.prices || {}).forEach(unit => {
-      if (!units.includes(unit)) units.push(unit);
+    normalizeVariantPrices(variant.prices).forEach(({ unitName }) => {
+      if (unitName && !units.includes(unitName)) units.push(unitName);
     });
   });
 
@@ -671,10 +699,12 @@ function renderPriceTable(product) {
     variantEl.textContent = variant.variantName
       || (variant.thickness ? `${variant.thickness} mm` : (variant.variantCode || 'Quy cách tiêu chuẩn'));
 
+    const priceMap = new Map(normalizeVariantPrices(variant.prices).map(p => [p.unitName, p.price]));
+
     units.forEach(unit => {
       const cellClone = cellTemplate.content.cloneNode(true);
       const cellEl = cellClone.querySelector('.price-table__cell');
-      const price = variant.prices ? variant.prices[unit] : null;
+      const price = priceMap.has(unit) ? priceMap.get(unit) : null;
 
       if (price === null || price === undefined) {
         cellEl.textContent = EMPTY_VALUE;
@@ -763,7 +793,23 @@ function initActions() {
   const inputSize = document.getElementById('input-product-size');
   const inputDimensions = document.getElementById('input-product-dimensions');
   const btnAddToCart = document.getElementById('btn-add-to-cart');
+  const btnAddToOrder = document.getElementById('btn-add-to-order');
   const btnOrderNow = document.getElementById('btn-order-now');
+  const shortcutBox = document.getElementById('draft-order-shortcut');
+  const shortcutText = document.getElementById('draft-order-shortcut-text');
+
+  function refreshDraftShortcut() {
+    const draft = orderDraft.getDraft('customer');
+    const count = draft.items.length;
+    if (!shortcutBox || !shortcutText) return;
+    if (count > 0) {
+      shortcutText.textContent = `Đơn hàng nháp hiện có ${count} sản phẩm.`;
+      shortcutBox.classList.remove('hidden');
+    } else {
+      shortcutBox.classList.add('hidden');
+    }
+  }
+  refreshDraftShortcut();
 
   const errorSizeEl = document.getElementById('error-product-size');
   const errorDimensionsEl = document.getElementById('error-product-dimensions');
@@ -1015,26 +1061,28 @@ function initActions() {
     }
 
     // Kiểm tra quyền xem giá (PRODUCT_PRICE_VIEW) và tính đơn giá, thành tiền
+    let unitId = null;
     let unitPrice = null;
     let unitName = '';
     let totalPrice = null;
     const priceVisible = Boolean(productData.priceVisible);
 
     if (priceVisible && selectedVariant && selectedVariant.prices) {
-      const entries = Object.entries(selectedVariant.prices).filter(([, p]) => p !== null && p !== undefined);
+      const entries = normalizeVariantPrices(selectedVariant.prices);
       if (entries.length > 0) {
         let preferred = null;
         if (size && size > 0) {
           // Nếu có kích thước (chiều dài), ưu tiên đơn giá tính theo mét "m"
-          preferred = entries.find(([u]) => /^m(é|e)t$|^m$/i.test(u.trim())) || entries[0];
+          preferred = entries.find(e => /^m(é|e)t$|^m$/i.test(e.unitName.trim())) || entries[0];
         } else {
           // Không có kích thước, ưu tiên đơn vị theo tấm, cái...
-          preferred = entries.find(([u]) => !/^m(é|e)t$|^m$/i.test(u.trim())) || entries[0];
+          preferred = entries.find(e => !/^m(é|e)t$|^m$/i.test(e.unitName.trim())) || entries[0];
         }
 
         if (preferred) {
-          unitName = preferred[0];
-          unitPrice = preferred[1];
+          unitId = preferred.unitId;
+          unitName = preferred.unitName;
+          unitPrice = preferred.price;
 
           // Công thức tính giá:
           // Nếu tính theo mét và có chiều dài: Thành tiền = Đơn giá/m * Chiều dài * Số lượng
@@ -1066,6 +1114,7 @@ function initActions() {
       size,
       dimensions,
       quantity,
+      unitId,
       unitName,
       unitPrice,
       totalPrice,
@@ -1095,6 +1144,7 @@ function initActions() {
           productId: payload.productId,
           variantId: payload.variantId,
           colorId: payload.colorId,
+          unitId: payload.unitId,
           size: payload.size,
           dimensions: payload.dimensions,
           quantity: payload.quantity
@@ -1109,6 +1159,28 @@ function initActions() {
       } finally {
         btnAddToCart.disabled = false;
       }
+    });
+  }
+
+  // Thêm vào đơn hàng (Bản nháp đơn hàng — giữ người dùng ở trang chi tiết)
+  if (btnAddToOrder) {
+    btnAddToOrder.addEventListener('click', () => {
+      if (!validateOrderInputs()) return;
+
+      if (!authState.isAuthenticated()) {
+        toast.warning('Vui lòng đăng nhập để thêm sản phẩm vào đơn hàng.');
+        setTimeout(() => {
+          window.location.href = `../auth/login.html?returnUrl=${encodeURIComponent(window.location.href)}`;
+        }, 1200);
+        return;
+      }
+
+      const payload = getSelectedOrderPayload();
+      if (!payload) return;
+
+      orderDraft.addItem('customer', payload);
+      refreshDraftShortcut();
+      toast.success('Đã thêm sản phẩm vào đơn hàng nháp!');
     });
   }
 

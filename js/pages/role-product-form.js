@@ -852,29 +852,35 @@ function renderVariantColors(container, selectedColorNames = [], selectedColorId
   });
 }
 
-function renderInitialVariantPrices(container, existingPricesMap) {
+function renderInitialVariantPrices(container, existingPrices) {
   if (!container) return;
   container.replaceChildren();
 
-  const entries = existingPricesMap && typeof existingPricesMap === 'object'
-    ? Object.entries(existingPricesMap)
-    : [];
-
-  if (entries.length === 0) {
-    container.appendChild(createEmptyHint('Chưa có đơn giá nào — bấm "+ Thêm đơn giá"'));
-    return;
+  if (Array.isArray(existingPrices)) {
+    existingPrices.forEach(p => {
+      if (!p || p.price === null || p.price === undefined) return;
+      const matchedUnit = unitsCache.find(
+        u => String(u.id || u.unitId) === String(p.unitId) ||
+             normalizeText(u.unitName || u.name) === normalizeText(p.unitName)
+      );
+      const uId = p.unitId || matchedUnit?.id || matchedUnit?.unitId;
+      const uName = p.unitName || matchedUnit?.unitName || matchedUnit?.name || `Đơn vị #${uId}`;
+      if (uId) {
+        upsertPriceRow(container, uId, uName, p.price);
+      }
+    });
+  } else if (existingPrices && typeof existingPrices === 'object') {
+    Object.entries(existingPrices).forEach(([unitKey, amount]) => {
+      if (amount === null || amount === undefined) return;
+      const matchedUnit = unitsCache.find(
+        u => String(u.id || u.unitId) === String(unitKey) ||
+             normalizeText(u.unitName || u.name) === normalizeText(unitKey)
+      );
+      if (matchedUnit) {
+        upsertPriceRow(container, matchedUnit.id || matchedUnit.unitId, matchedUnit.unitName || matchedUnit.name, amount);
+      }
+    });
   }
-
-  entries.forEach(([unitKey, amount]) => {
-    if (amount === null || amount === undefined) return;
-    const matchedUnit = unitsCache.find(
-      u => String(u.id || u.unitId) === String(unitKey) ||
-           normalizeText(u.unitName || u.name) === normalizeText(unitKey)
-    );
-    if (matchedUnit) {
-      upsertPriceRow(container, matchedUnit.id || matchedUnit.unitId, matchedUnit.unitName || matchedUnit.name, amount);
-    }
-  });
 
   if (container.querySelectorAll('.p-form-price-row').length === 0) {
     container.appendChild(createEmptyHint('Chưa có đơn giá nào — bấm "+ Thêm đơn giá"'));
