@@ -379,14 +379,22 @@
 
 .btn--add-order {
   background-color: #eff6ff;
-  color: #0c3e8e;
-  border: 1.5px solid #2563eb;
-  font-weight: 600;
+  color: var(--color-primary);
+  border: 1.5px solid var(--color-primary);
+  font-size: 1rem;
+  font-weight: 700;
+  padding: 0.875rem 1.5rem;
+  border-radius: var(--radius-full);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: var(--transition-base);
 }
 
 .btn--add-order:hover {
   background-color: #dbeafe;
-  border-color: #1d4ed8;
+  transform: translateY(-1px);
 }
 
 .draft-order-shortcut {
