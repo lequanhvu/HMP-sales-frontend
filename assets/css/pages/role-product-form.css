@@ -221,6 +221,28 @@
   min-height: 96px;
 }
 
+.p-form-rich-editor .ql-toolbar.ql-snow {
+  border-color: var(--color-border, #cbd5e1);
+  border-top-left-radius: 10px;
+  border-top-right-radius: 10px;
+  background-color: #f8fafc;
+}
+
+.p-form-rich-editor .ql-container.ql-snow {
+  border-color: var(--color-border, #cbd5e1);
+  border-bottom-left-radius: 10px;
+  border-bottom-right-radius: 10px;
+  min-height: 180px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  background-color: #ffffff;
+}
+
+.p-form-rich-editor .ql-editor {
+  min-height: 180px;
+  line-height: 1.6;
+}
+
 .p-form-help {
   margin: 0.15rem 0 0;
   padding: 0.5rem 0.75rem;

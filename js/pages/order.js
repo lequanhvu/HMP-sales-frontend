@@ -16,7 +16,7 @@ import { initCommonLayout } from '../components/component-loader.js';
 import { orderApi } from '../api/order.api.js';
 import { deliveryApi } from '../api/delivery.api.js?v=20261222_01';
 import { provincesApi } from '../api/provinces.api.js?v=20261127_02';
-import { getProductDetail } from '../api/product.api.js';
+import { getProductDetail, invalidateProductCache } from '../api/product.api.js';
 import { authState } from '../auth/auth.state.js';
 import { formatVnd } from '../utils/format.js';
 import { toast } from '../components/toast.js';
@@ -1615,6 +1615,7 @@ function initSubmitOrder() {
       btnSubmit.textContent = 'Đang xử lý đơn hàng...';
 
       const response = await orderApi.createOrder(orderPayload);
+      invalidateProductCache();
       const createdOrder = response || {};
       const orderId = createdOrder.orderId || createdOrder.id || 'HMP-' + Date.now();
 

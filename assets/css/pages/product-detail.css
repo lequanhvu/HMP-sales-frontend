@@ -444,6 +444,8 @@
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
+  padding: 0.65rem 0.75rem;
+  font-size: 0.9rem;
   border: 1px solid transparent;
   font-weight: 600;
   white-space: nowrap;
@@ -852,5 +854,152 @@
 
 .specs-table td:last-child {
   color: var(--color-text-main);
+}
+
+/* Định dạng Rich Text (Quill HTML) cho Mô tả sản phẩm */
+#product-description-content {
+  line-height: 1.7;
+  color: var(--color-text-main);
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  overflow-x: auto;
+}
+
+#product-description-content p {
+  margin-bottom: 0.75rem;
+}
+
+#product-description-content p:last-child {
+  margin-bottom: 0;
+}
+
+#product-description-content h1,
+#product-description-content h2,
+#product-description-content h3 {
+  font-weight: 700;
+  color: #0f172a;
+  margin: 1rem 0 0.5rem;
+}
+
+#product-description-content h2 {
+  font-size: 1.25rem;
+}
+
+#product-description-content h3 {
+  font-size: 1.1rem;
+}
+
+#product-description-content ul,
+#product-description-content ol {
+  margin: 0.5rem 0 0.75rem 1.5rem;
+  padding-left: 0.5rem;
+}
+
+#product-description-content ul {
+  list-style-type: disc;
+}
+
+#product-description-content ol {
+  list-style-type: decimal;
+}
+
+#product-description-content li {
+  margin-bottom: 0.35rem;
+}
+
+#product-description-content blockquote {
+  border-left: 3px solid #2563eb;
+  padding-left: 1rem;
+  margin: 0.75rem 0;
+  color: #475569;
+  font-style: italic;
+}
+
+#product-description-content .ql-size-small {
+  font-size: 0.8em;
+}
+
+#product-description-content .ql-size-large {
+  font-size: 1.35em;
+}
+
+#product-description-content .ql-size-huge {
+  font-size: 1.75em;
+}
+
+#product-description-content .ql-align-center {
+  text-align: center;
+}
+
+#product-description-content .ql-align-right {
+  text-align: right;
+}
+
+#product-description-content .ql-align-justify {
+  text-align: justify;
+}
+
+#product-description-content table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.75rem 0 1rem;
+  font-size: 0.92rem;
+}
+
+#product-description-content th,
+#product-description-content td {
+  border: 1px solid #cbd5e1;
+  padding: 0.6rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+#product-description-content th,
+#product-description-content thead td {
+  background-color: #f8fafc;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+/* Giới hạn chiều cao nội dung tab thông tin sản phẩm & nút Xem thêm / Thu gọn */
+.product-tab-pane--collapsed {
+  max-height: 320px;
+  overflow: hidden;
+  position: relative;
+}
+
+.product-tab-pane--collapsed::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 64px;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.95) 80%, #ffffff 100%);
+  pointer-events: none;
+}
+
+.product-tab-toggle-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 1rem;
+}
+
+.product-tab-toggle-btn {
+  padding: 0.5rem 1.5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-radius: 9999px;
+  border: 1px solid #cbd5e1;
+  background-color: #ffffff;
+  color: #1d4ed8;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.product-tab-toggle-btn:hover {
+  background-color: #eff6ff;
+  border-color: #93c5fd;
 }
 

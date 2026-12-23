@@ -35,6 +35,7 @@ let categoryCombobox = null;
 let productTypeCombobox = null;
 let modalUnitCombobox = null;
 let activePriceTargetCard = null;
+let descriptionEditor = null;
 
 // Trạng thái ảnh cho Create mode (file chọn cục bộ)
 let pendingPrimaryFile = null;
@@ -51,8 +52,78 @@ document.addEventListener('DOMContentLoaded', async () => {
   configureRoleNavigation();
 
   await initCommonLayout();
+  initDescriptionEditor();
   await initPage();
 });
+
+function initDescriptionEditor() {
+  const editorEl = document.getElementById('pf-description-editor');
+  const fallbackTextarea = document.getElementById('pf-description');
+  if (!editorEl) return;
+
+  if (typeof window.Quill !== 'function') {
+    editorEl.classList.add('hidden');
+    fallbackTextarea?.classList.remove('hidden');
+    return;
+  }
+
+  descriptionEditor = new window.Quill(editorEl, {
+    theme: 'snow',
+    placeholder: 'Nhập mô tả chi tiết về quy cách, ưu điểm, tiêu chuẩn kỹ thuật của sản phẩm...',
+    modules: {
+      toolbar: [
+        [{ size: ['small', false, 'large', 'huge'] }],
+        [{ header: [2, 3, false] }],
+        ['bold', 'italic', 'underline', 'strike'],
+        [{ list: 'ordered' }, { list: 'bullet' }],
+        [{ align: [] }],
+        ['clean']
+      ]
+    }
+  });
+
+  descriptionEditor.on('text-change', () => {
+    if (fallbackTextarea) {
+      fallbackTextarea.value = getDescriptionHtml();
+    }
+    if (!isRestoringDraft && !editingProductId) {
+      scheduleDraftSave();
+    }
+  });
+}
+
+function getDescriptionHtml() {
+  if (!descriptionEditor) {
+    return document.getElementById('pf-description')?.value.trim() || '';
+  }
+  const plainText = descriptionEditor.getText().trim();
+  if (!plainText) {
+    return '';
+  }
+  if (typeof descriptionEditor.getSemanticHTML === 'function') {
+    return descriptionEditor.getSemanticHTML();
+  }
+  return descriptionEditor.root.innerHTML;
+}
+
+function setDescriptionHtml(value) {
+  const raw = typeof value === 'string' ? value : '';
+  const fallbackTextarea = document.getElementById('pf-description');
+  if (fallbackTextarea) {
+    fallbackTextarea.value = raw;
+  }
+  if (!descriptionEditor) return;
+
+  if (!raw.trim()) {
+    descriptionEditor.setText('');
+    return;
+  }
+  if (/<[a-z][\s\S]*>/i.test(raw)) {
+    descriptionEditor.clipboard.dangerouslyPasteHTML(raw);
+  } else {
+    descriptionEditor.setText(raw);
+  }
+}
 
 function normalizeText(str) {
   return String(str || '')
@@ -383,7 +454,7 @@ async function setupEditMode(productId) {
       categoryCombobox.setValue(detail.categoryId);
     }
     document.getElementById('pf-product-name').value = detail.productName || '';
-    document.getElementById('pf-description').value = detail.description || '';
+    setDescriptionHtml(detail.description || '');
     document.getElementById('pf-brand-id').value = detail.brandId ? String(detail.brandId) : '';
 
     if (detail.productType && detail.productType.id && productTypeCombobox) {
@@ -1067,7 +1138,7 @@ function readBasicFormFields() {
   const productTypeId = productTypeCombobox?.getValue() || null;
   const productName = document.getElementById('pf-product-name')?.value.trim() || '';
   const brandId = document.getElementById('pf-brand-id')?.value;
-  const description = document.getElementById('pf-description')?.value.trim() || '';
+  const description = getDescriptionHtml();
 
   return {
     categoryId,
@@ -1102,6 +1173,7 @@ async function handleSaveBasicInfo() {
       productName: basic.productName,
       description: basic.description,
       brandId: basic.brandId,
+      clearBrand: basic.brandId === null,
       categoryId: basic.categoryId,
       productTypeId: basic.productTypeId
     });
@@ -1409,7 +1481,7 @@ function applyBasicDraft(basic, fallbackCategoryId) {
     document.getElementById('pf-product-name').value = basic.productName;
   }
   if (typeof basic.description === 'string') {
-    document.getElementById('pf-description').value = basic.description;
+    setDescriptionHtml(basic.description);
   }
   document.getElementById('pf-brand-id').value = basic.brandId ? String(basic.brandId) : '';
   document.getElementById('pf-is-featured').checked = Boolean(basic.isFeatured);

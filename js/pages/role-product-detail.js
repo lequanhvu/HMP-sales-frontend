@@ -12,6 +12,7 @@ import { formatVnd } from '../utils/format.js';
 import { toast } from '../components/toast.js';
 import { showConfirmModal } from '../components/confirm-modal.js';
 import { orderDraft } from '../utils/order-draft.js';
+import { renderSafeDescription, initProductTabCollapse } from '../utils/rich-text.js';
 
 const DEFAULT_EMPTY_IMG = '../../assets/images/empty-picture.png';
 let productData = null;
@@ -75,6 +76,7 @@ async function loadProduct(productId) {
     renderVariants();
     renderPriceTable();
     renderColorPalette();
+    initProductTabCollapse();
     initAddToCartAction();
     initManageActions();
   } catch (err) {
@@ -124,12 +126,7 @@ function renderProductInfo() {
   refreshSpecsTableVisibility();
 
   const descEl = document.getElementById('product-description-content');
-  if (descEl) {
-    descEl.replaceChildren();
-    const p = document.createElement('p');
-    p.textContent = productData.description || 'Chưa có mô tả chi tiết cho sản phẩm này.';
-    descEl.appendChild(p);
-  }
+  renderSafeDescription(descEl, productData.description);
 }
 
 function renderGallery() {

@@ -21,7 +21,8 @@
   <link rel="stylesheet" href="../../assets/css/components/confirm-modal.css">
 
   <!-- CSS Trang Form Sản phẩm -->
-  <link rel="stylesheet" href="../../assets/css/pages/role-product-form.css?v=20261209_02">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css">
+  <link rel="stylesheet" href="../../assets/css/pages/role-product-form.css?v=20261223_01">
 </head>
 <body>
 
@@ -143,7 +144,8 @@
 
             <div class="p-form-group p-form-group--full">
               <label for="pf-description" class="p-form-label">Mô tả sản phẩm</label>
-              <textarea id="pf-description" class="p-form-control p-form-textarea" rows="4"
+              <div id="pf-description-editor" class="p-form-rich-editor"></div>
+              <textarea id="pf-description" class="p-form-control p-form-textarea hidden" rows="4"
                         placeholder="Nhập mô tả chi tiết về quy cách, ưu điểm, tiêu chuẩn kỹ thuật của sản phẩm..."></textarea>
             </div>
           </div>
@@ -363,6 +365,7 @@
   </template>
 
   <!-- ==================== SCRIPTS ==================== -->
-  <script type="module" src="../../js/pages/role-product-form.js?v=20261209_02"></script>
+  <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+  <script type="module" src="../../js/pages/role-product-form.js?v=20261223_01"></script>
 </body>
 </html>

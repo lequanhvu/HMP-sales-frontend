@@ -1,6 +1,6 @@
 # Project Status — Sales Website Frontend
 
-> Last updated: 2026-12-22 | By: @antigravity | Session: #42
+> Last updated: 2026-12-23 | By: @antigravity | Session: #43
 >
 > AI: update this file at the end of every session when asked.
 > Follow this exact format. Preserve full milestone checklists and project specifications.
@@ -8,6 +8,15 @@
 ---
 
 ## Completed
+- ✅ **Tối Ưu Cache Danh Mục/Sản Phẩm, Lọc Gợi Ý Thương Hiệu (`brandId`) & Ghi Nhận Click Tìm Kiếm (Session #43 - Completed)**:
+  - **Cache `sessionStorage` & Invalidation ([`js/api/product.api.js`](file:///d:/HMP/sales-frontend/js/api/product.api.js))**:
+    - Cache cây danh mục (`GET /api/v1/categories/tree`) trong `sessionStorage` với TTL **2 phút** (`hmp_cache_categories_tree`).
+    - Cache danh sách sản phẩm (`GET /api/v1/products`) trong `sessionStorage` với TTL **45 giây** phân tách theo trạng thái đăng nhập (`hmp_has_session`) và tham số truy vấn.
+    - Bổ sung `invalidateProductCache()` tự động xóa cache khi tìm kiếm/click sản phẩm, đặt hàng thành công ([`js/pages/order.js`](file:///d:/HMP/sales-frontend/js/pages/order.js)), hoặc thay đổi đăng nhập/đăng xuất (`hmp:auth-changed`, `hmp:auth-expired`).
+    - Bổ sung `trackSearchProductClick(productId, keyword)` gọi `POST /api/v1/search/track` cho người dùng đã đăng nhập.
+  - **Lọc gợi ý `BRAND` & Ghi nhận click từ kết quả tìm kiếm ([`js/pages/product-catalog.js`](file:///d:/HMP/sales-frontend/js/pages/product-catalog.js), [`js/pages/product-detail.js`](file:///d:/HMP/sales-frontend/js/pages/product-detail.js))**:
+    - Khi chọn gợi ý `BRAND`, gọi trực tiếp `GET /api/v1/products?brandId={id}` thay vì tìm theo tên sản phẩm.
+    - Khi chọn gợi ý `CATEGORY` hoặc `BRAND`, chỉ lọc và hiển thị sản phẩm; chỉ gọi `POST /api/v1/search/track` khi người dùng click vào một sản phẩm cụ thể từ danh sách kết quả (qua tham số `?fromSearch=1&kw=...` trên trang chi tiết).
 - ✅ **Thống Kê Công Nợ 3 Role, Thống Kê Đơn Hàng Theo Bộ Lọc & Nâng Cấp Dashboard Tổng Quan Dữ Liệu Thật (Session #42 - Completed)**:
   - **Công nợ 3 role ([`admin/debts.html`](file:///d:/HMP/sales-frontend/pages/admin/debts.html), [`manager/debts.html`](file:///d:/HMP/sales-frontend/pages/manager/debts.html), [`customer/debts.html`](file:///d:/HMP/sales-frontend/pages/customer/debts.html))**:
     - Bổ sung thẻ thống kê thứ 4 **"Tổng tiền cần tất toán"** (`#stat-total-remaining-amount`) và cập nhật grid 4 cột trong [`role-debts.css`](file:///d:/HMP/sales-frontend/assets/css/pages/role-debts.css).

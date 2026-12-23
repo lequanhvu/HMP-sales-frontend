@@ -20,7 +20,8 @@ import {
   getProducts,
   getProductsByCategory,
   getSearchSuggestions,
-  getFeaturedProducts
+  getFeaturedProducts,
+  trackSearchProductClick
 } from '../api/product.api.js';
 import { formatVnd } from '../utils/format.js';
 import { debounce } from '../utils/debounce.js';
@@ -29,7 +30,10 @@ import { renderPagination as renderSharedPagination } from '../components/pagina
 
 // Trạng thái cục bộ của trang
 let selectedCategoryId = null;
+let selectedBrandId = null;
 let showFeaturedOnly = false;
+let isSearchContext = false;
+let searchContextKeyword = '';
 let currentPage = 0;
 const pageSize = 6; // 6 sản phẩm (2 hàng x 3 cột) chuẩn theo mẫu giao diện
 let keyword = '';
@@ -55,10 +59,20 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (catIdParam) {
     selectedCategoryId = parseInt(catIdParam, 10);
   }
+  const brandIdParam = urlParams.get('brandId');
+  if (brandIdParam) {
+    selectedBrandId = parseInt(brandIdParam, 10);
+    selectedCategoryId = null;
+    isSearchContext = true;
+    searchContextKeyword = (urlParams.get('brandName') || '').trim();
+  }
   const keywordParam = (urlParams.get('keyword') || '').trim().slice(0, SEARCH_MAX_LENGTH);
   if (keywordParam) {
     keyword = keywordParam;
     selectedCategoryId = null;
+    selectedBrandId = null;
+    isSearchContext = true;
+    searchContextKeyword = keywordParam;
   }
 
   // 3. Khôi phục chế độ xem đã chọn & khởi tạo thanh công cụ (tìm kiếm + Grid/List)
@@ -241,14 +255,19 @@ function runSearch(rawKeyword) {
 
   keyword = text;
   showFeaturedOnly = false;
+  selectedBrandId = null;
   currentPage = 0;
 
   if (text) {
     // Tìm kiếm áp dụng trên toàn bộ sản phẩm nên bỏ chọn danh mục
     selectedCategoryId = null;
+    isSearchContext = true;
+    searchContextKeyword = text;
     clearSidebarActive();
     updateBreadcrumb('Kết quả tìm kiếm');
   } else {
+    isSearchContext = false;
+    searchContextKeyword = '';
     resetSidebarToAll();
   }
   loadProducts();
@@ -352,6 +371,17 @@ function selectSuggestion(item) {
     return;
   }
 
+  if (item.type === 'BRAND') {
+    selectBrandFromSuggestion(item);
+    return;
+  }
+
+  if (item.type === 'PRODUCT' && item.id) {
+    const inputEl = document.getElementById('catalog-search-input');
+    const typedKw = inputEl ? inputEl.value.trim() : '';
+    trackSearchProductClick(item.id, typedKw || item.name || '');
+  }
+
   runSearch(item.name);
 }
 
@@ -363,6 +393,9 @@ function selectSuggestion(item) {
 function selectCategoryFromSuggestion(item) {
   keyword = '';
   showFeaturedOnly = false;
+  selectedBrandId = null;
+  isSearchContext = true;
+  searchContextKeyword = item.name || '';
   const inputEl = document.getElementById('catalog-search-input');
   if (inputEl) {
     inputEl.value = item.name || '';
@@ -373,6 +406,31 @@ function selectCategoryFromSuggestion(item) {
   currentPage = 0;
   highlightActiveCategory(item.id);
   updateBreadcrumb(item.name);
+  loadProducts();
+}
+
+/**
+ * Chọn thương hiệu từ gợi ý tìm kiếm: lọc trực tiếp theo brandId qua GET /api/v1/products?brandId={id}.
+ *
+ * @param {{id: number, name: string}} item - Thương hiệu được gợi ý
+ */
+function selectBrandFromSuggestion(item) {
+  keyword = '';
+  showFeaturedOnly = false;
+  selectedCategoryId = null;
+  selectedBrandId = item.id;
+  isSearchContext = true;
+  searchContextKeyword = item.name || '';
+
+  const inputEl = document.getElementById('catalog-search-input');
+  if (inputEl) {
+    inputEl.value = item.name || '';
+    toggleClearButton();
+  }
+
+  clearSidebarActive();
+  currentPage = 0;
+  updateBreadcrumb(item.name || 'Thương hiệu');
   loadProducts();
 }
 
@@ -536,6 +594,9 @@ async function loadCategorySidebar() {
  */
 function clearSearchState() {
   keyword = '';
+  selectedBrandId = null;
+  isSearchContext = false;
+  searchContextKeyword = '';
   const inputEl = document.getElementById('catalog-search-input');
   if (inputEl) {
     inputEl.value = '';
@@ -648,7 +709,10 @@ function renderCategoryTreeNode(cat, level = 0) {
       openParentBranches(childBtn);
 
       selectedCategoryId = catId;
+      selectedBrandId = null;
       showFeaturedOnly = false;
+      isSearchContext = false;
+      searchContextKeyword = '';
       clearSearchState();
       currentPage = 0;
       updateBreadcrumb(catName);
@@ -739,6 +803,7 @@ async function loadProducts() {
   // Ghi nhớ từ khóa của lần nạp này để bỏ qua kết quả cũ nếu người dùng đổi điều kiện giữa chừng
   const requestKeyword = keyword;
   const requestCategoryId = selectedCategoryId;
+  const requestBrandId = selectedBrandId;
   const requestFeaturedOnly = showFeaturedOnly;
   const requestPage = currentPage;
 
@@ -755,6 +820,16 @@ async function loadProducts() {
       // 1. Tìm theo tên sản phẩm (không phân biệt dấu & hoa thường), chỉ sản phẩm đang bán
       const response = await getProducts({
         productName: requestKeyword,
+        status: 'ACTIVE',
+        page: requestPage,
+        size: pageSize
+      });
+      products = (response && response.result) || [];
+      meta = (response && response.meta) || meta;
+    } else if (requestBrandId) {
+      // 1b. Lọc trực tiếp theo thương hiệu (từ gợi ý BRAND)
+      const response = await getProducts({
+        brandId: requestBrandId,
         status: 'ACTIVE',
         page: requestPage,
         size: pageSize
@@ -807,7 +882,7 @@ async function loadProducts() {
     }
 
     // Bỏ qua kết quả đã cũ (người dùng đã đổi từ khóa / danh mục / trang trong lúc chờ)
-    if (requestKeyword !== keyword || requestCategoryId !== selectedCategoryId || requestFeaturedOnly !== showFeaturedOnly || requestPage !== currentPage) {
+    if (requestKeyword !== keyword || requestCategoryId !== selectedCategoryId || requestBrandId !== selectedBrandId || requestFeaturedOnly !== showFeaturedOnly || requestPage !== currentPage) {
       return;
     }
 
@@ -840,7 +915,10 @@ async function loadProducts() {
     products.forEach(product => {
       const clone = cardTemplate.content.cloneNode(true);
       const productId = product.id || product.productId;
-      const detailUrl = `./detail.html?id=${productId}`;
+      const trackParams = (isSearchContext || requestKeyword)
+        ? `&fromSearch=1&kw=${encodeURIComponent(searchContextKeyword || requestKeyword || '')}`
+        : '';
+      const detailUrl = `./detail.html?id=${productId}${trackParams}`;
 
       // Ảnh sản phẩm (hoặc fallback empty-picture.png) — bấm vào ảnh đi tới trang chi tiết
       const imageLinkEl = clone.querySelector('.catalog-card__image-wrap');

@@ -13,13 +13,14 @@
  */
 
 import { initCommonLayout } from '../components/component-loader.js';
-import { getProductDetail, getActiveColors } from '../api/product.api.js';
+import { getProductDetail, getActiveColors, trackSearchProductClick } from '../api/product.api.js';
 import { cartApi } from '../api/cart.api.js';
 import { authState } from '../auth/auth.state.js';
 import { storage } from '../utils/storage.js';
 import { toast } from '../components/toast.js';
 import { formatVnd } from '../utils/format.js';
 import { orderDraft } from '../utils/order-draft.js';
+import { renderSafeDescription, initProductTabCollapse } from '../utils/rich-text.js';
 
 // Trạng thái cục bộ của trang
 let productData = null;
@@ -49,6 +50,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (!productId) {
     showError('Không tìm thấy mã sản phẩm trong đường dẫn.');
     return;
+  }
+
+  // Ghi nhận hành vi click sản phẩm từ kết quả/gợi ý tìm kiếm (nếu có)
+  if (urlParams.get('fromSearch') === '1') {
+    const searchKw = urlParams.get('kw') || '';
+    trackSearchProductClick(productId, searchKw);
   }
 
   window.addEventListener('resize', () => {
@@ -94,6 +101,7 @@ async function loadProductDetail(productId) {
     renderDescription(productData);
     renderPriceTable(productData);
     renderColorPalette(productData.variants || []);
+    initProductTabCollapse();
 
   } catch (error) {
     console.error('Lỗi khi tải chi tiết sản phẩm:', error);
@@ -1208,24 +1216,7 @@ function initActions() {
  */
 function renderDescription(product) {
   const descEl = document.getElementById('product-description-content');
-  if (descEl) {
-    descEl.replaceChildren();
-    const rawDesc = (product.description || '').trim();
-    if (rawDesc) {
-      const paragraphs = rawDesc.split('\n').filter(p => p.trim().length > 0);
-      paragraphs.forEach(p => {
-        const pEl = document.createElement('p');
-        pEl.className = 'product-tab-paragraph';
-        pEl.textContent = p;
-        descEl.appendChild(pEl);
-      });
-    } else {
-      const pEl = document.createElement('p');
-      pEl.className = 'product-tab-paragraph';
-      pEl.textContent = 'Chưa có mô tả chi tiết cho sản phẩm này.';
-      descEl.appendChild(pEl);
-    }
-  }
+  renderSafeDescription(descEl, product?.description);
 
   setSpecRow('spec-brand', product.brandName || null);
   setSpecRow('spec-category', product.categoryName || null);
