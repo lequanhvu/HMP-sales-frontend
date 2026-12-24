@@ -12,7 +12,7 @@ import { client, API_BASE_URL } from './client.js';
 
 // Cấu hình Google Client ID (mặc định cho localhost / dev, hỗ trợ ghi đè qua localStorage)
 const STORAGE_CLIENT_ID_KEY = 'hmp_google_client_id';
-export const DEFAULT_GOOGLE_CLIENT_ID = '985474667822-placeholder.apps.googleusercontent.com';
+export const DEFAULT_GOOGLE_CLIENT_ID = '506556213013-q8n3vf5blehfe0tk0lqo15o56vjpa1va.apps.googleusercontent.com';
 
 export const authApi = {
   /**

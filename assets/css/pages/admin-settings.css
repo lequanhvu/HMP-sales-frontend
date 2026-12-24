@@ -76,6 +76,27 @@
   border-radius: var(--radius-lg, 16px);
   padding: 0.75rem;
   box-shadow: var(--shadow-sm);
+  min-width: 0;
+}
+
+.settings-content {
+  min-width: 0;
+}
+
+.settings-mobile-nav-toggle {
+  display: none;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: 10px;
+  background-color: #f8fafc;
+  color: var(--color-text-main, #0f172a);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
 }
 
 @media (min-width: 992px) {
@@ -132,6 +153,8 @@
   border-radius: var(--radius-lg, 16px);
   padding: 1.25rem 1.5rem;
   box-shadow: var(--shadow-sm);
+  min-width: 0;
+  max-width: 100%;
 }
 
 .settings-card__header {
@@ -173,9 +196,16 @@
 
 .settings-filter__search {
   position: relative;
-  flex: 1 1 240px;
+  width: 100%;
   display: flex;
   align-items: center;
+}
+
+@media (min-width: 992px) {
+  .settings-filter__search {
+    flex: 1 1 240px;
+    width: auto;
+  }
 }
 
 .settings-filter__search-icon {
@@ -222,9 +252,60 @@
 /* Bảng dữ liệu */
 .settings-table-wrap {
   width: 100%;
+  max-width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   border: 1px solid #eef2f6;
   border-radius: 12px;
+}
+
+@media (max-width: 991px) {
+  .settings-mobile-nav-toggle {
+    display: inline-flex;
+  }
+
+  .settings-sidebar__nav {
+    display: none;
+    flex-direction: column;
+    width: 100%;
+    margin-top: 0.65rem;
+  }
+
+  .settings-sidebar__nav--open {
+    display: flex;
+  }
+
+  .settings-tab-btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 767px) {
+  .settings-card {
+    padding: 1rem;
+  }
+
+  .settings-filter {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.65rem;
+  }
+
+  .settings-filter__select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .settings-filter__actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+
+  .settings-filter__actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
 }
 
 .settings-table {

@@ -51,7 +51,15 @@
 
         <!-- Sidebar Tabs bên trái -->
         <aside class="settings-sidebar" aria-label="Menu cài đặt hệ thống">
-          <nav class="settings-sidebar__nav">
+          <button type="button" id="btn-mobile-settings-tabs" class="settings-mobile-nav-toggle" aria-expanded="false" aria-controls="settings-sidebar-nav">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+            <span>Danh mục: <strong id="mobile-settings-tab-label">Danh mục bảng màu</strong></span>
+          </button>
+          <nav id="settings-sidebar-nav" class="settings-sidebar__nav">
             <button type="button" class="settings-tab-btn settings-tab-btn--active" data-tab="colors">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"></circle>

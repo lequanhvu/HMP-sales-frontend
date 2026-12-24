@@ -14,8 +14,8 @@ import { translateMessage } from '../utils/i18n.js';
 const currentHostname = (typeof window !== 'undefined' && window.location && window.location.hostname)
   ? window.location.hostname
   : 'localhost';
-export const API_BASE_URL = `http://${currentHostname}:8080/api/v1`;
-
+// export const API_BASE_URL = `http://${currentHostname}:8080/api/v1`;
+export const API_BASE_URL = `/api/v1`;
 let isRefreshing = false;
 let failedQueue = [];
 

@@ -58,6 +58,14 @@ document.addEventListener('DOMContentLoaded', async () => {
    ========================================================================== */
 
 function initTabs() {
+  const toggleBtn = document.getElementById('btn-mobile-settings-tabs');
+  const navEl = document.getElementById('settings-sidebar-nav');
+
+  toggleBtn?.addEventListener('click', () => {
+    const isOpen = navEl?.classList.toggle('settings-sidebar__nav--open');
+    toggleBtn.setAttribute('aria-expanded', String(Boolean(isOpen)));
+  });
+
   document.querySelectorAll('.settings-tab-btn[data-tab]').forEach(btn => {
     btn.addEventListener('click', () => {
       switchTab(btn.dataset.tab);
@@ -68,9 +76,21 @@ function initTabs() {
 async function switchTab(tabName) {
   state.activeTab = tabName;
 
+  let activeLabel = '';
   document.querySelectorAll('.settings-tab-btn[data-tab]').forEach(btn => {
-    btn.classList.toggle('settings-tab-btn--active', btn.dataset.tab === tabName);
+    const isActive = btn.dataset.tab === tabName;
+    btn.classList.toggle('settings-tab-btn--active', isActive);
+    if (isActive) {
+      activeLabel = btn.querySelector('span')?.textContent?.trim() || btn.textContent.trim();
+    }
   });
+
+  const mobileLabelEl = document.getElementById('mobile-settings-tab-label');
+  if (mobileLabelEl && activeLabel) {
+    mobileLabelEl.textContent = activeLabel;
+  }
+  document.getElementById('settings-sidebar-nav')?.classList.remove('settings-sidebar__nav--open');
+  document.getElementById('btn-mobile-settings-tabs')?.setAttribute('aria-expanded', 'false');
 
   ['colors', 'brands', 'units', 'settings', 'permissions', 'notifications'].forEach(name => {
     document.getElementById(`panel-${name}`)?.classList.toggle('hidden', name !== tabName);
