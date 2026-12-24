@@ -157,6 +157,12 @@
   width: 100%;
 }
 
+@media (max-width: 767px) {
+  .admin-area-chart-section {
+    display: none;
+  }
+}
+
 .admin-charts-grid {
   display: grid;
   grid-template-columns: 1fr;

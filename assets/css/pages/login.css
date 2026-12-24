@@ -134,6 +134,8 @@
 /* Khối nút Đăng nhập Google (Duy nhất 1 container render chính thức từ Google) */
 .auth-card__gis-container {
   width: 100%;
+  max-width: 100%;
+  overflow: hidden;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -144,6 +146,7 @@
 .auth-card__gis-container iframe {
   margin: 0 auto !important;
   display: block !important;
+  max-width: 100% !important;
 }
 
 /* Khối cam kết bảo mật */

@@ -44,6 +44,12 @@
   gap: 1.5rem;
 }
 
+@media (max-width: 991px) {
+  .customer-sidebar {
+    display: none;
+  }
+}
+
 .customer-sidebar__user {
   display: flex;
   align-items: center;
@@ -156,6 +162,12 @@
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
+}
+
+@media (max-width: 991px) {
+  .customer-sidebar {
+    display: none;
+  }
 }
 
 /* Thẻ Thông Tin (Card) */

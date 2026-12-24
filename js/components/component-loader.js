@@ -366,6 +366,43 @@ export async function loadSidebar(role = null, targetSelector = '#site-sidebar')
 }
 
 /**
+ * Khởi tạo drawer cây danh mục trên mobile cho trang sản phẩm (catalog, admin/products, manager/products).
+ */
+function initMobileCategoryDrawer() {
+  const toggleBtn = document.getElementById('btn-toggle-cat-sidebar');
+  const sidebar = document.getElementById('catalog-sidebar-panel');
+  if (!toggleBtn || !sidebar || toggleBtn.dataset.catDrawerBound === 'true') return;
+  toggleBtn.dataset.catDrawerBound = 'true';
+
+  const closeBtn = document.getElementById('btn-close-cat-sidebar');
+
+  const setOpen = (open) => {
+    sidebar.classList.toggle('catalog-sidebar--open', open);
+    toggleBtn.setAttribute('aria-expanded', String(open));
+  };
+
+  toggleBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setOpen(!sidebar.classList.contains('catalog-sidebar--open'));
+  });
+
+  closeBtn?.addEventListener('click', () => setOpen(false));
+
+  document.addEventListener('click', (e) => {
+    if (!sidebar.classList.contains('catalog-sidebar--open')) return;
+    if (!sidebar.contains(e.target) && !toggleBtn.contains(e.target)) {
+      setOpen(false);
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && sidebar.classList.contains('catalog-sidebar--open')) {
+      setOpen(false);
+    }
+  });
+}
+
+/**
  * Khởi tạo toàn bộ layout dùng chung (Header + Footer) trong một lệnh duy nhất
  * 
  * @returns {Promise<void>}
@@ -375,6 +412,7 @@ export async function initCommonLayout() {
     loadHeader(),
     loadFooter()
   ]);
+  initMobileCategoryDrawer();
 }
 
 // Alias tương thích cho loadComponents

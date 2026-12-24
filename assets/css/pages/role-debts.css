@@ -180,32 +180,67 @@
   gap: 0.75rem;
 }
 
+.debts-search {
+  width: 100%;
+}
+
 @media (min-width: 992px) {
   .debts-filters {
     flex-direction: row;
     align-items: center;
     flex-wrap: wrap;
   }
-}
 
-.debts-search {
-  flex: 1 1 240px;
+  .debts-search {
+    flex: 1 1 240px;
+    width: auto;
+  }
 }
 
 .debts-filter-dates {
   display: flex;
   align-items: center;
   gap: 0.45rem;
+  width: 100%;
+}
+
+.debts-filter-dates .debts-input {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+@media (min-width: 992px) {
+  .debts-filter-dates {
+    width: auto;
+  }
+
+  .debts-filter-dates .debts-input {
+    flex: 0 1 auto;
+  }
 }
 
 .debts-filter-dates__sep {
   color: #64748b;
   font-weight: 600;
+  flex-shrink: 0;
 }
 
 .debts-filter-actions {
   display: flex;
   gap: 0.5rem;
+}
+
+@media (max-width: 575px) {
+  .debts-filter-dates .debts-input {
+    padding: 0 0.5rem;
+    font-size: 0.82rem;
+  }
+
+  .debts-filter-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
 }
 
 .debts-input {

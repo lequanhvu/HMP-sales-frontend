@@ -546,6 +546,33 @@
   }
 }
 
+@media (max-width: 991px) {
+  .header__inner {
+    gap: var(--spacing-2);
+  }
+
+  .header__brand {
+    margin-right: auto;
+  }
+
+  .header__logo-img {
+    height: 40px;
+    max-width: 135px;
+  }
+
+  .header__actions {
+    gap: var(--spacing-1);
+  }
+
+  .header__user-wrapper {
+    display: none !important;
+  }
+
+  .header__cart-btn--guest {
+    display: none;
+  }
+}
+
 /* Menu Mobile Trượt (Drawer) */
 .mobile-nav {
   position: fixed;

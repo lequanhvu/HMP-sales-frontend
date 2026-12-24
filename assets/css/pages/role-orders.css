@@ -163,16 +163,8 @@
   margin-bottom: 1.25rem;
 }
 
-@media (min-width: 992px) {
-  .orders-filters {
-    flex-direction: row;
-    align-items: center;
-    flex-wrap: wrap;
-  }
-}
-
 .orders-filter-search {
-  flex: 1 1 260px;
+  width: 100%;
   position: relative;
 }
 
@@ -201,6 +193,7 @@
 }
 
 .orders-filter-select {
+  width: 100%;
   height: 40px;
   padding: 0 0.85rem;
   border: 1px solid #cbd5e1;
@@ -208,18 +201,25 @@
   font-size: 0.9rem;
   color: #0f172a;
   background: #ffffff;
-  min-width: 170px;
+  min-width: 0;
 }
 
 .orders-filter-dates {
   display: flex;
   align-items: center;
   gap: 0.45rem;
+  width: 100%;
+}
+
+.orders-filter-dates .orders-filter-input {
+  flex: 1 1 0;
+  min-width: 0;
 }
 
 .orders-filter-dates__sep {
   color: #64748b;
   font-weight: 600;
+  flex-shrink: 0;
 }
 
 .orders-filter-input:focus,
@@ -232,6 +232,54 @@
 .orders-filter-actions {
   display: flex;
   gap: 0.5rem;
+}
+
+@media (min-width: 992px) {
+  .orders-filters {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .orders-filter-search {
+    flex: 1 1 260px;
+    width: auto;
+  }
+
+  .orders-filter-select {
+    width: auto;
+    min-width: 170px;
+  }
+
+  .orders-filter-dates {
+    width: auto;
+  }
+
+  .orders-filter-dates .orders-filter-input {
+    flex: 0 1 auto;
+  }
+}
+
+@media (max-width: 575px) {
+  .orders-panel {
+    padding: 0.9rem;
+  }
+
+  .orders-filter-dates .orders-filter-input {
+    padding: 0 0.5rem;
+    font-size: 0.82rem;
+  }
+
+  .orders-filter-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+
+  .orders-filter-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
 }
 
 /* Bảng đơn hàng */

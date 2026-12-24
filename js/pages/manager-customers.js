@@ -25,15 +25,32 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (!isAuthorized) return;
 
   initFilterForm();
+  applyInitialQueryFilters();
   initUserSearchSuggestions();
   initPageSizeInput();
-  initSelectAllCheckbox();
 
   await Promise.all([
     loadStats(),
     loadUsers()
   ]);
 });
+
+function applyInitialQueryFilters() {
+  const params = new URLSearchParams(window.location.search);
+  const roleParam = (params.get('role') || '').toUpperCase();
+  const statusParam = (params.get('status') || '').toUpperCase();
+  const roleSelect = document.getElementById('users-role-filter');
+  const statusSelect = document.getElementById('users-status-filter');
+
+  if (roleParam && roleSelect && Array.from(roleSelect.options).some(o => o.value === roleParam)) {
+    selectedRole = roleParam;
+    roleSelect.value = roleParam;
+  }
+  if (statusParam && statusSelect && Array.from(statusSelect.options).some(o => o.value === statusParam)) {
+    selectedStatus = statusParam;
+    statusSelect.value = statusParam;
+  }
+}
 
 function initFilterForm() {
   const form = document.getElementById('users-filter-form');
@@ -247,15 +264,6 @@ function initPageSizeInput() {
   });
 }
 
-function initSelectAllCheckbox() {
-  const selectAll = document.getElementById('users-select-all');
-  selectAll?.addEventListener('change', () => {
-    document.querySelectorAll('.user-row-checkbox').forEach(cb => {
-      cb.checked = selectAll.checked;
-    });
-  });
-}
-
 async function loadStats() {
   try {
     const [allRes, activeRes, lockedRes] = await Promise.all([
@@ -365,9 +373,11 @@ function renderPaginationControls(container, meta) {
     return;
   }
 
-  renderPagination(container, { page: currentPage, totalPages }, async (nextPage) => {
-    currentPage = nextPage;
-    await loadUsers();
+  renderPagination(container, { page: currentPage, totalPages }, {
+    onPageChange: async (nextPage) => {
+      currentPage = nextPage;
+      await loadUsers();
+    }
   });
 }
 

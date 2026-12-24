@@ -127,6 +127,7 @@ function setupGis(clientId, safeRedirectUrl, rawRedirect) {
     });
 
     gisContainer.replaceChildren();
+    const buttonWidth = Math.min(360, Math.max(240, Math.floor(gisContainer.clientWidth || 320)));
     window.google.accounts.id.renderButton(gisContainer, {
       type: 'standard',
       theme: 'filled_blue',
@@ -134,7 +135,7 @@ function setupGis(clientId, safeRedirectUrl, rawRedirect) {
       text: 'signin_with',
       shape: 'pill',
       logo_alignment: 'left',
-      width: 360,
+      width: buttonWidth,
       locale: 'vi'
     });
 

@@ -259,5 +259,5 @@ function renderPaginationBar(container, meta, currentPage, onPageChange) {
   }
 
   container.classList.remove('hidden');
-  renderPagination(container, { page: currentPage, totalPages }, onPageChange, { maxVisible: 4 });
+  renderPagination(container, { page: currentPage, totalPages }, { onPageChange });
 }

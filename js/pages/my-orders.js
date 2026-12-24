@@ -100,11 +100,26 @@ async function initSidebar() {
    ========================================================================== */
 
 function initTabEvents() {
+  const toggleBtn = document.getElementById('btn-mobile-order-status');
+  const tabsList = document.getElementById('orders-tabs-list');
+  const statusLabel = document.getElementById('mobile-order-status-label');
+
+  toggleBtn?.addEventListener('click', () => {
+    const isOpen = tabsList?.classList.toggle('orders-tabs--open');
+    toggleBtn.setAttribute('aria-expanded', String(Boolean(isOpen)));
+  });
+
   const tabButtons = document.querySelectorAll('.orders-tab-btn');
   tabButtons.forEach(btn => {
     btn.addEventListener('click', async () => {
       tabButtons.forEach(b => b.classList.remove('orders-tab-btn--active'));
       btn.classList.add('orders-tab-btn--active');
+
+      if (statusLabel) {
+        statusLabel.textContent = btn.textContent.trim();
+      }
+      tabsList?.classList.remove('orders-tabs--open');
+      toggleBtn?.setAttribute('aria-expanded', 'false');
 
       filterState.status = btn.dataset.status || 'ALL';
       filterState.page = 0; // Quay về trang đầu tiên

@@ -47,6 +47,9 @@ export function initHeader() {
     if (loginBtn) {
       loginBtn.classList.toggle('hidden', isAuthenticated);
     }
+    if (cartBtn) {
+      cartBtn.classList.toggle('header__cart-btn--guest', !isAuthenticated);
+    }
     if (userWrapper) {
       userWrapper.classList.toggle('hidden', !isAuthenticated);
     }

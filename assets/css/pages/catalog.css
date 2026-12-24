@@ -188,6 +188,78 @@
   border-bottom: 1px solid #f1f5f9;
   margin-bottom: 0.75rem;
   flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.catalog-sidebar__close {
+  display: none;
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: #f1f5f9;
+  color: #475569;
+  border-radius: 8px;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+}
+
+.catalog-mobile-cat-btn {
+  display: none;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface, #ffffff);
+  color: var(--color-text-main, #0f172a);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.catalog-mobile-cat-btn:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+@media (max-width: 991px) {
+  .catalog-mobile-cat-btn {
+    display: inline-flex;
+  }
+
+  .catalog-sidebar {
+    display: none;
+  }
+
+  .catalog-sidebar--open {
+    display: flex;
+    position: fixed;
+    top: 76px;
+    left: 0;
+    bottom: 0;
+    width: 85%;
+    max-width: 320px;
+    z-index: 990;
+    border-radius: 0;
+    border-left: none;
+    box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+  }
+
+  .catalog-sidebar--open .catalog-sidebar__body {
+    max-height: none;
+    flex: 1 1 auto;
+  }
+
+  .catalog-sidebar__close {
+    display: inline-flex;
+  }
 }
 
 .catalog-sidebar__title {
@@ -612,6 +684,12 @@
   gap: 0.35rem;
 }
 
+@media (max-width: 991px) {
+  .catalog-view-toggle {
+    display: none;
+  }
+}
+
 .catalog-view-btn {
   width: 32px;
   height: 32px;
@@ -758,15 +836,11 @@
   transform: translateY(-1px);
 }
 
-/* Chế độ xem danh sách (List View): mỗi sản phẩm một hàng, ảnh bên trái - thông tin bên phải */
-.catalog-grid--list {
-  grid-template-columns: 1fr;
-  gap: 1rem;
-}
-
-@media (min-width: 576px) {
+/* Chế độ xem danh sách (List View - chỉ áp dụng từ desktop >= 992px; mobile quy chung về dạng lưới) */
+@media (min-width: 992px) {
   .catalog-grid--list {
     grid-template-columns: 1fr;
+    gap: 1rem;
   }
 
   .catalog-grid--list .catalog-card {
@@ -792,13 +866,6 @@
 
   .catalog-grid--list .catalog-card__footer {
     margin-top: 0.5rem;
-  }
-}
-
-@media (min-width: 992px) {
-  .catalog-grid--list {
-    grid-template-columns: 1fr;
-    gap: 1rem;
   }
 }
 

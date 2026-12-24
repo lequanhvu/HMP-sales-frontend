@@ -59,24 +59,58 @@
 }
 
 @media (max-width: 991px) {
+  .hero-section {
+    padding-top: var(--spacing-4);
+    padding-bottom: var(--spacing-4);
+  }
+
   .hero-card {
-    min-height: 480px;
+    min-height: 260px;
   }
 
   .hero-card__bg {
     width: 100%;
-    background-position: 80% bottom;
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 1) 40%);
-    mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 1) 40%);
+    background-position: right center;
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.35) 35%, rgba(0, 0, 0, 0.85) 100%);
+    mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.35) 35%, rgba(0, 0, 0, 0.85) 100%);
   }
 
   .hero-card::before {
     background: linear-gradient(
-      180deg, 
-      #173d78 0%, 
-      rgba(23, 61, 120, 0.9) 55%, 
-      rgba(23, 61, 120, 0.4) 100%
+      90deg,
+      #173d78 0%,
+      rgba(23, 61, 120, 0.92) 55%,
+      rgba(23, 61, 120, 0.45) 100%
     );
+  }
+
+  .hero-card__inner {
+    padding: var(--spacing-6) var(--spacing-5);
+    gap: 0;
+  }
+
+  .hero-card__content {
+    gap: var(--spacing-3);
+  }
+
+  .hero-card__title {
+    font-size: 1.6rem;
+    line-height: 1.25;
+  }
+
+  .hero-card__check-item {
+    font-size: 0.92rem;
+    gap: var(--spacing-2);
+  }
+
+  .hero-card__cta {
+    padding: 0.7rem 1.35rem;
+    font-size: 0.9rem;
+    margin-top: var(--spacing-2);
+  }
+
+  .hero-card__showcase-spacer {
+    display: none;
   }
 }
 

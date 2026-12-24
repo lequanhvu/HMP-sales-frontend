@@ -1130,18 +1130,17 @@ function initActions() {
     };
   }
 
+  function redirectIfGuest() {
+    if (authState.isAuthenticated()) return false;
+    window.location.href = `../auth/login.html?returnUrl=${encodeURIComponent(window.location.href)}`;
+    return true;
+  }
+
   // Thêm vào giỏ hàng
   if (btnAddToCart) {
     btnAddToCart.addEventListener('click', async () => {
+      if (redirectIfGuest()) return;
       if (!validateOrderInputs()) return;
-
-      if (!authState.isAuthenticated()) {
-        toast.warning('Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng.');
-        setTimeout(() => {
-          window.location.href = `../auth/login.html?returnUrl=${encodeURIComponent(window.location.href)}`;
-        }, 1200);
-        return;
-      }
 
       const payload = getSelectedOrderPayload();
       if (!payload) return;
@@ -1173,15 +1172,8 @@ function initActions() {
   // Thêm vào đơn hàng (Bản nháp đơn hàng — giữ người dùng ở trang chi tiết)
   if (btnAddToOrder) {
     btnAddToOrder.addEventListener('click', () => {
+      if (redirectIfGuest()) return;
       if (!validateOrderInputs()) return;
-
-      if (!authState.isAuthenticated()) {
-        toast.warning('Vui lòng đăng nhập để thêm sản phẩm vào đơn hàng.');
-        setTimeout(() => {
-          window.location.href = `../auth/login.html?returnUrl=${encodeURIComponent(window.location.href)}`;
-        }, 1200);
-        return;
-      }
 
       const payload = getSelectedOrderPayload();
       if (!payload) return;
@@ -1192,9 +1184,10 @@ function initActions() {
     });
   }
 
-  // Mua ngay (Shopee-style: chuyển thẳng sang trang đặt hàng với mode=buy-now)
+  // Mua ngay (Shopee-style: kiểm tra đăng nhập trước, nếu chưa thì chuyển thẳng sang trang login)
   if (btnOrderNow) {
     btnOrderNow.addEventListener('click', () => {
+      if (redirectIfGuest()) return;
       if (!validateOrderInputs()) return;
 
       const payload = getSelectedOrderPayload();

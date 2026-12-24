@@ -163,9 +163,6 @@
           <table class="users-table">
             <thead>
               <tr>
-                <th class="users-table__col-check">
-                  <input type="checkbox" id="users-select-all" aria-label="Chọn tất cả">
-                </th>
                 <th class="users-table__col-stt">STT</th>
                 <th>Họ và tên</th>
                 <th>Email</th>
@@ -217,9 +214,6 @@
 
   <template id="user-row-template">
     <tr>
-      <td class="users-table__col-check">
-        <input type="checkbox" class="user-row-checkbox" aria-label="Chọn người dùng">
-      </td>
       <td class="users-table__col-stt user-cell-stt"></td>
       <td class="user-cell-name"></td>
       <td class="user-cell-email"></td>
@@ -256,7 +250,7 @@
 
   <template id="users-empty-row-template">
     <tr>
-      <td colspan="8" class="text-center">
+      <td colspan="7" class="text-center">
         <div class="state-box">
           <h4 class="state-box__title users-empty-title">Không tìm thấy người dùng phù hợp</h4>
           <p class="state-box__desc">Thử thay đổi từ khóa tìm kiếm hoặc bộ lọc trạng thái.</p>
