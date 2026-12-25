@@ -6,8 +6,12 @@ import { requireStaffAuth } from '../auth/auth.guard.js';
 import { initCommonLayout } from '../components/component-loader.js';
 import { showConfirmModal } from '../components/confirm-modal.js';
 import { toast } from '../components/toast.js';
-import { orderApi } from '../api/order.api.js';
+import { orderApi } from '../api/order.api.js?v=20261225_01';
 import { debtApi } from '../api/debt.api.js';
+import { adminUserApi } from '../api/admin-user.api.js';
+import { managerUserApi } from '../api/manager-user.api.js';
+import { authState } from '../auth/auth.state.js';
+import { debounce } from '../utils/debounce.js';
 import { formatDateTime } from '../utils/format.js';
 import {
   getStatusBadgeClass,
@@ -63,6 +67,9 @@ function bindEvents() {
   document.getElementById('payment-modal-close')?.addEventListener('click', () => toggleModal('record-payment-modal', false));
   document.getElementById('payment-modal-cancel')?.addEventListener('click', () => toggleModal('record-payment-modal', false));
   document.getElementById('record-payment-form')?.addEventListener('submit', handleRecordPaymentSubmit);
+
+  initStaffEditOrderInfoModal();
+}
 
   document.getElementById('edit-payment-modal-close')?.addEventListener('click', () => toggleModal('edit-payment-modal', false));
   document.getElementById('edit-payment-modal-cancel')?.addEventListener('click', () => toggleModal('edit-payment-modal', false));
@@ -138,14 +145,20 @@ function renderStepper(order) {
 
 function renderActionButtons(order) {
   const editLink = document.getElementById('btn-go-edit');
+  const editInfoBtn = document.getElementById('btn-edit-order-info');
   const confirmBtn = document.getElementById('btn-confirm-order');
   const nextBtn = document.getElementById('btn-next-status');
   const cancelBtn = document.getElementById('btn-cancel-order');
   const undoBtn = document.getElementById('btn-undo-cancel');
 
   const isPending = order.status === 'PENDING';
+  const canEditInfo = order.status !== 'COMPLETED' && order.status !== 'CANCELLED';
   const canCancel = ['PENDING', 'CONFIRMED', 'PROCESSING', 'SHIPPING'].includes(order.status);
   const nextInfo = NEXT_STATUS_MAP[order.status];
+
+  if (editInfoBtn) {
+    editInfoBtn.classList.toggle('hidden', !canEditInfo);
+  }
 
   if (editLink) {
     editLink.classList.toggle('hidden', !isPending);
@@ -503,4 +516,137 @@ function setText(id, val) {
 
 function formatMoneyPlain(amount) {
   return new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 }).format(amount || 0);
+}
+
+function getStaffUserApi() {
+  const user = authState.getUser();
+  return user?.role === 'ADMIN' ? adminUserApi : managerUserApi;
+}
+
+function initStaffEditOrderInfoModal() {
+  const openBtn = document.getElementById('btn-edit-order-info');
+  const closeBtn = document.getElementById('edit-order-info-close');
+  const cancelBtn = document.getElementById('edit-order-info-cancel');
+  const form = document.getElementById('edit-order-info-form');
+  const searchInput = document.getElementById('edit-staff-customer-search');
+  const customerIdInput = document.getElementById('edit-staff-customer-id');
+  const suggestionsBox = document.getElementById('edit-staff-customer-suggestions');
+  const selectedLabel = document.getElementById('edit-staff-customer-selected');
+
+  openBtn?.addEventListener('click', () => {
+    if (!currentOrder) return;
+    const cust = currentOrder.customer;
+    if (customerIdInput) customerIdInput.value = cust?.userId ? String(cust.userId) : '';
+    if (searchInput) searchInput.value = cust?.fullName || cust?.email || '';
+    if (selectedLabel) {
+      selectedLabel.textContent = cust
+        ? `Đang chọn: ${cust.fullName || cust.email}${cust.phone ? ` • ${cust.phone}` : ''}`
+        : '';
+    }
+    document.getElementById('edit-staff-receiver-name').value = currentOrder.receiverName || '';
+    document.getElementById('edit-staff-receiver-phone').value = currentOrder.receiverPhone || '';
+    document.getElementById('edit-staff-shipping-address').value = currentOrder.shippingAddress || '';
+    suggestionsBox?.classList.add('hidden');
+    toggleModal('edit-order-info-modal', true);
+  });
+
+  closeBtn?.addEventListener('click', () => toggleModal('edit-order-info-modal', false));
+  cancelBtn?.addEventListener('click', () => toggleModal('edit-order-info-modal', false));
+
+  const fetchCustomers = debounce(async (kw) => {
+    if (!kw || kw.length < 1) {
+      suggestionsBox?.classList.add('hidden');
+      return;
+    }
+    try {
+      const items = await getStaffUserApi().getSuggestions({ keyword: kw, role: 'CUSTOMER', limit: 7 });
+      if (!suggestionsBox) return;
+      if (!Array.isArray(items) || !items.length) {
+        suggestionsBox.classList.add('hidden');
+        return;
+      }
+      const frag = document.createDocumentFragment();
+      items.forEach((u) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'od-suggestion-item';
+
+        const nameEl = document.createElement('span');
+        nameEl.className = 'od-suggestion-item__name';
+        nameEl.textContent = u.fullName || u.email || `Khách hàng #${u.userId}`;
+
+        const metaEl = document.createElement('span');
+        metaEl.className = 'od-suggestion-item__meta';
+        metaEl.textContent = [u.phone, u.email].filter(Boolean).join(' • ');
+
+        btn.append(nameEl, metaEl);
+        btn.addEventListener('click', () => {
+          if (customerIdInput) customerIdInput.value = String(u.userId);
+          if (searchInput) searchInput.value = u.fullName || u.email || '';
+          if (selectedLabel) {
+            selectedLabel.textContent = `Đang chọn: ${u.fullName || u.email}${u.phone ? ` • ${u.phone}` : ''}`;
+          }
+          suggestionsBox.classList.add('hidden');
+        });
+        frag.appendChild(btn);
+      });
+      suggestionsBox.replaceChildren(frag);
+      suggestionsBox.classList.remove('hidden');
+    } catch {
+      suggestionsBox?.classList.add('hidden');
+    }
+  }, 250);
+
+  searchInput?.addEventListener('input', () => {
+    fetchCustomers(searchInput.value.trim());
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.od-autocomplete-wrap')) {
+      suggestionsBox?.classList.add('hidden');
+    }
+  });
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!currentOrder) return;
+
+    const customerId = Number(customerIdInput?.value);
+    const receiverName = document.getElementById('edit-staff-receiver-name')?.value?.trim() || '';
+    const receiverPhone = document.getElementById('edit-staff-receiver-phone')?.value?.trim() || '';
+    const shippingAddress = document.getElementById('edit-staff-shipping-address')?.value?.trim() || '';
+
+    if (!customerId) {
+      toast.warning('Vui lòng chọn khách hàng từ danh sách gợi ý.');
+      return;
+    }
+    if (!receiverName || !receiverPhone || !shippingAddress) {
+      toast.warning('Vui lòng nhập đầy đủ tên, SĐT và địa chỉ giao hàng.');
+      return;
+    }
+
+    const submitBtn = document.getElementById('edit-order-info-submit');
+    try {
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Đang lưu...';
+      }
+      currentOrder = await orderApi.updateManagerOrderInfo(currentOrder.orderId, {
+        customerId,
+        receiverName,
+        receiverPhone,
+        shippingAddress
+      });
+      toggleModal('edit-order-info-modal', false);
+      renderOrderDetail(currentOrder);
+      toast.success('Cập nhật thông tin đơn hàng thành công.');
+    } catch (err) {
+      toast.error(err.message || 'Không thể cập nhật thông tin đơn hàng.');
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Lưu thay đổi';
+      }
+    }
+  });
 }

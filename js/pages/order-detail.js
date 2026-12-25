@@ -6,8 +6,12 @@ import { requireCustomerAuth } from '../auth/auth.guard.js';
 import { initCommonLayout } from '../components/component-loader.js';
 import { showConfirmModal } from '../components/confirm-modal.js';
 import { toast } from '../components/toast.js';
-import { orderApi } from '../api/order.api.js';
+import { orderApi } from '../api/order.api.js?v=20261225_01';
 import { debtApi } from '../api/debt.api.js';
+import { userApi } from '../api/user.api.js';
+import { provincesApi } from '../api/provinces.api.js';
+import { deliveryApi } from '../api/delivery.api.js';
+import { MapPicker } from '../components/map-picker.js?v=20261222_02';
 import { formatDateTime } from '../utils/format.js';
 import {
   getStatusBadgeClass,
@@ -18,6 +22,12 @@ import {
 
 let currentOrderId = null;
 let currentOrder = null;
+let editOtpRequired = true;
+let editVerifiedPhone = null;
+let editAddresses = [];
+let editMapPicker = null;
+let editNewAddressCoords = null;
+let editProvincesLoaded = false;
 
 document.addEventListener('DOMContentLoaded', async () => {
   await initCommonLayout();
@@ -41,6 +51,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 function bindEvents() {
   initCancelOrderModal();
+  initEditDeliveryModal();
 }
 
 /**
@@ -138,13 +149,19 @@ function renderStepper(order) {
 function renderActionButtons(order) {
   const btnCancel = document.getElementById('btn-cancel-order');
   const btnUndo = document.getElementById('btn-undo-cancel');
+  const btnEditDelivery = document.getElementById('btn-edit-delivery-info');
   const undoHint = document.getElementById('od-undo-hint');
 
   btnCancel?.classList.add('hidden');
   btnUndo?.classList.add('hidden');
+  btnEditDelivery?.classList.add('hidden');
   undoHint?.classList.add('hidden');
 
   const status = order.status || 'PENDING';
+  if (status === 'PENDING' && btnEditDelivery) {
+    btnEditDelivery.classList.remove('hidden');
+    btnEditDelivery.onclick = () => openEditDeliveryModal(order);
+  }
   if (status === 'CANCELLED') {
     let cancelledTime = null;
     if (Array.isArray(order.statusHistory)) {
@@ -426,4 +443,349 @@ function setText(id, value) {
 function formatMoneyPlain(amount) {
   if (amount === null || amount === undefined || Number.isNaN(Number(amount))) return '0';
   return new Intl.NumberFormat('vi-VN').format(Number(amount));
+}
+
+function initEditDeliveryModal() {
+  const modal = document.getElementById('edit-delivery-modal');
+  const closeBtn = document.getElementById('btn-close-edit-delivery');
+  const cancelBtn = document.getElementById('btn-cancel-edit-delivery');
+  const form = document.getElementById('edit-delivery-form');
+  const phoneInput = document.getElementById('edit-receiver-phone');
+  const btnSendOtp = document.getElementById('btn-edit-send-otp');
+  const btnVerifyOtp = document.getElementById('btn-edit-verify-otp');
+  const addrSelect = document.getElementById('edit-address-select');
+  const btnToggleNew = document.getElementById('btn-toggle-new-address');
+  const btnCancelNew = document.getElementById('btn-cancel-new-address');
+  const btnSaveNew = document.getElementById('btn-save-new-address');
+  const btnGeocode = document.getElementById('btn-edit-addr-geocode');
+  const btnGps = document.getElementById('btn-edit-addr-gps');
+  const provSelect = document.getElementById('edit-addr-province');
+  const distSelect = document.getElementById('edit-addr-district');
+
+  const closeModal = () => {
+    modal?.classList.remove('od-modal-overlay--open');
+    document.getElementById('edit-new-address-box')?.classList.add('hidden');
+  };
+
+  closeBtn?.addEventListener('click', closeModal);
+  cancelBtn?.addEventListener('click', closeModal);
+  modal?.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal();
+  });
+
+  phoneInput?.addEventListener('input', updateEditOtpVisibility);
+  addrSelect?.addEventListener('change', updateSelectedAddressDistanceHint);
+
+  btnSendOtp?.addEventListener('click', async () => {
+    const phone = phoneInput?.value?.trim() || '';
+    if (!/^(0|\+84)[0-9]{9,10}$/.test(phone)) {
+      toast.warning('Số điện thoại không đúng định dạng.');
+      return;
+    }
+    try {
+      btnSendOtp.disabled = true;
+      await orderApi.requestOrderOtp(phone);
+      document.getElementById('edit-otp-verify-row')?.classList.remove('hidden');
+      setText('edit-otp-status', `Đã gửi mã OTP tới ${phone}.`);
+      toast.success('Đã gửi mã OTP.');
+    } catch (err) {
+      toast.error(err.message || 'Không thể gửi mã OTP.');
+    } finally {
+      btnSendOtp.disabled = false;
+    }
+  });
+
+  btnVerifyOtp?.addEventListener('click', async () => {
+    const phone = phoneInput?.value?.trim() || '';
+    const otp = document.getElementById('edit-otp-code')?.value?.trim() || '';
+    if (!/^\d{6}$/.test(otp)) {
+      toast.warning('Vui lòng nhập đủ 6 chữ số OTP.');
+      return;
+    }
+    try {
+      btnVerifyOtp.disabled = true;
+      await orderApi.verifyOrderOtp(phone, otp);
+      editVerifiedPhone = phone;
+      document.getElementById('edit-otp-box')?.classList.add('hidden');
+      toast.success('Xác thực OTP thành công!');
+    } catch (err) {
+      toast.error(err.message || 'Mã OTP không đúng hoặc đã hết hạn.');
+    } finally {
+      btnVerifyOtp.disabled = false;
+    }
+  });
+
+  btnToggleNew?.addEventListener('click', async () => {
+    const box = document.getElementById('edit-new-address-box');
+    const isHidden = box?.classList.contains('hidden');
+    box?.classList.toggle('hidden', !isHidden);
+    if (isHidden) {
+      await ensureEditProvincesLoaded();
+      initEditAddressMap();
+    }
+  });
+
+  btnCancelNew?.addEventListener('click', () => {
+    document.getElementById('edit-new-address-box')?.classList.add('hidden');
+  });
+
+  provSelect?.addEventListener('change', async () => {
+    const code = provSelect.value;
+    if (distSelect) {
+      distSelect.replaceChildren(new Option('-- Chọn Quận/Huyện --', ''));
+      distSelect.disabled = !code;
+    }
+    const wardSelect = document.getElementById('edit-addr-ward');
+    if (wardSelect) {
+      wardSelect.replaceChildren(new Option('-- Chọn Phường/Xã --', ''));
+      wardSelect.disabled = true;
+    }
+    if (!code) return;
+    const districts = await provincesApi.getDistricts(code);
+    districts.forEach((d) => distSelect?.appendChild(new Option(d.name, String(d.code))));
+  });
+
+  distSelect?.addEventListener('change', async () => {
+    const code = distSelect.value;
+    const wardSelect = document.getElementById('edit-addr-ward');
+    if (wardSelect) {
+      wardSelect.replaceChildren(new Option('-- Chọn Phường/Xã --', ''));
+      wardSelect.disabled = !code;
+    }
+    if (!code) return;
+    const wards = await provincesApi.getWards(code);
+    wards.forEach((w) => wardSelect?.appendChild(new Option(w.name, String(w.code))));
+  });
+
+  btnGeocode?.addEventListener('click', async () => {
+    const fullQuery = buildNewAddressFullString();
+    if (!fullQuery) {
+      toast.warning('Vui lòng chọn Tỉnh/Huyện/Xã hoặc nhập địa chỉ cụ thể trước.');
+      return;
+    }
+    try {
+      btnGeocode.disabled = true;
+      const results = await deliveryApi.geocodeAddress(fullQuery);
+      if (!results || !results.length) {
+        toast.warning('Không tìm thấy vị trí trên bản đồ. Bạn có thể kéo ghim thủ công.');
+        return;
+      }
+      const first = results[0];
+      editMapPicker?.panToLocation(first.lat, first.lng, 16);
+    } catch (err) {
+      toast.error(err.message || 'Lỗi tìm kiếm tọa độ.');
+    } finally {
+      btnGeocode.disabled = false;
+    }
+  });
+
+  btnGps?.addEventListener('click', async () => {
+    try {
+      await editMapPicker?.locateCurrentPosition();
+    } catch (err) {
+      toast.warning(err.message || 'Không thể lấy vị trí GPS hiện tại.');
+    }
+  });
+
+  btnSaveNew?.addEventListener('click', async () => {
+    const province = provSelect?.selectedOptions?.[0]?.textContent?.trim() || '';
+    const district = distSelect?.selectedOptions?.[0]?.textContent?.trim() || '';
+    const wardSelect = document.getElementById('edit-addr-ward');
+    const ward = wardSelect?.selectedOptions?.[0]?.textContent?.trim() || '';
+    const detail = document.getElementById('edit-addr-detail')?.value?.trim() || '';
+
+    if (!provSelect?.value || !distSelect?.value || !wardSelect?.value || !detail) {
+      toast.warning('Vui lòng nhập đầy đủ Tỉnh/TP, Quận/Huyện, Phường/Xã và địa chỉ cụ thể.');
+      return;
+    }
+    const fullAddress = `${detail}, ${ward}, ${district}, ${province}`;
+    try {
+      btnSaveNew.disabled = true;
+      const created = await userApi.createAddress({
+        address: fullAddress,
+        province,
+        district,
+        ward,
+        latitude: editNewAddressCoords?.lat ?? null,
+        longitude: editNewAddressCoords?.lng ?? null,
+        isDefault: false
+      });
+      await loadEditAddressOptions(created?.addressId || created?.id);
+      document.getElementById('edit-new-address-box')?.classList.add('hidden');
+      toast.success('Đã thêm địa chỉ mới vào sổ địa chỉ!');
+    } catch (err) {
+      toast.error(err.message || 'Không thể lưu địa chỉ mới.');
+    } finally {
+      btnSaveNew.disabled = false;
+    }
+  });
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!currentOrder) return;
+
+    const receiverName = document.getElementById('edit-receiver-name')?.value?.trim() || '';
+    const receiverPhone = document.getElementById('edit-receiver-phone')?.value?.trim() || '';
+    const selectedAddressId = addrSelect?.value || '';
+
+    if (!receiverName) {
+      toast.warning('Vui lòng nhập tên người nhận.');
+      return;
+    }
+    if (!/^(0|\+84)[0-9]{9,10}$/.test(receiverPhone)) {
+      toast.warning('Số điện thoại người nhận không hợp lệ.');
+      return;
+    }
+
+    const saveBtn = document.getElementById('btn-save-edit-delivery');
+    try {
+      if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.textContent = 'Đang lưu...';
+      }
+      await orderApi.updateOwnOrderDeliveryInfo(currentOrder.orderId, {
+        receiverName,
+        receiverPhone,
+        addressId: selectedAddressId ? Number(selectedAddressId) : null
+      });
+      closeModal();
+      toast.success('Cập nhật thông tin nhận hàng thành công!');
+      await loadOrderAndDebt();
+    } catch (err) {
+      toast.error(err.message || 'Không thể cập nhật thông tin nhận hàng.');
+    } finally {
+      if (saveBtn) {
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Lưu thay đổi';
+      }
+    }
+  });
+}
+
+async function openEditDeliveryModal(order) {
+  document.getElementById('edit-receiver-name').value = order.receiverName || '';
+  document.getElementById('edit-receiver-phone').value = order.receiverPhone || '';
+  document.getElementById('edit-otp-code').value = '';
+  document.getElementById('edit-otp-verify-row')?.classList.add('hidden');
+  document.getElementById('edit-new-address-box')?.classList.add('hidden');
+  editVerifiedPhone = null;
+
+  try {
+    const cfg = await userApi.getOtpConfig();
+    editOtpRequired = cfg?.otpRequired !== false;
+  } catch {
+    editOtpRequired = true;
+  }
+
+  updateEditOtpVisibility();
+  await loadEditAddressOptions('');
+  document.getElementById('edit-delivery-modal')?.classList.add('od-modal-overlay--open');
+}
+
+function updateEditOtpVisibility() {
+  const otpBox = document.getElementById('edit-otp-box');
+  if (!otpBox || !currentOrder) return;
+  const phone = document.getElementById('edit-receiver-phone')?.value?.trim() || '';
+  const customerPhone = currentOrder.customer?.phone || '';
+  const isUnchanged = phone === currentOrder.receiverPhone || phone === customerPhone || phone === editVerifiedPhone;
+  const needOtp = editOtpRequired && /^(0|\+84)[0-9]{9,10}$/.test(phone) && !isUnchanged;
+  otpBox.classList.toggle('hidden', !needOtp);
+}
+
+async function loadEditAddressOptions(preselectId) {
+  const select = document.getElementById('edit-address-select');
+  if (!select) return;
+  try {
+    editAddresses = (await userApi.getAddresses()) || [];
+  } catch {
+    editAddresses = [];
+  }
+  select.replaceChildren(new Option('Giữ nguyên địa chỉ hiện tại của đơn hàng', ''));
+  editAddresses.forEach((addr) => {
+    const label = `${addr.address}${addr.isDefault ? ' (Mặc định)' : ''}`;
+    select.appendChild(new Option(label, String(addr.addressId)));
+  });
+  if (preselectId) {
+    select.value = String(preselectId);
+  }
+  updateSelectedAddressDistanceHint();
+}
+
+async function updateSelectedAddressDistanceHint() {
+  const noteEl = document.getElementById('edit-address-distance-note');
+  const select = document.getElementById('edit-address-select');
+  if (!noteEl || !select || !currentOrder) return;
+  const selectedId = select.value;
+  if (!selectedId || currentOrder.deliveryMethod !== 'SHIPPING') {
+    noteEl.classList.add('hidden');
+    return;
+  }
+  const addr = editAddresses.find((a) => String(a.addressId) === String(selectedId));
+  if (!addr || addr.latitude == null || addr.longitude == null) {
+    noteEl.textContent = '⚠ Địa chỉ này chưa có tọa độ ghim bản đồ.';
+    noteEl.classList.remove('hidden');
+    return;
+  }
+  try {
+    const info = await deliveryApi.checkDeliveryDistance(addr.latitude, addr.longitude);
+    noteEl.textContent = info.deliverable
+      ? `✓ Khoảng cách: ${info.distanceKm} km (trong phạm vi giao hàng).`
+      : `⚠ Khoảng cách: ${info.distanceKm} km — vượt bán kính giao hàng (${info.maxRadiusKm} km).`;
+    noteEl.classList.remove('hidden');
+  } catch {
+    noteEl.classList.add('hidden');
+  }
+}
+
+async function ensureEditProvincesLoaded() {
+  if (editProvincesLoaded) return;
+  const provSelect = document.getElementById('edit-addr-province');
+  if (!provSelect) return;
+  try {
+    const list = await provincesApi.getProvinces();
+    list.forEach((p) => provSelect.appendChild(new Option(p.name, String(p.code))));
+    editProvincesLoaded = true;
+  } catch {
+    toast.error('Không thể tải danh sách Tỉnh/Thành phố.');
+  }
+}
+
+async function initEditAddressMap() {
+  const container = document.getElementById('edit-addr-map');
+  if (!container) return;
+  if (editMapPicker) {
+    setTimeout(() => editMapPicker?.invalidateSize?.(), 200);
+    return;
+  }
+  let storeInfo = {};
+  try {
+    storeInfo = (await deliveryApi.getStoreInfo()) || {};
+  } catch {
+    storeInfo = {};
+  }
+  editMapPicker = new MapPicker({
+    container,
+    storeInfo,
+    onLocationChange: (loc) => {
+      editNewAddressCoords = { lat: loc.lat, lng: loc.lng };
+      const badge = document.getElementById('edit-addr-dist-badge');
+      if (badge && loc) {
+        if (loc.distanceKm != null) {
+          badge.textContent = loc.deliverable
+            ? `Khoảng cách: ${loc.distanceKm} km (Hợp lệ)`
+            : `Khoảng cách: ${loc.distanceKm} km (Ngoài bán kính ${loc.maxRadiusKm} km)`;
+        }
+      }
+    }
+  });
+  setTimeout(() => editMapPicker?.invalidateSize?.(), 250);
+}
+
+function buildNewAddressFullString() {
+  const p = document.getElementById('edit-addr-province')?.selectedOptions?.[0]?.textContent?.trim();
+  const d = document.getElementById('edit-addr-district')?.selectedOptions?.[0]?.textContent?.trim();
+  const w = document.getElementById('edit-addr-ward')?.selectedOptions?.[0]?.textContent?.trim();
+  const detail = document.getElementById('edit-addr-detail')?.value?.trim();
+  const parts = [detail, w && !w.startsWith('--') ? w : '', d && !d.startsWith('--') ? d : '', p && !p.startsWith('--') ? p : ''].filter(Boolean);
+  return parts.join(', ');
 }

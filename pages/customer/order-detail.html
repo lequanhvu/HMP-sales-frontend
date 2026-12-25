@@ -21,7 +21,8 @@
   <link rel="stylesheet" href="../../assets/css/components/breadcrumb.css">
   <link rel="stylesheet" href="../../assets/css/components/confirm-modal.css">
 
-  <link rel="stylesheet" href="../../assets/css/pages/role-order-detail.css">
+  <link rel="stylesheet" href="../../assets/css/pages/role-order-detail.css?v=20261225_01">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@goongmaps/goong-js@1.0.9/dist/goong-js.css">
 </head>
 <body>
   <div id="site-header" data-component="header"></div>
@@ -150,6 +151,7 @@
           <section class="od-card">
             <div class="od-card__header">
               <h2 class="od-card__title">Thông tin giao nhận</h2>
+              <button type="button" id="btn-edit-delivery-info" class="btn od-btn-light od-btn-sm hidden">Chỉnh sửa</button>
             </div>
             <div class="od-info-list">
               <div><strong>Khách hàng:</strong> <span id="od-customer-name">-</span> (<span id="od-customer-phone">-</span>)</div>
@@ -236,8 +238,97 @@
     </div>
   </div>
 
+  <div id="edit-delivery-modal" class="od-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="edit-delivery-modal-title">
+    <div class="od-modal-dialog od-modal-dialog--lg">
+      <div class="od-modal-header">
+        <h3 id="edit-delivery-modal-title" class="od-modal-title">Chỉnh sửa thông tin giao nhận</h3>
+        <button type="button" id="btn-close-edit-delivery" class="od-modal-close" aria-label="Đóng">&times;</button>
+      </div>
+      <form id="edit-delivery-form" autocomplete="off">
+        <div class="od-modal-body">
+          <div class="od-form-grid">
+            <div>
+              <label for="edit-receiver-name" class="od-form-label">Tên người nhận <span class="od-required">*</span></label>
+              <input type="text" id="edit-receiver-name" class="od-form-control" maxlength="150" required placeholder="Nhập họ tên người nhận">
+            </div>
+            <div>
+              <label for="edit-receiver-phone" class="od-form-label">Số điện thoại người nhận <span class="od-required">*</span></label>
+              <input type="tel" id="edit-receiver-phone" class="od-form-control" maxlength="20" required placeholder="09xxxxxxxx">
+            </div>
+          </div>
+
+          <div id="edit-otp-box" class="od-otp-box hidden">
+            <div class="od-otp-box__head">
+              <span class="od-otp-box__hint">SĐT mới chưa xác thực OTP. Vui lòng xác thực trước khi lưu.</span>
+              <button type="button" id="btn-edit-send-otp" class="btn od-btn-light od-btn-sm">Gửi mã OTP</button>
+            </div>
+            <div id="edit-otp-verify-row" class="od-otp-box__row hidden">
+              <input type="text" id="edit-otp-code" class="od-form-control" maxlength="6" placeholder="Nhập mã OTP 6 số">
+              <button type="button" id="btn-edit-verify-otp" class="btn btn--primary od-btn-sm">Xác nhận OTP</button>
+            </div>
+            <div id="edit-otp-status" class="od-payment-item__meta"></div>
+          </div>
+
+          <div>
+            <div class="od-form-label-row">
+              <label for="edit-address-select" class="od-form-label">Địa chỉ nhận hàng</label>
+              <button type="button" id="btn-toggle-new-address" class="od-link-btn">+ Thêm địa chỉ mới</button>
+            </div>
+            <select id="edit-address-select" class="od-form-control">
+              <option value="">Giữ nguyên địa chỉ hiện tại của đơn hàng</option>
+            </select>
+            <p id="edit-address-distance-note" class="od-payment-item__meta hidden"></p>
+          </div>
+
+          <div id="edit-new-address-box" class="od-new-addr-box hidden">
+            <div class="od-new-addr-box__title">Thêm địa chỉ giao hàng mới</div>
+            <div class="od-form-grid od-form-grid--3">
+              <div>
+                <label for="edit-addr-province" class="od-form-label">Tỉnh / Thành phố</label>
+                <select id="edit-addr-province" class="od-form-control">
+                  <option value="">-- Chọn Tỉnh/TP --</option>
+                </select>
+              </div>
+              <div>
+                <label for="edit-addr-district" class="od-form-label">Quận / Huyện</label>
+                <select id="edit-addr-district" class="od-form-control" disabled>
+                  <option value="">-- Chọn Quận/Huyện --</option>
+                </select>
+              </div>
+              <div>
+                <label for="edit-addr-ward" class="od-form-label">Phường / Xã</label>
+                <select id="edit-addr-ward" class="od-form-control" disabled>
+                  <option value="">-- Chọn Phường/Xã --</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label for="edit-addr-detail" class="od-form-label">Địa chỉ cụ thể (Số nhà, đường/thôn/xóm)</label>
+              <input type="text" id="edit-addr-detail" class="od-form-control" maxlength="500" placeholder="Ví dụ: Số 123 Đường ABC...">
+            </div>
+            <div class="od-map-toolbar">
+              <button type="button" id="btn-edit-addr-geocode" class="btn od-btn-light od-btn-sm">Tìm trên bản đồ</button>
+              <button type="button" id="btn-edit-addr-gps" class="btn od-btn-light od-btn-sm">Vị trí của tôi</button>
+              <span id="edit-addr-dist-badge" class="od-payment-item__meta"></span>
+            </div>
+            <div id="edit-addr-map" class="od-map-container"></div>
+            <div class="od-new-addr-box__actions">
+              <button type="button" id="btn-cancel-new-address" class="btn btn--outline od-btn-sm">Hủy</button>
+              <button type="button" id="btn-save-new-address" class="btn btn--primary od-btn-sm">Lưu địa chỉ vào sổ</button>
+            </div>
+          </div>
+        </div>
+        <div class="od-modal-footer">
+          <button type="button" id="btn-cancel-edit-delivery" class="btn btn--outline">Đóng</button>
+          <button type="submit" id="btn-save-edit-delivery" class="btn btn--primary">Lưu thay đổi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="site-footer" data-component="footer"></div>
 
-  <script type="module" src="../../js/pages/order-detail.js?v=20261213_02"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@goongmaps/goong-js@1.0.9/dist/goong-js.js"></script>
+  <script type="module" src="../../js/pages/order-detail.js?v=20261225_01"></script>
 </body>
 </html>

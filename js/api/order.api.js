@@ -40,6 +40,25 @@ export const orderApi = {
   },
 
   /**
+   * Gửi mã OTP xác thực SĐT người nhận khi đặt / sửa đơn hàng
+   * @param {string} phone
+   * @returns {Promise<Object>}
+   */
+  requestOrderOtp(phone) {
+    return client.post('/orders/otp/request', { phone });
+  },
+
+  /**
+   * Xác minh mã OTP SĐT người nhận đơn hàng
+   * @param {string} phone
+   * @param {string} otp
+   * @returns {Promise<Object>}
+   */
+  verifyOrderOtp(phone, otp) {
+    return client.post('/orders/otp/verify', { phone, otp });
+  },
+
+  /**
    * Hủy đơn hàng
    * @param {number|string} orderId
    * @param {string} reason
@@ -163,6 +182,25 @@ export const orderApi = {
   },
 
   /**
+   * Gửi mã OTP xác thực SĐT người nhận khi đặt / sửa đơn hàng
+   * @param {string} phone
+   * @returns {Promise<Object>}
+   */
+  requestOrderOtp(phone) {
+    return client.post('/orders/otp/request', { phone });
+  },
+
+  /**
+   * Xác minh mã OTP SĐT người nhận đơn hàng
+   * @param {string} phone
+   * @param {string} otp
+   * @returns {Promise<Object>}
+   */
+  verifyOrderOtp(phone, otp) {
+    return client.post('/orders/otp/verify', { phone, otp });
+  },
+
+  /**
    * Hủy đơn hàng từ phía Quản lý / Admin
    * @param {number|string} orderId
    * @param {string} [reason]
@@ -181,5 +219,25 @@ export const orderApi = {
    */
   undoCancelManagerOrder(orderId) {
     return client.post(`/manager/orders/${orderId}/undo-cancel`);
+  },
+
+  /**
+   * Khách hàng cập nhật thông tin nhận hàng (tên, SĐT, địa chỉ) khi đơn PENDING
+   * @param {number|string} orderId
+   * @param {Object} payload - { receiverName, receiverPhone, addressId }
+   * @returns {Promise<Object>}
+   */
+  updateOwnOrderDeliveryInfo(orderId, payload) {
+    return client.patch(`/orders/${orderId}/delivery-info`, payload);
+  },
+
+  /**
+   * Admin / Quản lý cập nhật thông tin đơn hàng (khách hàng, người nhận, SĐT, địa chỉ)
+   * @param {number|string} orderId
+   * @param {Object} payload - { customerId, receiverName, receiverPhone, shippingAddress }
+   * @returns {Promise<Object>}
+   */
+  updateManagerOrderInfo(orderId, payload) {
+    return client.patch(`/manager/orders/${orderId}/delivery-info`, payload);
   }
 };

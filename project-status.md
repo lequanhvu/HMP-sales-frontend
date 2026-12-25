@@ -1,6 +1,6 @@
 # Project Status — Sales Website Frontend
 
-> Last updated: 2026-12-23 | By: @antigravity | Session: #43
+> Last updated: 2026-12-25 | By: @antigravity | Session: #44
 >
 > AI: update this file at the end of every session when asked.
 > Follow this exact format. Preserve full milestone checklists and project specifications.
@@ -8,6 +8,14 @@
 ---
 
 ## Completed
+- ✅ **Chỉnh Sửa Thông Tin Nhận Hàng / Khách Hàng Sau Khi Đặt & Chỉnh Sửa Số Lượng Tại Trang Xác Nhận Đơn Hàng (3 Roles) (Session #44 - Completed)**:
+  - **Chỉnh sửa thông tin nhận hàng / khách hàng sau khi đặt đơn**:
+    - Mở rộng [`js/api/order.api.js`](file:///d:/HMP/sales-frontend/js/api/order.api.js) với `updateOwnOrderDeliveryInfo`, `updateManagerOrderInfo`, `requestOrderOtp`, `verifyOrderOtp`.
+    - **Khách hàng ([`pages/customer/order-detail.html`](file:///d:/HMP/sales-frontend/pages/customer/order-detail.html), [`js/pages/order-detail.js`](file:///d:/HMP/sales-frontend/js/pages/order-detail.js))**: hiển thị nút **"Chỉnh sửa"** khi đơn hàng ở trạng thái `PENDING`; mở modal chỉnh sửa tên người nhận, SĐT người nhận (tích hợp xác thực OTP khi đổi SĐT mới), chọn địa chỉ từ sổ địa chỉ hoặc **"+ Thêm địa chỉ mới"** (chọn 3 cấp hành chính, ghim bản đồ `MapPicker`, lưu vào `POST /api/v1/me/addresses`).
+    - **Admin & Manager ([`pages/admin/order-detail.html`](file:///d:/HMP/sales-frontend/pages/admin/order-detail.html), [`pages/manager/order-detail.html`](file:///d:/HMP/sales-frontend/pages/manager/order-detail.html), [`js/pages/role-order-detail.js`](file:///d:/HMP/sales-frontend/js/pages/role-order-detail.js))**: hiển thị nút **"Chỉnh sửa"** ở mọi trạng thái ngoại trừ `COMPLETED` và `CANCELLED`; mở modal chọn lại khách hàng (autocomplete RAM), tên người nhận, SĐT và địa chỉ giao hàng.
+  - **Chỉnh sửa số lượng item trực tiếp ở trang xác nhận đặt hàng (3 Roles)**:
+    - **Khách hàng ([`pages/customer/order.html`](file:///d:/HMP/sales-frontend/pages/customer/order.html), [`js/pages/order.js`](file:///d:/HMP/sales-frontend/js/pages/order.js), [`assets/css/pages/order.css`](file:///d:/HMP/sales-frontend/assets/css/pages/order.css))**: thay nhãn số lượng tĩnh bằng bộ stepper (`-`, ô nhập số `>= 1`, `+`) trên từng dòng sản phẩm, tự động tính lại thành tiền, tổng tiền và đồng bộ `orderDraft` / `sessionStorage`.
+    - **Admin & Manager ([`pages/admin/order-create.html`](file:///d:/HMP/sales-frontend/pages/admin/order-create.html), [`pages/manager/order-create.html`](file:///d:/HMP/sales-frontend/pages/manager/order-create.html), [`js/pages/role-order-create.js`](file:///d:/HMP/sales-frontend/js/pages/role-order-create.js), [`assets/css/pages/role-order-create.css`](file:///d:/HMP/sales-frontend/assets/css/pages/role-order-create.css))**: bổ sung bộ stepper chỉnh số lượng trên từng dòng sản phẩm, tự động cập nhật thành tiền và tổng tạm tính.
 - ✅ **Tối Ưu Cache Danh Mục/Sản Phẩm, Lọc Gợi Ý Thương Hiệu (`brandId`) & Ghi Nhận Click Tìm Kiếm (Session #43 - Completed)**:
   - **Cache `sessionStorage` & Invalidation ([`js/api/product.api.js`](file:///d:/HMP/sales-frontend/js/api/product.api.js))**:
     - Cache cây danh mục (`GET /api/v1/categories/tree`) trong `sessionStorage` với TTL **2 phút** (`hmp_cache_categories_tree`).

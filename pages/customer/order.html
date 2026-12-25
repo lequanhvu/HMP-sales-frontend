@@ -354,7 +354,11 @@
           <span class="order-summary-item__dimensions hidden"></span>
         </div>
         <div class="order-summary-item__price-qty">
-          <span class="order-summary-item__qty">SL: 1</span>
+          <div class="order-qty-stepper" aria-label="Điều chỉnh số lượng">
+            <button type="button" class="order-qty-stepper__btn order-qty-stepper__btn--dec" aria-label="Giảm số lượng">−</button>
+            <input type="number" class="order-qty-stepper__input" min="1" step="1" value="1" aria-label="Số lượng">
+            <button type="button" class="order-qty-stepper__btn order-qty-stepper__btn--inc" aria-label="Tăng số lượng">+</button>
+          </div>
           <span class="order-summary-item__price"></span>
         </div>
       </div>

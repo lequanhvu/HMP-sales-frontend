@@ -1326,7 +1326,9 @@ function renderSummaryItems() {
     const colorEl = clone.querySelector('.order-summary-item__color');
     const sizeEl = clone.querySelector('.order-summary-item__size');
     const dimensionsEl = clone.querySelector('.order-summary-item__dimensions');
-    const qtyEl = clone.querySelector('.order-summary-item__qty');
+    const qtyInput = clone.querySelector('.order-qty-stepper__input');
+    const decBtn = clone.querySelector('.order-qty-stepper__btn--dec');
+    const incBtn = clone.querySelector('.order-qty-stepper__btn--inc');
     const priceEl = clone.querySelector('.order-summary-item__price');
 
     imgEl.src = item.productImageUrl || item.imageUrl || DEFAULT_EMPTY_IMAGE;
@@ -1352,23 +1354,24 @@ function renderSummaryItems() {
       dimensionsEl.classList.remove('hidden');
     }
 
-    const qty = parseInt(item.quantity, 10) || 1;
-    qtyEl.textContent = `Số lượng: ${qty}`;
+    const qty = Math.max(1, parseInt(item.quantity, 10) || 1);
+    item.quantity = qty;
+    if (qtyInput) qtyInput.value = String(qty);
 
-    const isAllowedPrice = item.priceVisible !== false;
-    let linePrice = null;
-
-    if (isAllowedPrice) {
-      if (item.totalPrice !== null && item.totalPrice !== undefined) {
-        linePrice = item.totalPrice;
-      } else if (item.unitPrice !== null && item.unitPrice !== undefined) {
-        const sizeNum = parseFloat(item.size);
+    const computeLinePrice = (targetItem) => {
+      if (targetItem.priceVisible === false) return null;
+      if (targetItem.unitPrice !== null && targetItem.unitPrice !== undefined) {
+        const sizeNum = parseFloat(targetItem.size);
         const mult = (!isNaN(sizeNum) && sizeNum > 0) ? sizeNum : 1;
-        linePrice = Math.round(item.unitPrice * mult * qty);
+        return Math.round(targetItem.unitPrice * mult * (parseInt(targetItem.quantity, 10) || 1));
       }
-    }
+      return targetItem.totalPrice ?? null;
+    };
+
+    const linePrice = computeLinePrice(item);
 
     if (linePrice !== null && linePrice !== undefined) {
+      item.totalPrice = linePrice;
       priceEl.textContent = formatVnd(linePrice);
       totalAmount += linePrice;
       hasAnyPrice = true;
@@ -1376,6 +1379,42 @@ function renderSummaryItems() {
       priceEl.textContent = 'Liên hệ báo giá';
       hasMissingPricePermission = true;
     }
+
+    const applyQtyChange = (newQty, syncInput = true) => {
+      const normalized = Math.max(1, parseInt(newQty, 10) || 1);
+      item.quantity = normalized;
+      if (syncInput && qtyInput) qtyInput.value = String(normalized);
+      const nextLinePrice = computeLinePrice(item);
+      if (nextLinePrice !== null && nextLinePrice !== undefined) {
+        item.totalPrice = nextLinePrice;
+        priceEl.textContent = formatVnd(nextLinePrice);
+      } else {
+        priceEl.textContent = 'Liên hệ báo giá';
+      }
+      persistCustomerOrderItems();
+      updateCustomerSummaryTotals();
+    };
+
+    decBtn?.addEventListener('click', () => {
+      const current = parseInt(qtyInput?.value, 10) || 1;
+      if (current > 1) applyQtyChange(current - 1);
+    });
+
+    incBtn?.addEventListener('click', () => {
+      const current = parseInt(qtyInput?.value, 10) || 1;
+      applyQtyChange(current + 1);
+    });
+
+    qtyInput?.addEventListener('input', () => {
+      const raw = parseInt(qtyInput.value, 10);
+      if (!isNaN(raw) && raw >= 1) {
+        applyQtyChange(raw, false);
+      }
+    });
+
+    qtyInput?.addEventListener('change', () => {
+      applyQtyChange(qtyInput.value, true);
+    });
 
     const removeBtn = clone.querySelector('.order-summary-item__remove');
     if (removeBtn) {
@@ -1399,6 +1438,48 @@ function renderSummaryItems() {
   });
 
   listContainer.appendChild(fragment);
+  updateCustomerSummaryTotals();
+}
+
+function persistCustomerOrderItems() {
+  try {
+    if (orderMode === 'draft') {
+      orderDraft.setItems('customer', orderItems);
+    } else if (orderMode === 'cart') {
+      sessionStorage.setItem('hmp_cart_checkout_items', JSON.stringify(orderItems));
+    } else if (orderMode === 'buy-now' && orderItems.length > 0) {
+      sessionStorage.setItem('hmp_buy_now_item', JSON.stringify(orderItems[0]));
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function updateCustomerSummaryTotals() {
+  const subtotalEl = document.getElementById('summary-subtotal');
+  const totalAmountEl = document.getElementById('summary-total-amount');
+  let totalAmount = 0;
+  let hasAnyPrice = false;
+  let hasMissingPricePermission = false;
+
+  orderItems.forEach((item) => {
+    let linePrice = null;
+    if (item.priceVisible !== false) {
+      if (item.unitPrice !== null && item.unitPrice !== undefined) {
+        const sizeNum = parseFloat(item.size);
+        const mult = (!isNaN(sizeNum) && sizeNum > 0) ? sizeNum : 1;
+        linePrice = Math.round(item.unitPrice * mult * (parseInt(item.quantity, 10) || 1));
+      } else if (item.totalPrice !== null && item.totalPrice !== undefined) {
+        linePrice = item.totalPrice;
+      }
+    }
+    if (linePrice !== null && linePrice !== undefined) {
+      totalAmount += linePrice;
+      hasAnyPrice = true;
+    } else {
+      hasMissingPricePermission = true;
+    }
+  });
 
   if (hasMissingPricePermission && !hasAnyPrice) {
     if (subtotalEl) subtotalEl.textContent = 'Liên hệ báo giá';

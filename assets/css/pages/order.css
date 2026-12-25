@@ -1020,3 +1020,57 @@
   color: #dc2626;
 }
 
+.order-qty-stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  overflow: hidden;
+  height: 28px;
+}
+
+.order-qty-stepper__btn {
+  width: 26px;
+  height: 100%;
+  border: none;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease;
+}
+
+.order-qty-stepper__btn:hover {
+  background: #e2e8f0;
+}
+
+.order-qty-stepper__input {
+  width: 44px;
+  height: 100%;
+  border: none;
+  border-left: 1px solid #e2e8f0;
+  border-right: 1px solid #e2e8f0;
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #0f172a;
+  background: #ffffff;
+  -moz-appearance: textfield;
+}
+
+.order-qty-stepper__input::-webkit-outer-spin-button,
+.order-qty-stepper__input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.order-qty-stepper__input:focus {
+  outline: none;
+  background: #eff6ff;
+}
+

@@ -152,6 +152,7 @@
           <section class="od-card">
             <div class="od-card__header">
               <h2 class="od-card__title">Thông tin giao nhận</h2>
+              <button type="button" id="btn-edit-order-info" class="btn od-btn-light od-btn-sm hidden">Chỉnh sửa</button>
             </div>
             <div class="od-info-list">
               <div><strong>Người tạo:</strong> <span id="od-created-by">-</span></div>
@@ -337,8 +338,44 @@
     </div>
   </div>
 
+  <div id="edit-order-info-modal" class="od-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="edit-order-info-title">
+    <div class="od-modal-dialog">
+      <div class="od-modal-header">
+        <h3 id="edit-order-info-title" class="od-modal-title">Chỉnh sửa thông tin đơn hàng</h3>
+        <button type="button" id="edit-order-info-close" class="od-modal-close" aria-label="Đóng">&times;</button>
+      </div>
+      <form id="edit-order-info-form" autocomplete="off">
+        <div class="od-modal-body">
+          <div class="od-autocomplete-wrap">
+            <label for="edit-staff-customer-search" class="od-form-label">Khách hàng <span class="od-required">*</span></label>
+            <input type="text" id="edit-staff-customer-search" class="od-form-control" placeholder="Tìm theo tên, SĐT hoặc email khách hàng...">
+            <input type="hidden" id="edit-staff-customer-id">
+            <div id="edit-staff-customer-suggestions" class="od-suggestions hidden"></div>
+            <div id="edit-staff-customer-selected" class="od-payment-item__meta"></div>
+          </div>
+          <div>
+            <label for="edit-staff-receiver-name" class="od-form-label">Tên người nhận <span class="od-required">*</span></label>
+            <input type="text" id="edit-staff-receiver-name" class="od-form-control" maxlength="150" required placeholder="Nhập họ tên người nhận">
+          </div>
+          <div>
+            <label for="edit-staff-receiver-phone" class="od-form-label">Số điện thoại người nhận <span class="od-required">*</span></label>
+            <input type="tel" id="edit-staff-receiver-phone" class="od-form-control" maxlength="20" required placeholder="09xxxxxxxx">
+          </div>
+          <div>
+            <label for="edit-staff-shipping-address" class="od-form-label">Địa chỉ giao hàng <span class="od-required">*</span></label>
+            <textarea id="edit-staff-shipping-address" class="od-form-control" rows="3" maxlength="1000" required placeholder="Nhập địa chỉ giao hàng chi tiết..."></textarea>
+          </div>
+        </div>
+        <div class="od-modal-footer">
+          <button type="button" id="edit-order-info-cancel" class="btn btn--outline">Đóng</button>
+          <button type="submit" id="edit-order-info-submit" class="btn btn--primary">Lưu thay đổi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="site-footer" data-component="footer"></div>
 
-  <script type="module" src="../../js/pages/role-order-detail.js"></script>
+  <script type="module" src="../../js/pages/role-order-detail.js?v=20261225_01"></script>
 </body>
 </html>

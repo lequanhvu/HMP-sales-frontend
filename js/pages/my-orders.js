@@ -251,8 +251,9 @@ function renderOrderList(orders) {
       distanceText.textContent = `(~${Number(order.deliveryDistanceKm).toFixed(1)} km)`;
     }
 
-    // Giá tiền: Nếu đơn đang PENDING hoặc chưa có giá (>0), hiển thị "Đang chờ Quản lý tính giá"
-    const isPriced = order.status !== 'PENDING' && order.totalAmount !== null && order.totalAmount !== undefined && Number(order.totalAmount) > 0;
+    // Giá tiền: Backend đã tự động ẩn (null) nếu khách chưa có quyền PRODUCT_PRICE_VIEW khi đơn PENDING.
+    // Nếu totalAmount có giá trị (> 0), luôn hiển thị số tiền; chỉ hiển thị "Đang chờ Quản lý tính giá" khi null/0.
+    const isPriced = order.totalAmount !== null && order.totalAmount !== undefined && Number(order.totalAmount) > 0;
     if (isPriced) {
       if (priceVal) {
         priceVal.textContent = formatVnd(order.totalAmount);

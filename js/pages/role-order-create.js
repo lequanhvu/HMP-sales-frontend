@@ -104,20 +104,71 @@ function renderCheckoutItems() {
     if (item.colorName) specs.push(`Màu: ${item.colorName}`);
     if (item.size) specs.push(`Dài: ${item.size}m`);
     if (item.dimensions) specs.push(`Quy cách: ${item.dimensions}`);
-    specs.push(`SL: ${item.quantity || 1}`);
-    clone.querySelector('.oc-item-row__specs').textContent = specs.join(' • ');
+    clone.querySelector('.oc-item-row__specs').textContent = specs.join(' • ') || 'Quy cách tiêu chuẩn';
 
+    const qtyInput = clone.querySelector('.oc-qty-stepper__input');
+    const decBtn = clone.querySelector('.oc-qty-stepper__btn--dec');
+    const incBtn = clone.querySelector('.oc-qty-stepper__btn--inc');
     const unitEl = clone.querySelector('.oc-item-row__unit');
     const totalEl = clone.querySelector('.oc-item-row__total');
-    if (item.unitPrice != null && item.totalPrice != null) {
+
+    const qty = Math.max(1, parseInt(item.quantity, 10) || 1);
+    item.quantity = qty;
+    if (qtyInput) qtyInput.value = String(qty);
+
+    const computeLineTotal = (targetItem) => {
+      if (targetItem.unitPrice == null) return null;
+      const sizeNum = parseFloat(targetItem.size);
+      const mult = (!isNaN(sizeNum) && sizeNum > 0) ? sizeNum : 1;
+      return Math.round(Number(targetItem.unitPrice) * mult * (parseInt(targetItem.quantity, 10) || 1));
+    };
+
+    const computedLineTotal = computeLineTotal(item);
+    if (item.unitPrice != null && (computedLineTotal != null || item.totalPrice != null)) {
+      const lineTotal = computedLineTotal ?? item.totalPrice;
+      item.totalPrice = lineTotal;
       unitEl.textContent = `${formatVnd(item.unitPrice)}${item.unitName ? ` / ${item.unitName}` : ''}`;
-      totalEl.textContent = formatVnd(item.totalPrice);
-      subtotal += Number(item.totalPrice) || 0;
+      totalEl.textContent = formatVnd(lineTotal);
+      subtotal += Number(lineTotal) || 0;
     } else {
       allPriced = false;
       unitEl.textContent = 'Chưa có đơn giá';
       totalEl.textContent = 'Chờ tính giá';
     }
+
+    const applyQtyChange = (newQty, syncInput = true) => {
+      const normalized = Math.max(1, parseInt(newQty, 10) || 1);
+      item.quantity = normalized;
+      if (syncInput && qtyInput) qtyInput.value = String(normalized);
+      const nextLineTotal = computeLineTotal(item);
+      if (nextLineTotal != null) {
+        item.totalPrice = nextLineTotal;
+        totalEl.textContent = formatVnd(nextLineTotal);
+      }
+      persistStaffCheckoutItems();
+      updateStaffSubtotal();
+    };
+
+    decBtn?.addEventListener('click', () => {
+      const cur = parseInt(qtyInput?.value, 10) || 1;
+      if (cur > 1) applyQtyChange(cur - 1);
+    });
+
+    incBtn?.addEventListener('click', () => {
+      const cur = parseInt(qtyInput?.value, 10) || 1;
+      applyQtyChange(cur + 1);
+    });
+
+    qtyInput?.addEventListener('input', () => {
+      const raw = parseInt(qtyInput.value, 10);
+      if (!isNaN(raw) && raw >= 1) {
+        applyQtyChange(raw, false);
+      }
+    });
+
+    qtyInput?.addEventListener('change', () => {
+      applyQtyChange(qtyInput.value, true);
+    });
 
     const removeBtn = clone.querySelector('.oc-item-row__remove');
     removeBtn?.addEventListener('click', () => {
@@ -138,13 +189,38 @@ function renderCheckoutItems() {
   });
 
   listEl?.replaceChildren(fragment);
-  if (subtotalEl) {
-    if (checkoutItems.length === 0) {
-      subtotalEl.textContent = '0 ₫';
+  updateStaffSubtotal();
+}
+
+function persistStaffCheckoutItems() {
+  try {
+    if (orderMode === 'draft') {
+      orderDraft.setItems('staff', checkoutItems);
     } else {
-      subtotalEl.textContent = allPriced ? formatVnd(subtotal) : `${formatVnd(subtotal)} (tạm tính)`;
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(checkoutItems));
     }
+  } catch {
+    // ignore
   }
+}
+
+function updateStaffSubtotal() {
+  const subtotalEl = document.getElementById('oc-subtotal-display');
+  if (!subtotalEl) return;
+  if (checkoutItems.length === 0) {
+    subtotalEl.textContent = '0 ₫';
+    return;
+  }
+  let subtotal = 0;
+  let allPriced = true;
+  checkoutItems.forEach((item) => {
+    if (item.unitPrice != null && item.totalPrice != null) {
+      subtotal += Number(item.totalPrice) || 0;
+    } else {
+      allPriced = false;
+    }
+  });
+  subtotalEl.textContent = allPriced ? formatVnd(subtotal) : `${formatVnd(subtotal)} (tạm tính)`;
 }
 
 function collectCurrentFormState() {
