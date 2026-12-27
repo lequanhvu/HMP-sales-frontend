@@ -1,6 +1,6 @@
 # Project Status — Sales Website Frontend
 
-> Last updated: 2026-12-25 | By: @antigravity | Session: #44
+> Last updated: 2026-12-27 | By: @antigravity | Session: #45
 >
 > AI: update this file at the end of every session when asked.
 > Follow this exact format. Preserve full milestone checklists and project specifications.
@@ -8,6 +8,17 @@
 ---
 
 ## Completed
+- ✅ **Sửa Lỗi Chi Tiết Đơn Hàng, Thông Tin Doanh Nghiệp Động & Trang Hỗ Trợ 4 Roles (Session #45 - Completed)**:
+  - **Sửa lỗi Chi tiết đơn hàng Admin & Manager (Hạng mục #22)**:
+    - Sửa lỗi `SyntaxError` (dư dấu `}` tại hàm `bindEvents()`) trong [`js/pages/role-order-detail.js`](file:///d:/HMP/sales-frontend/js/pages/role-order-detail.js) và cập nhật cache-buster trên [`pages/admin/order-detail.html`](file:///d:/HMP/sales-frontend/pages/admin/order-detail.html) và [`pages/manager/order-detail.html`](file:///d:/HMP/sales-frontend/pages/manager/order-detail.html).
+  - **Hiển thị động Thông tin doanh nghiệp (Hạng mục #20)**:
+    - Tạo [`js/api/info.api.js`](file:///d:/HMP/sales-frontend/js/api/info.api.js) (cache `sessionStorage` 5 phút, tự động làm mới khi Admin cập nhật).
+    - Cập nhật [`pages/components/common/footer.html`](file:///d:/HMP/sales-frontend/pages/components/common/footer.html) & [`js/components/footer.js`](file:///d:/HMP/sales-frontend/js/components/footer.js) hiển thị động Số điện thoại (`sđt1 – sđt2`), Email, Địa chỉ và Tên doanh nghiệp.
+    - Cập nhật [`pages/contact/contact.html`](file:///d:/HMP/sales-frontend/pages/contact/contact.html), [`assets/css/pages/contact.css`](file:///d:/HMP/sales-frontend/assets/css/pages/contact.css) & [`js/pages/contact.js`](file:///d:/HMP/sales-frontend/js/pages/contact.js) hiển thị động thông tin liên hệ và khối thông tin pháp lý (Tên doanh nghiệp, MST, Số/Ngày/Nơi cấp ĐKDN).
+    - Bổ sung tab **"Thông tin doanh nghiệp"** trong [`pages/admin/settings.html`](file:///d:/HMP/sales-frontend/pages/admin/settings.html) & [`js/pages/admin-settings.js`](file:///d:/HMP/sales-frontend/js/pages/admin-settings.js) cho phép Admin chỉnh sửa trực tiếp 8 mục thông tin.
+  - **Mục "Hỗ trợ" trên Header 4 Roles & Trang Chính sách Hỗ trợ (Hạng mục #21)**:
+    - Thêm mục **"Hỗ trợ"** (`./pages/support/support.html`) vào menu desktop và mobile trên [`customer/header.html`](file:///d:/HMP/sales-frontend/pages/components/customer/header.html) (Guest & Customer), [`admin/header.html`](file:///d:/HMP/sales-frontend/pages/components/admin/header.html) (Admin) và [`manager/header.html`](file:///d:/HMP/sales-frontend/pages/components/manager/header.html) (Manager); cập nhật [`js/components/component-loader.js`](file:///d:/HMP/sales-frontend/js/components/component-loader.js).
+    - Tạo [`pages/support/support.html`](file:///d:/HMP/sales-frontend/pages/support/support.html), [`assets/css/pages/support.css`](file:///d:/HMP/sales-frontend/assets/css/pages/support.css) và [`js/pages/support.js`](file:///d:/HMP/sales-frontend/js/pages/support.js) gồm 7 mục chính sách (Hướng dẫn mua hàng, Thanh toán, Vận chuyển, Kiểm hàng, Đổi trả, Bảo hành, Bảo mật) theo giao diện demo.
 - ✅ **Chỉnh Sửa Thông Tin Nhận Hàng / Khách Hàng Sau Khi Đặt & Chỉnh Sửa Số Lượng Tại Trang Xác Nhận Đơn Hàng (3 Roles) (Session #44 - Completed)**:
   - **Chỉnh sửa thông tin nhận hàng / khách hàng sau khi đặt đơn**:
     - Mở rộng [`js/api/order.api.js`](file:///d:/HMP/sales-frontend/js/api/order.api.js) với `updateOwnOrderDeliveryInfo`, `updateManagerOrderInfo`, `requestOrderOtp`, `verifyOrderOtp`.

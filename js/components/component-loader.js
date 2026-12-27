@@ -51,7 +51,8 @@ export function getRootPrefix() {
     path.includes('/pages/manager/') ||
     path.includes('/pages/auth/') ||
     path.includes('/pages/introduction/') ||
-    path.includes('/pages/contact/')
+    path.includes('/pages/contact/') ||
+    path.includes('/pages/support/')
   ) {
     return '../../';
   } else if (path.includes('/pages/')) {
@@ -180,6 +181,8 @@ function highlightActiveNav(headerEl) {
     activeNavKey = 'about';
   } else if (path.includes('/contact/') || path.includes('contact.html') || hash === '#contact-section') {
     activeNavKey = 'contact';
+  } else if (path.includes('/support/') || path.includes('support.html')) {
+    activeNavKey = 'support';
   } else if (path.endsWith('index.html') || path.endsWith('/') || path.endsWith('/sales-frontend')) {
     activeNavKey = 'home';
   }
@@ -209,8 +212,9 @@ export async function loadHeader(targetSelector = '#site-header', customComponen
   if (!container) return;
 
   const prefix = getRootPrefix();
-  // 1. Tự động bảo đảm CSS Header được nạp (kèm cache-buster)
+  // 1. Tự động bảo đảm CSS Header và Confirm Modal được nạp sẵn (kèm cache-buster)
   ensureStylesheet(`${prefix}assets/css/components/header.css?v=20261206_03`);
+  ensureStylesheet(`${prefix}assets/css/components/confirm-modal.css`);
 
   const explicitRole = (container.getAttribute('data-role') || '').toLowerCase();
   const currentUser = authState.getCurrentUser() || storage.getUser();
@@ -225,7 +229,7 @@ export async function loadHeader(targetSelector = '#site-header', customComponen
     ? `${prefix}pages/components/${effectiveRole}/header.html`
     : `${prefix}pages/components/customer/header.html`;
   const componentUrl = customComponentPath || defaultPath;
-  const fetchUrl = `${componentUrl}?v=20261206_03`;
+  const fetchUrl = `${componentUrl}?v=20261227_01`;
 
   try {
     const res = await fetch(fetchUrl, {

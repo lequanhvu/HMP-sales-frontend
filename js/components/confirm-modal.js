@@ -3,14 +3,14 @@
  */
 
 function ensureConfirmModalStyles() {
-  const existing = document.querySelector('link[data-component="confirm-modal"]');
+  const existing = document.querySelector('link[href*="confirm-modal.css"]');
   if (!existing) {
     const path = window.location.pathname.replace(/\\/g, '/');
     let prefix = './';
     if (path.includes('/pages/product/') || path.includes('/pages/customer/') ||
         path.includes('/pages/admin/') || path.includes('/pages/auth/') ||
         path.includes('/pages/introduction/') || path.includes('/pages/contact/') ||
-        path.includes('/pages/manager/')) {
+        path.includes('/pages/support/') || path.includes('/pages/manager/')) {
       prefix = '../../';
     } else if (path.includes('/pages/')) {
       prefix = '../';

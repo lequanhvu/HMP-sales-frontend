@@ -69,7 +69,6 @@ function bindEvents() {
   document.getElementById('record-payment-form')?.addEventListener('submit', handleRecordPaymentSubmit);
 
   initStaffEditOrderInfoModal();
-}
 
   document.getElementById('edit-payment-modal-close')?.addEventListener('click', () => toggleModal('edit-payment-modal', false));
   document.getElementById('edit-payment-modal-cancel')?.addEventListener('click', () => toggleModal('edit-payment-modal', false));

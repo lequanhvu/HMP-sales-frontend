@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="../../assets/css/components/header.css">
   <link rel="stylesheet" href="../../assets/css/components/footer.css">
   <link rel="stylesheet" href="../../assets/css/components/button.css">
+  <link rel="stylesheet" href="../../assets/css/components/confirm-modal.css">
 
   <!-- Page Specific Stylesheet -->
   <link rel="stylesheet" href="../../assets/css/pages/introduction.css">
@@ -55,12 +56,12 @@
             <span class="intro-about__tag">Về chúng tôi</span>
             <h2 id="intro-about-heading" class="intro-about__heading">Uy tín tạo nên giá trị bền vững</h2>
             <p class="intro-about__desc">
-              Tôn Việt tự hào là đơn vị hàng đầu trong lĩnh vực sản xuất, phân phối tôn lợp mái và phụ kiện tại Việt Nam. Với chất lượng vượt trội, dịch vụ chuyên nghiệp và cam kết đồng hành lâu dài cùng khách hàng.
+              Hoàng Minh Phát hoạt động trong lĩnh vực phân phối tôn lợp mái, ống thép hộp và các dòng phụ kiện kim khí, 
+              vật liệu xây dựng. Chúng tôi cung cấp danh mục sản phẩm đa dạng, đáp ứng nhu cầu từ gia công cơ khí, 
+              sửa chữa dân dụng đến thi công và lắp đặt công trình. Với định hướng lấy chất lượng sản phẩm, tính ổn định trong cung ứng và lợi ích khách hàng làm trọng tâm, 
+              Hoàng Minh Phát không ngừng hoàn thiện danh mục hàng hóa và nâng cao chất lượng dịch vụ, hướng đến trở thành đối tác cung ứng vật liệu đáng tin cậy của khách hàng 
+              và các đơn vị thi công.
             </p>
-            <a href="#intro-values" class="intro-about__btn">
-              <span>Tìm hiểu thêm</span>
-              <span aria-hidden="true">&rarr;</span>
-            </a>
           </div>
           <div class="intro-about__media">
             <img class="intro-about__img" src="../../assets/images/introduction/about-us.png" alt="Nhà máy sản xuất tôn lợp mái Tôn Việt" loading="lazy">
@@ -72,7 +73,7 @@
       <section id="intro-reasons" class="intro-reasons" aria-labelledby="intro-reasons-title">
         <div class="intro-reasons__card">
           <div class="intro-reasons__title-wrap">
-            <h3 id="intro-reasons-title" class="intro-reasons__title">Vì sao chọn<br>Tôn Việt?</h3>
+            <h3 id="intro-reasons-title" class="intro-reasons__title">Vì sao chọn<br>Hoàng Minh Phát?</h3>
           </div>
           <div class="intro-reasons__grid">
             <!-- Điểm nổi bật 1: Chất lượng vượt trội -->
@@ -141,7 +142,7 @@
                   </svg>
                 </div>
                 <h3 class="intro-values__col-title">Sứ mệnh</h3>
-                <p class="intro-values__col-desc">Mang đến giải pháp mái nhà bền vững cho mọi công trình</p>
+                <p class="intro-values__col-desc">Mang đến giải pháp bền vững cho mọi công trình</p>
               </div>
 
               <!-- Cột 2: Tầm nhìn -->
@@ -153,7 +154,7 @@
                   </svg>
                 </div>
                 <h3 class="intro-values__col-title">Tầm nhìn</h3>
-                <p class="intro-values__col-desc">Trở thành thương hiệu hàng đầu trong ngành vật liệu xây dựng</p>
+                <p class="intro-values__col-desc">Trở thành đối tác cung ứng vật liệu xây dựng đáng tin cậy.</p>
               </div>
 
               <!-- Cột 3: Giá trị cốt lõi -->
@@ -175,6 +176,48 @@
               <img class="intro-values__img" src="../../assets/images/introduction/metal-sheet.png" alt="Các loại tôn sóng nhiều màu sắc" loading="lazy">
             </div>
           </div>
+        </div>
+      </section>
+
+      <!-- 4.5. Khối Thông tin doanh nghiệp & Chứng nhận đăng ký -->
+      <section class="intro-legal" aria-labelledby="intro-legal-title">
+        <div class="intro-legal__card">
+          <div class="intro-legal__header">
+            <div class="intro-legal__icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+              </svg>
+            </div>
+            <div>
+              <h2 id="intro-legal-title" class="intro-legal__title">Thông tin doanh nghiệp &amp; Chứng nhận đăng ký</h2>
+              <p class="intro-legal__subtitle">Thông tin pháp lý chính thức của doanh nghiệp</p>
+            </div>
+          </div>
+          <dl class="intro-legal__grid">
+            <div class="intro-legal__item intro-legal__item--wide">
+              <dt class="intro-legal__label">Tên doanh nghiệp</dt>
+              <dd id="intro-legal-name" class="intro-legal__value">Công ty TNHH Sản xuất &amp; Thương mại Tổng hợp Hoàng Minh Phát</dd>
+            </div>
+            <div class="intro-legal__item">
+              <dt class="intro-legal__label">Mã số thuế (MST)</dt>
+              <dd id="intro-legal-mst" class="intro-legal__value">-</dd>
+            </div>
+            <div class="intro-legal__item">
+              <dt class="intro-legal__label">Số đăng kí doanh nghiệp</dt>
+              <dd id="intro-legal-reg-no" class="intro-legal__value">-</dd>
+            </div>
+            <div class="intro-legal__item">
+              <dt class="intro-legal__label">Ngày cấp đăng kí doanh nghiệp</dt>
+              <dd id="intro-legal-reg-date" class="intro-legal__value">-</dd>
+            </div>
+            <div class="intro-legal__item intro-legal__item--wide">
+              <dt class="intro-legal__label">Nơi cấp đăng kí doanh nghiệp</dt>
+              <dd id="intro-legal-reg-place" class="intro-legal__value">-</dd>
+            </div>
+          </dl>
         </div>
       </section>
 

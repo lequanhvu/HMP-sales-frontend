@@ -6,10 +6,12 @@
 import { initCommonLayout } from '../components/component-loader.js';
 import { requireAdminAuth } from '../auth/auth.guard.js';
 import { adminSettingApi } from '../api/admin-setting.api.js';
+import { infoApi } from '../api/info.api.js';
 import { toast } from '../components/toast.js';
 import { showConfirmModal } from '../components/confirm-modal.js';
 import { renderPagination } from '../components/pagination.js';
 import { debounce } from '../utils/debounce.js';
+import { formatDateTime } from '../utils/format.js';
 import {
   translateEnum,
   translateSettingKey,
@@ -27,13 +29,15 @@ const state = {
   units: { page: 0, keyword: '', status: '', loaded: false },
   settings: { keyword: '', items: [], loaded: false },
   permissions: { loaded: false },
-  notifications: { items: [], loaded: false }
+  notifications: { items: [], loaded: false },
+  companyInfo: { items: [], loaded: false }
 };
 
 let editingColor = null;
 let editingBrand = null;
 let editingUnit = null;
 let editingSetting = null;
+let editingCompanyInfo = null;
 
 document.addEventListener('DOMContentLoaded', async () => {
   await initCommonLayout();
@@ -47,9 +51,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   initSettingEvents();
   initPermissionsTab();
   initNotificationPlatformEvents();
+  initCompanyInfoEvents();
 
   const urlTab = new URLSearchParams(window.location.search).get('tab');
-  const initialTab = ['colors', 'brands', 'units', 'settings', 'permissions', 'notifications'].includes(urlTab) ? urlTab : 'colors';
+  const initialTab = ['colors', 'brands', 'units', 'settings', 'permissions', 'notifications', 'company-info'].includes(urlTab) ? urlTab : 'colors';
   await switchTab(initialTab);
 });
 
@@ -92,7 +97,7 @@ async function switchTab(tabName) {
   document.getElementById('settings-sidebar-nav')?.classList.remove('settings-sidebar__nav--open');
   document.getElementById('btn-mobile-settings-tabs')?.setAttribute('aria-expanded', 'false');
 
-  ['colors', 'brands', 'units', 'settings', 'permissions', 'notifications'].forEach(name => {
+  ['colors', 'brands', 'units', 'settings', 'permissions', 'notifications', 'company-info'].forEach(name => {
     document.getElementById(`panel-${name}`)?.classList.toggle('hidden', name !== tabName);
   });
 
@@ -113,6 +118,8 @@ async function switchTab(tabName) {
     await loadPermissionsTab();
   } else if (tabName === 'notifications' && !state.notifications.loaded) {
     await loadNotificationPlatforms();
+  } else if (tabName === 'company-info' && !state.companyInfo.loaded) {
+    await loadCompanyInfo();
   }
 }
 
@@ -1059,4 +1066,111 @@ function handleToggleNotificationPlatform(item) {
       }
     }
   });
+}
+
+/* ==========================================================================
+   TAB 7: THÔNG TIN DOANH NGHIỆP (COMPANY INFO)
+   ========================================================================== */
+
+function initCompanyInfoEvents() {
+  document.getElementById('company-info-refresh-btn')?.addEventListener('click', () => loadCompanyInfo());
+  document.getElementById('company-info-modal-close')?.addEventListener('click', () => closeModal('company-info-modal'));
+  document.getElementById('company-info-modal-cancel')?.addEventListener('click', () => closeModal('company-info-modal'));
+  document.getElementById('company-info-modal-form')?.addEventListener('submit', handleCompanyInfoSubmit);
+}
+
+async function loadCompanyInfo() {
+  const tbody = document.getElementById('company-info-tbody');
+  const summaryEl = document.getElementById('company-info-summary');
+  if (!tbody) return;
+
+  renderTableState(tbody, 6, 'Đang tải thông tin doanh nghiệp...');
+
+  try {
+    const res = await infoApi.getAdminInfo();
+    const items = Array.isArray(res) ? res : (res?.result || []);
+    state.companyInfo.items = items;
+    state.companyInfo.loaded = true;
+    renderCompanyInfoTable();
+    if (summaryEl) {
+      summaryEl.textContent = `Tổng cộng ${items.length} mục thông tin doanh nghiệp`;
+    }
+  } catch (err) {
+    renderTableState(tbody, 6, err.message || 'Không thể tải thông tin doanh nghiệp.');
+    toast.error(err.message || 'Không thể tải thông tin doanh nghiệp.');
+  }
+}
+
+function renderCompanyInfoTable() {
+  const tbody = document.getElementById('company-info-tbody');
+  if (!tbody) return;
+
+  const items = state.companyInfo.items || [];
+  if (items.length === 0) {
+    renderTableState(tbody, 6, 'Chưa có thông tin doanh nghiệp nào.');
+    return;
+  }
+
+  const tpl = document.getElementById('company-info-row-template');
+  const fragment = document.createDocumentFragment();
+
+  items.forEach((item, index) => {
+    const clone = tpl.content.cloneNode(true);
+    clone.querySelector('.row-stt').textContent = String(index + 1);
+    clone.querySelector('.row-name').textContent = item.name || '-';
+    clone.querySelector('.row-value').textContent = item.value || '-';
+    clone.querySelector('.row-desc').textContent = item.description || '-';
+    clone.querySelector('.row-updated').textContent = item.updateDate ? formatDateTime(item.updateDate) : '-';
+
+    clone.querySelector('.row-edit-btn')?.addEventListener('click', () => openCompanyInfoModal(item));
+    fragment.appendChild(clone);
+  });
+
+  tbody.replaceChildren(fragment);
+}
+
+function openCompanyInfoModal(item) {
+  editingCompanyInfo = item;
+  const nameDisplay = document.getElementById('cim-name-display');
+  const valueInput = document.getElementById('cim-value-input');
+  const descInput = document.getElementById('cim-desc-input');
+
+  if (nameDisplay) nameDisplay.textContent = item.name || '-';
+  if (valueInput) valueInput.value = item.value || '';
+  if (descInput) descInput.value = item.description || '';
+
+  openModal('company-info-modal');
+}
+
+async function handleCompanyInfoSubmit(e) {
+  e.preventDefault();
+  if (!editingCompanyInfo) return;
+
+  const valueInput = document.getElementById('cim-value-input');
+  const descInput = document.getElementById('cim-desc-input');
+  const submitBtn = document.getElementById('company-info-modal-submit');
+
+  const newValue = valueInput?.value.trim() || '';
+  const newDesc = descInput?.value.trim() || '';
+
+  if (!newValue) {
+    toast.warning('Giá trị thông tin không được để trống.');
+    valueInput?.focus();
+    return;
+  }
+
+  try {
+    if (submitBtn) submitBtn.disabled = true;
+    await infoApi.updateAdminInfo(editingCompanyInfo.id, {
+      value: newValue,
+      description: newDesc
+    });
+    toast.success('Cập nhật thông tin doanh nghiệp thành công.');
+    closeModal('company-info-modal');
+    await loadCompanyInfo();
+  } catch (err) {
+    toast.error(err.message || 'Không thể cập nhật thông tin doanh nghiệp.');
+  } finally {
+    if (submitBtn) submitBtn.disabled = false;
+  }
 }

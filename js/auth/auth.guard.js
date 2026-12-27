@@ -23,7 +23,8 @@ export function getRootPrefix() {
     path.includes('/pages/manager/') ||
     path.includes('/pages/auth/') ||
     path.includes('/pages/introduction/') ||
-    path.includes('/pages/contact/')
+    path.includes('/pages/contact/') ||
+    path.includes('/pages/support/')
   ) {
     return '../../';
   } else if (path.includes('/pages/')) {

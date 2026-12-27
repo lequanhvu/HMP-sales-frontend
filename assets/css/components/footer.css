@@ -228,3 +228,37 @@
   color: #8da4c4;
 }
 
+
+/* 4.5. Thông tin pháp lý doanh nghiệp phía trên bản quyền */
+.footer__legal {
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  padding-top: var(--spacing-5, 1.25rem);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.55rem;
+  text-align: left;
+  font-size: 0.8125rem;
+  color: #8da4c4;
+  line-height: 1.45;
+}
+
+.footer__legal-title {
+  margin: 0 0 0.2rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 0.2px;
+  text-transform: uppercase;
+}
+
+.footer__legal-line {
+  margin: 0;
+  color: #8da4c4;
+  font-size: 0.8125rem;
+}
+
+.footer__copyright {
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  padding-top: var(--spacing-4);
+}
