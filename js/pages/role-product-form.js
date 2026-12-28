@@ -10,6 +10,7 @@ import { client } from '../api/client.js';
 import { toast } from '../components/toast.js';
 import { showConfirmModal } from '../components/confirm-modal.js';
 import { renderPagination } from '../components/pagination.js';
+import { uploadImagesDirectToR2, uploadSingleImageDirectToR2 } from '../utils/image-uploader.js';
 
 const MAX_SECONDARY_IMAGES = 10;
 const VARIANTS_PER_PAGE = 2;
@@ -569,17 +570,21 @@ async function handlePrimaryImageSelect(e) {
   }
 
   try {
+    toast.info('Đang nén và tải ảnh đại diện lên...');
+    const imageUrl = await uploadSingleImageDirectToR2(file, 'products');
     const oldPrimary = existingImages.find(img => img.isPrimary);
     if (oldPrimary) {
       await managerProductApi.deleteProductImage(editingProductId, oldPrimary.id);
     }
-    const fd = new FormData();
-    fd.append('image', file);
-    fd.append('isPrimary', 'true');
-    fd.append('displayOrder', '0');
-    await managerProductApi.uploadProductImage(editingProductId, fd);
+    const saved = await managerProductApi.uploadProductImage(editingProductId, {
+      imageUrl,
+      isPrimary: true,
+      displayOrder: 0
+    });
+    existingImages = existingImages.filter(img => !img.isPrimary);
+    if (saved) existingImages.unshift(saved);
+    renderImagePreviews();
     toast.success('Đã cập nhật ảnh đại diện.');
-    await reloadImagesInEditMode();
   } catch (err) {
     toast.error(err.message || 'Không thể tải ảnh đại diện.');
   }
@@ -609,13 +614,19 @@ async function handleSecondaryImagesSelect(e) {
   }
 
   try {
-    const fd = new FormData();
-    files.forEach(f => fd.append('images', f));
-    fd.append('isPrimary', 'false');
-    fd.append('startDisplayOrder', String(currentSecCount + 1));
-    await managerProductApi.uploadProductImagesBatch(editingProductId, fd);
+    toast.info(`Đang nén và tải lên ${files.length} ảnh phụ...`);
+    const uploaded = await uploadImagesDirectToR2(files, 'products');
+    const payload = uploaded.map((item, idx) => ({
+      imageUrl: item.fileUrl,
+      isPrimary: false,
+      displayOrder: currentSecCount + 1 + idx
+    }));
+    const savedList = await managerProductApi.uploadProductImagesBatch(editingProductId, payload);
+    if (Array.isArray(savedList)) {
+      existingImages.push(...savedList);
+    }
+    renderImagePreviews();
     toast.success('Đã tải lên ảnh phụ.');
-    await reloadImagesInEditMode();
   } catch (err) {
     toast.error(err.message || 'Không thể tải lên ảnh phụ.');
   }
@@ -1223,22 +1234,51 @@ async function handleCreateProductSubmit(e) {
     }
   }
 
-  const fd = new FormData();
-  fd.append('productName', basic.productName);
-  fd.append('description', basic.description);
-  if (basic.brandId) fd.append('brandId', String(basic.brandId));
-  fd.append('productTypeId', String(basic.productTypeId));
-  fd.append('variantsJson', JSON.stringify(variants));
-
-  if (pendingPrimaryFile) {
-    fd.append('primaryImage', pendingPrimaryFile);
-  }
-  pendingSecondaryFiles.forEach(file => fd.append('secondaryImages', file));
-
   const submitBtn = document.getElementById('btn-submit-create');
+  const originalBtnText = submitBtn?.textContent || 'Tạo sản phẩm';
   try {
-    submitBtn.disabled = true;
-    const created = await managerProductApi.createProduct(basic.categoryId, fd);
+    if (submitBtn) submitBtn.disabled = true;
+
+    const images = [];
+    const filesToUpload = [];
+    if (pendingPrimaryFile) {
+      filesToUpload.push({ file: pendingPrimaryFile, isPrimary: true, displayOrder: 0 });
+    }
+    pendingSecondaryFiles.forEach((file, idx) => {
+      filesToUpload.push({ file, isPrimary: false, displayOrder: idx + 1 });
+    });
+
+    if (filesToUpload.length > 0) {
+      const uploaded = await uploadImagesDirectToR2(
+        filesToUpload.map(x => x.file),
+        'products',
+        {
+          onProgress: ({ percent }) => {
+            if (submitBtn) submitBtn.textContent = `Đang tải ảnh (${percent}%)...`;
+          }
+        }
+      );
+      uploaded.forEach((res, idx) => {
+        images.push({
+          imageUrl: res.fileUrl,
+          isPrimary: filesToUpload[idx].isPrimary,
+          displayOrder: filesToUpload[idx].displayOrder
+        });
+      });
+    }
+
+    if (submitBtn) submitBtn.textContent = 'Đang lưu sản phẩm...';
+
+    const payload = {
+      productName: basic.productName,
+      description: basic.description,
+      brandId: basic.brandId ? Number(basic.brandId) : null,
+      productTypeId: Number(basic.productTypeId),
+      variants,
+      images
+    };
+
+    const created = await managerProductApi.createProduct(basic.categoryId, payload);
 
     if (created?.id && document.getElementById('pf-is-featured')?.checked) {
       await managerProductApi.addFeaturedProduct({
@@ -1255,7 +1295,10 @@ async function handleCreateProductSubmit(e) {
     }, 600);
   } catch (err) {
     toast.error(err.message || 'Không thể tạo sản phẩm mới.');
-    submitBtn.disabled = false;
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = originalBtnText;
+    }
   }
 }
 

@@ -1,6 +1,6 @@
 # Project Status — Sales Website Frontend
 
-> Last updated: 2026-12-27 | By: @antigravity | Session: #45
+> Last updated: 2026-12-28 | By: @antigravity | Session: #46
 >
 > AI: update this file at the end of every session when asked.
 > Follow this exact format. Preserve full milestone checklists and project specifications.
@@ -8,6 +8,14 @@
 ---
 
 ## Completed
+- ✅ **Nén Ảnh Phía Client & Upload Trực Tiếp Lên Cloudflare R2 Qua Presigned PUT URL (Session #46 - Completed)**:
+  - **API & Tiện ích Upload Dùng Chung**:
+    - Tạo [`js/api/file.api.js`](file:///d:/HMP/sales-frontend/js/api/file.api.js) kết nối `POST /api/v1/files/presigned-urls`.
+    - Tạo [`js/utils/image-uploader.js`](file:///d:/HMP/sales-frontend/js/utils/image-uploader.js) thực hiện nén/resize ảnh bằng Canvas API (tối đa `1600px`, xuất `image/webp` chất lượng `0.82` với fallback `image/jpeg`, bỏ qua GIF hoặc ảnh `< 150KB`), xin Presigned PUT URL và upload song song trực tiếp lên R2 (giới hạn 4 luồng đồng thời) kèm theo dõi `%` tiến độ qua `XMLHttpRequest`.
+  - **Tích hợp Toàn bộ 3 Phân hệ Nghiệp vụ**:
+    - **Sản phẩm ([`js/pages/role-product-form.js`](file:///d:/HMP/sales-frontend/js/pages/role-product-form.js))**: Nén & upload trực tiếp song song khi tạo mới (hiển thị `%` tiến độ trên nút tạo) và khi thay ảnh đại diện/upload lô ảnh phụ ở chế độ sửa, gửi JSON URL về Backend và cập nhật UI trực tiếp không gọi lại `getProductDetail()`.
+    - **Màu sắc ([`js/pages/admin-settings.js`](file:///d:/HMP/sales-frontend/js/pages/admin-settings.js))**: Nén & upload ảnh mẫu màu (`folder = "colors"`) lên R2 rồi gửi JSON `{ colorName, imageUrl }`.
+    - **Công nợ & Thanh toán ([`js/pages/role-debts.js`](file:///d:/HMP/sales-frontend/js/pages/role-debts.js), [`js/pages/role-debt-detail.js`](file:///d:/HMP/sales-frontend/js/pages/role-debt-detail.js), [`js/pages/role-order-detail.js`](file:///d:/HMP/sales-frontend/js/pages/role-order-detail.js))**: Nén & upload ảnh chứng từ (`folder = "debts"`) lên R2 rồi gửi JSON `imageEvidence` cho các thao tác tạo công nợ, ghi nhận và sửa thanh toán.
 - ✅ **Sửa Lỗi Chi Tiết Đơn Hàng, Thông Tin Doanh Nghiệp Động & Trang Hỗ Trợ 4 Roles (Session #45 - Completed)**:
   - **Sửa lỗi Chi tiết đơn hàng Admin & Manager (Hạng mục #22)**:
     - Sửa lỗi `SyntaxError` (dư dấu `}` tại hàm `bindEvents()`) trong [`js/pages/role-order-detail.js`](file:///d:/HMP/sales-frontend/js/pages/role-order-detail.js) và cập nhật cache-buster trên [`pages/admin/order-detail.html`](file:///d:/HMP/sales-frontend/pages/admin/order-detail.html) và [`pages/manager/order-detail.html`](file:///d:/HMP/sales-frontend/pages/manager/order-detail.html).

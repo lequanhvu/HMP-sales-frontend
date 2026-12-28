@@ -8,6 +8,7 @@ import { requireAdminAuth } from '../auth/auth.guard.js';
 import { adminSettingApi } from '../api/admin-setting.api.js';
 import { infoApi } from '../api/info.api.js';
 import { toast } from '../components/toast.js';
+import { uploadSingleImageDirectToR2 } from '../utils/image-uploader.js';
 import { showConfirmModal } from '../components/confirm-modal.js';
 import { renderPagination } from '../components/pagination.js';
 import { debounce } from '../utils/debounce.js';
@@ -350,20 +351,19 @@ async function handleColorSubmit(e) {
   }
 
   const file = fileInput?.files?.[0] || null;
-  let payload;
-  if (file) {
-    const fd = new FormData();
-    fd.append('colorName', colorName);
-    fd.append('image', file);
-    payload = fd;
-  } else {
-    payload = editingColor?.imageUrl
-      ? { colorName, imageUrl: editingColor.imageUrl }
-      : { colorName };
-  }
+  const originalBtnText = submitBtn?.textContent || 'Lưu';
 
   try {
     submitBtn.disabled = true;
+    let imageUrl = editingColor?.imageUrl || null;
+    if (file) {
+      submitBtn.textContent = 'Đang tải ảnh...';
+      imageUrl = await uploadSingleImageDirectToR2(file, 'colors');
+    }
+
+    submitBtn.textContent = 'Đang lưu...';
+    const payload = imageUrl ? { colorName, imageUrl } : { colorName };
+
     if (editingColor) {
       await adminSettingApi.updateColor(editingColor.id, payload);
       toast.success('Cập nhật bảng màu thành công.');
@@ -377,6 +377,7 @@ async function handleColorSubmit(e) {
     toast.error(err.message || 'Không thể lưu bảng màu.');
   } finally {
     submitBtn.disabled = false;
+    submitBtn.textContent = originalBtnText;
   }
 }
 

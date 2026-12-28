@@ -10,6 +10,7 @@ import { debtApi } from '../api/debt.api.js';
 import { formatDateTime, formatVnd } from '../utils/format.js';
 import { translatePaymentMethod } from '../utils/i18n.js';
 import { debounce } from '../utils/debounce.js';
+import { uploadSingleImageDirectToR2 } from '../utils/image-uploader.js';
 
 const state = {
   page: 0,
@@ -301,25 +302,30 @@ function renderDebtDetailModal(detail) {
 
 async function handleCreateDebt(e) {
   e.preventDefault();
-  const formData = new FormData();
-  formData.append('orderId', document.getElementById('cd-order-id').value);
-
+  const orderId = Number(document.getElementById('cd-order-id').value);
   const original = document.getElementById('cd-original-amount').value;
-  const paid = document.getElementById('cd-paid-amount').value || '0';
+  const paid = Number(document.getElementById('cd-paid-amount').value || 0);
   const method = document.getElementById('cd-payment-method').value;
   const note = document.getElementById('cd-note').value.trim();
   const file = document.getElementById('cd-image').files?.[0];
 
-  if (original) formData.append('originalAmount', original);
-  formData.append('paidAmount', paid);
-  if (Number(paid) > 0) {
-    if (method) formData.append('paymentMethod', method);
-    if (note) formData.append('note', note);
-    if (file) formData.append('image', file);
-  }
+  const payload = {
+    orderId,
+    paidAmount: paid
+  };
+  if (original) payload.originalAmount = Number(original);
 
   try {
-    await debtApi.createDebt(formData);
+    if (paid > 0) {
+      if (method) payload.paymentMethod = method;
+      if (note) payload.note = note;
+      if (file) {
+        toast.info('Đang nén và tải ảnh chứng từ lên...');
+        payload.imageEvidence = await uploadSingleImageDirectToR2(file, 'debts');
+      }
+    }
+
+    await debtApi.createDebt(payload);
     toggleModal('create-debt-modal', false);
     toast.success('Khởi tạo công nợ thành công.');
     await Promise.all([loadDebtStats(), loadDebts()]);
@@ -332,16 +338,20 @@ async function handleRecordPayment(e) {
   e.preventDefault();
   if (!state.selectedDebt) return;
 
-  const formData = new FormData();
-  formData.append('amount', document.getElementById('dd-pay-amount').value);
-  formData.append('paymentMethod', document.getElementById('dd-pay-method').value);
+  const payload = {
+    amount: Number(document.getElementById('dd-pay-amount').value),
+    paymentMethod: document.getElementById('dd-pay-method').value
+  };
   const note = document.getElementById('dd-pay-note').value.trim();
-  if (note) formData.append('note', note);
+  if (note) payload.note = note;
   const file = document.getElementById('dd-pay-image').files?.[0];
-  if (file) formData.append('image', file);
 
   try {
-    const updated = await debtApi.recordDebtPayment(state.selectedDebt.debtId, formData);
+    if (file) {
+      toast.info('Đang nén và tải ảnh chứng từ lên...');
+      payload.imageEvidence = await uploadSingleImageDirectToR2(file, 'debts');
+    }
+    const updated = await debtApi.recordDebtPayment(state.selectedDebt.debtId, payload);
     state.selectedDebt = updated;
     renderDebtDetailModal(updated);
     toast.success('Ghi nhận thanh toán công nợ thành công.');
