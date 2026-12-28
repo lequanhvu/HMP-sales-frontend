@@ -288,10 +288,10 @@ export async function loadFooter(targetSelector = '#site-footer', customComponen
 
   const prefix = getRootPrefix();
   // 1. Tự động bảo đảm CSS Footer được nạp
-  ensureStylesheet(`${prefix}assets/css/components/footer.css`);
+  ensureStylesheet(`${prefix}assets/css/components/footer.css?v=20261228_01`);
 
   const componentUrl = customComponentPath || `${prefix}pages/components/common/footer.html`;
-  const fetchUrl = componentUrl;
+  const fetchUrl = `${componentUrl}?v=20261228_01`;
 
   try {
     const res = await fetch(fetchUrl, {
