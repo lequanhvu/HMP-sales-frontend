@@ -11,6 +11,7 @@ import { formatVnd } from '../utils/format.js';
 import { debounce } from '../utils/debounce.js';
 import { toast } from '../components/toast.js';
 import { orderDraft } from '../utils/order-draft.js';
+import { canOnlineOrder } from '../utils/feature-flags.js';
 
 const STORAGE_KEY = 'hmp_staff_cart_checkout_items';
 
@@ -27,6 +28,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   await initCommonLayout();
   currentStaff = await requireStaffAuth();
   if (!currentStaff) return;
+
+  if (!(await canOnlineOrder())) {
+    toast.warning('Chức năng đặt hàng trực tuyến hiện đang tạm đóng.');
+    document.getElementById('oc-empty-state')?.classList.remove('hidden');
+    document.getElementById('oc-create-form')?.classList.add('hidden');
+    return;
+  }
 
   const params = new URLSearchParams(window.location.search);
   orderMode = params.get('mode') === 'draft' ? 'draft' : 'cart';

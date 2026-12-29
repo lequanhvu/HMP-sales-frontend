@@ -12,6 +12,7 @@ import { formatVnd } from '../utils/format.js';
 import { toast } from '../components/toast.js';
 import { showConfirmModal } from '../components/confirm-modal.js';
 import { orderDraft } from '../utils/order-draft.js';
+import { canOnlineOrder } from '../utils/feature-flags.js';
 import { renderSafeDescription, initProductTabCollapse } from '../utils/rich-text.js';
 
 const DEFAULT_EMPTY_IMG = '../../assets/images/empty-picture.png';
@@ -453,7 +454,26 @@ function initManageActions() {
   });
 }
 
-function initAddToCartAction() {
+async function initAddToCartAction() {
+  const addBtn = document.getElementById('btn-role-add-to-cart');
+  const addToOrderBtn = document.getElementById('btn-role-add-to-order');
+  const shortcutBox = document.getElementById('draft-order-shortcut');
+  const shortcutText = document.getElementById('draft-order-shortcut-text');
+
+  if (!(await canOnlineOrder())) {
+    [
+      'group-product-size',
+      'group-product-dimensions',
+      'group-product-quantity',
+      'btn-role-add-to-cart',
+      'btn-role-add-to-order',
+      'draft-order-shortcut'
+    ].forEach(id => {
+      document.getElementById(id)?.classList.add('hidden');
+    });
+    return;
+  }
+
   const groupSize = document.getElementById('group-product-size');
   const inputSize = document.getElementById('input-product-size');
   const errorSizeEl = document.getElementById('error-product-size');
@@ -468,11 +488,6 @@ function initAddToCartAction() {
   const btnPlus = document.getElementById('btn-qty-plus');
   const errorQtyEl = document.getElementById('error-product-quantity');
   const stepperEl = inputQty ? inputQty.closest('.stepper') : null;
-
-  const addBtn = document.getElementById('btn-role-add-to-cart');
-  const addToOrderBtn = document.getElementById('btn-role-add-to-order');
-  const shortcutBox = document.getElementById('draft-order-shortcut');
-  const shortcutText = document.getElementById('draft-order-shortcut-text');
 
   function refreshDraftShortcut() {
     const count = orderDraft.getDraft('staff').items.length;

@@ -22,6 +22,7 @@ import { formatVnd } from '../utils/format.js';
 import { toast } from '../components/toast.js';
 import { MapPicker } from '../components/map-picker.js?v=20261222_02';
 import { orderDraft } from '../utils/order-draft.js';
+import { canOnlineOrder } from '../utils/feature-flags.js';
 
 // Trạng thái trang
 let orderMode = 'cart';
@@ -41,7 +42,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   // 1. Nhúng đồng bộ Header & Footer
   await initCommonLayout();
 
-  // 2. Bắt buộc đăng nhập để đặt hàng
+  // 2. Kiểm tra quyền đặt hàng trực tuyến & bắt buộc đăng nhập
+  if (!(await canOnlineOrder())) {
+    toast.warning('Chức năng đặt hàng trực tuyến hiện đang tạm đóng.');
+    showEmptyOrderState();
+    return;
+  }
+
   if (!authState.isAuthenticated()) {
     toast.warning('Vui lòng đăng nhập để tiến hành đặt hàng.');
     setTimeout(() => {

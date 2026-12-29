@@ -427,6 +427,7 @@ export const PERMISSION_MAP = {
   COLOR_UNLOCK: 'Mở khóa màu sắc',
   COLOR_DELETE: 'Xóa màu sắc',
   ORDER_CREATE: 'Tạo đơn hàng mới',
+  ONLINE_ORDERING: 'Đặt hàng trực tuyến & Giỏ hàng',
   ORDER_VIEW_OWN: 'Xem đơn hàng của mình',
   ORDER_CANCEL_OWN: 'Hủy đơn hàng của mình',
   ORDER_OTP_REQUEST: 'Yêu cầu mã OTP đặt hàng',

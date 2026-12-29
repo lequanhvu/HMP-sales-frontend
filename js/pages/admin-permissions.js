@@ -8,6 +8,7 @@ import { adminSettingApi } from '../api/admin-setting.api.js';
 import { toast } from '../components/toast.js';
 import { showConfirmModal } from '../components/confirm-modal.js';
 import { debounce } from '../utils/debounce.js';
+import { invalidateFeatureFlagsCache } from '../utils/feature-flags.js';
 import {
   translatePermission,
   translatePermissionModule,
@@ -50,6 +51,7 @@ export function initPermissionsTab() {
   const resetBtn = document.getElementById('perm-reset-filter-btn');
   const filterForm = document.getElementById('perm-filter-form');
   const quickPriceToggle = document.getElementById('perm-quick-price-toggle');
+  const quickOrderingToggle = document.getElementById('perm-quick-ordering-toggle');
   const revertBtn = document.getElementById('perm-revert-btn');
   const saveBtn = document.getElementById('perm-save-btn');
 
@@ -78,7 +80,11 @@ export function initPermissionsTab() {
   });
 
   quickPriceToggle?.addEventListener('change', () => {
-    togglePermission('PRODUCT_PRICE_VIEW', quickPriceToggle.checked);
+    handleQuickPermissionAutoSave('PRODUCT_PRICE_VIEW', quickPriceToggle.checked, quickPriceToggle);
+  });
+
+  quickOrderingToggle?.addEventListener('change', () => {
+    handleQuickPermissionAutoSave('ONLINE_ORDERING', quickOrderingToggle.checked, quickOrderingToggle);
   });
 
   revertBtn?.addEventListener('click', () => {
@@ -328,15 +334,25 @@ function updateRoleBanners() {
   const customerCallout = document.getElementById('perm-customer-price-callout');
   const quickToggle = document.getElementById('perm-quick-price-toggle');
   const quickLabel = document.getElementById('perm-quick-price-label');
+  const orderingCallout = document.getElementById('perm-customer-ordering-callout');
+  const quickOrderingToggle = document.getElementById('perm-quick-ordering-toggle');
+  const quickOrderingLabel = document.getElementById('perm-quick-ordering-label');
 
   const roleCode = String(getSelectedRole()?.roleCode || '').toUpperCase();
   adminNotice?.classList.toggle('hidden', roleCode !== 'ADMIN');
   customerCallout?.classList.toggle('hidden', roleCode !== 'CUSTOMER');
+  orderingCallout?.classList.toggle('hidden', roleCode !== 'CUSTOMER');
 
   if (roleCode === 'CUSTOMER' && quickToggle && quickLabel) {
     const enabled = permState.draftPermissions.has('PRODUCT_PRICE_VIEW');
     quickToggle.checked = enabled;
     quickLabel.textContent = enabled ? 'Đang bật' : 'Đang tắt';
+  }
+
+  if (roleCode === 'CUSTOMER' && quickOrderingToggle && quickOrderingLabel) {
+    const orderingEnabled = permState.draftPermissions.has('ONLINE_ORDERING');
+    quickOrderingToggle.checked = orderingEnabled;
+    quickOrderingLabel.textContent = orderingEnabled ? 'Đang bật' : 'Đang tắt';
   }
 }
 
@@ -479,6 +495,50 @@ function updateSummaryAndFooter() {
   if (saveBtn) saveBtn.disabled = !dirty || permState.saving || permState.loading;
 }
 
+async function handleQuickPermissionAutoSave(permissionName, enabled, toggleEl) {
+  if (permState.saving || permState.loading || permState.selectedRoleId == null) {
+    if (toggleEl) toggleEl.checked = !enabled;
+    return;
+  }
+
+  const nextPermissions = new Set(permState.originalPermissions);
+  if (enabled) {
+    nextPermissions.add(permissionName);
+  } else {
+    nextPermissions.delete(permissionName);
+  }
+
+  permState.saving = true;
+  if (toggleEl) toggleEl.disabled = true;
+  updateSummaryAndFooter();
+
+  try {
+    const finalPermissions = Array.from(nextPermissions);
+    const response = await adminSettingApi.updateRolePermissions(permState.selectedRoleId, finalPermissions);
+    const savedList = Array.isArray(response?.permissions) ? response.permissions : finalPermissions;
+
+    permState.originalPermissions = new Set(savedList);
+    if (enabled) {
+      permState.draftPermissions.add(permissionName);
+    } else {
+      permState.draftPermissions.delete(permissionName);
+    }
+    enforceAdminCriticalPermissions(permState.draftPermissions);
+    invalidateFeatureFlagsCache();
+
+    renderAll();
+    toast.success(`Đã ${enabled ? 'bật' : 'tắt'} "${translatePermission(permissionName)}" thành công.`);
+  } catch (err) {
+    if (toggleEl) toggleEl.checked = !enabled;
+    renderAll();
+    toast.error(err.message || 'Không thể tự động lưu thay đổi quyền hạn.');
+  } finally {
+    permState.saving = false;
+    if (toggleEl) toggleEl.disabled = false;
+    updateSummaryAndFooter();
+  }
+}
+
 function handleSavePermissions() {
   if (permState.saving || !hasUnsavedChanges()) return;
 
@@ -507,6 +567,7 @@ function handleSavePermissions() {
         permState.originalPermissions = new Set(savedList);
         permState.draftPermissions = new Set(savedList);
         enforceAdminCriticalPermissions(permState.draftPermissions);
+        invalidateFeatureFlagsCache();
 
         renderAll();
         toast.success(`Đã cập nhật quyền hạn cho vai trò ${roleLabel} thành công.`);

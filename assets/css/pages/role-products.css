@@ -231,6 +231,7 @@
 }
 
 .catalog-card__footer {
+  display: block;
   margin-top: 0.5rem;
   padding-top: 0;
   width: 100%;

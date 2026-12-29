@@ -836,6 +836,12 @@
   transform: translateY(-1px);
 }
 
+@media (max-width: 767px) {
+  .catalog-card__footer {
+    display: none;
+  }
+}
+
 /* Chế độ xem danh sách (List View - chỉ áp dụng từ desktop >= 992px; mobile quy chung về dạng lưới) */
 @media (min-width: 992px) {
   .catalog-grid--list {

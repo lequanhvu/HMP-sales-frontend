@@ -20,6 +20,7 @@ import { storage } from '../utils/storage.js';
 import { toast } from '../components/toast.js';
 import { formatVnd } from '../utils/format.js';
 import { orderDraft } from '../utils/order-draft.js';
+import { canOnlineOrder } from '../utils/feature-flags.js';
 import { renderSafeDescription, initProductTabCollapse } from '../utils/rich-text.js';
 
 // Trạng thái cục bộ của trang
@@ -29,6 +30,7 @@ let selectedColor = null;
 // Bản đồ tên màu -> URL ảnh mẫu màu (lấy từ dữ liệu danh mục màu chung)
 let colorImageMap = new Map();
 let activeColorsList = [];
+let isOnlineOrderingAllowed = true;
 
 const DEFAULT_EMPTY_IMAGE = '../../assets/images/empty-picture.png';
 const NO_PRICE_PERMISSION_MESSAGE = 'Bạn không có quyền xem giá sản phẩm';
@@ -42,6 +44,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   // 2. Khởi tạo xử lý chuyển Tab và nút hành động
   initTabs();
   initActions();
+  applyOnlineOrderingVisibility();
 
   // 3. Lấy productId từ query param và tải dữ liệu
   const urlParams = new URLSearchParams(window.location.search);
@@ -155,6 +158,13 @@ function renderDynamicFormFields(productType) {
   const hintDimensions = document.getElementById('hint-product-dimensions');
 
   if (!groupSize || !groupDimensions || !groupQuantity) return;
+
+  if (!isOnlineOrderingAllowed) {
+    groupSize.classList.add('hidden');
+    groupDimensions.classList.add('hidden');
+    groupQuantity.classList.add('hidden');
+    return;
+  }
 
   const code = (productType && productType.code) ? productType.code.toUpperCase() : 'UNKNOWN';
 
@@ -789,6 +799,26 @@ function renderColorPalette(variants) {
     fragment.appendChild(clone);
   });
   listEl.appendChild(fragment);
+}
+
+/**
+ * Ẩn các ô nhập quy cách, số lượng và nút đặt hàng, thêm giỏ hàng, mua ngay khi không có quyền ONLINE_ORDERING.
+ */
+async function applyOnlineOrderingVisibility() {
+  isOnlineOrderingAllowed = await canOnlineOrder();
+  if (isOnlineOrderingAllowed) return;
+
+  [
+    'group-product-size',
+    'group-product-dimensions',
+    'group-product-quantity',
+    'btn-add-to-cart',
+    'btn-add-to-order',
+    'btn-order-now',
+    'draft-order-shortcut'
+  ].forEach(id => {
+    document.getElementById(id)?.classList.add('hidden');
+  });
 }
 
 /**

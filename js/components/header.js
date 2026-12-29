@@ -6,6 +6,7 @@ import { authState } from '../auth/auth.state.js';
 import { storage } from '../utils/storage.js';
 import { client } from '../api/client.js';
 import { cartApi } from '../api/cart.api.js';
+import { canOnlineOrder } from '../utils/feature-flags.js';
 import { toast } from './toast.js';
 import { showLogoutConfirm } from './confirm-modal.js';
 
@@ -116,8 +117,8 @@ export function initHeader() {
         fetchUnreadNotifications(notificationBadge);
       });
 
-      // Nạp số lượng món trong giỏ hàng
-      fetchCartCount(cartBadge);
+      // Nạp số lượng món trong giỏ hàng nếu được phép đặt hàng trực tuyến
+      syncHeaderOrderingVisibility(isAuthenticated);
 
       // Cập nhật Mobile Drawer
       if (mobileLoginLink) mobileLoginLink.classList.add('hidden');
@@ -126,6 +127,7 @@ export function initHeader() {
       if (mobileUserName) mobileUserName.textContent = displayName;
       if (mobileUserEmail) mobileUserEmail.textContent = user.email || '';
     } else {
+      syncHeaderOrderingVisibility(false);
       if (mobileLoginLink) mobileLoginLink.classList.remove('hidden');
       if (mobileProfileBox) mobileProfileBox.classList.add('hidden');
       if (mobileAuthLinks) mobileAuthLinks.classList.add('hidden');
@@ -136,6 +138,27 @@ export function initHeader() {
       if (userProfileBtn) userProfileBtn.setAttribute('aria-expanded', 'false');
       if (dashboardLinksContainer) dashboardLinksContainer.innerHTML = '';
       if (cartBadge) cartBadge.classList.add('hidden');
+    }
+  }
+
+  async function syncHeaderOrderingVisibility(isAuthed) {
+    const allowed = await canOnlineOrder();
+    const mobileCartLinks = document.querySelectorAll('.mobile-nav__link[data-link="cart"]');
+
+    if (cartBtn) {
+      cartBtn.classList.toggle('hidden', !allowed);
+    }
+    mobileCartLinks.forEach(link => {
+      link.classList.toggle('hidden', !allowed);
+    });
+
+    if (!allowed) {
+      if (cartBadge) cartBadge.classList.add('hidden');
+      return;
+    }
+
+    if (isAuthed) {
+      fetchCartCount(cartBadge);
     }
   }
 
@@ -157,7 +180,11 @@ export function initHeader() {
   if (!isHeaderInitialized) {
     window.addEventListener('hmp:auth-changed', () => renderAuthState());
     window.addEventListener('hmp:session-restored', () => renderAuthState());
-    window.addEventListener('hmp:cart-updated', () => fetchCartCount(cartBadge));
+    window.addEventListener('hmp:cart-updated', async () => {
+      if (await canOnlineOrder()) {
+        fetchCartCount(cartBadge);
+      }
+    });
     window.addEventListener('hmp:auth-expired', () => {
       renderAuthState();
       toast.warning('Phiên đăng nhập đã kết thúc. Vui lòng đăng nhập lại.', 'Hết phiên');

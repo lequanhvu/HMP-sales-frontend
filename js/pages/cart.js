@@ -20,6 +20,7 @@ import { authState } from '../auth/auth.state.js';
 import { formatVnd, formatDateTime } from '../utils/format.js';
 import { toast } from '../components/toast.js';
 import { showConfirmModal } from '../components/confirm-modal.js';
+import { canOnlineOrder } from '../utils/feature-flags.js';
 
 const IS_STAFF_CART = window.location.pathname.includes('/pages/admin/') || window.location.pathname.includes('/pages/manager/');
 
@@ -33,7 +34,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   // 1. Nhúng đồng bộ Header & Footer
   await initCommonLayout();
 
-  // 2. Kiểm tra trạng thái đăng nhập
+  // 2. Kiểm tra quyền đặt hàng trực tuyến & trạng thái đăng nhập
+  if (!(await canOnlineOrder())) {
+    toast.warning('Chức năng đặt hàng trực tuyến hiện đang tạm đóng.');
+    showEmptyState(false);
+    return;
+  }
+
   if (IS_STAFF_CART) {
     const staff = await requireStaffAuth();
     if (!staff) return;

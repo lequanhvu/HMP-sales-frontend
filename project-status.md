@@ -1,6 +1,6 @@
 # Project Status — Sales Website Frontend
 
-> Last updated: 2026-12-28 | By: @antigravity | Session: #46
+> Last updated: 2026-12-30 | By: @antigravity | Session: #47
 >
 > AI: update this file at the end of every session when asked.
 > Follow this exact format. Preserve full milestone checklists and project specifications.
@@ -8,6 +8,16 @@
 ---
 
 ## Completed
+- ✅ **Ẩn Chức Năng Bán Hàng Theo Quyền Hạn `ONLINE_ORDERING` & Quick Toggle Trong Cài Đặt Admin (Session #47 - Completed)**:
+  - **Kiểm tra quyền tập trung (`js/utils/feature-flags.js`, `js/api/info.api.js`)**:
+    - Bổ sung `getPublicFeatures()` (`GET /api/v1/info/features`, cache `sessionStorage` 60s) vào [`js/api/info.api.js`](file:///d:/HMP/sales-frontend/js/api/info.api.js).
+    - Tạo [`js/utils/feature-flags.js`](file:///d:/HMP/sales-frontend/js/utils/feature-flags.js) cung cấp `canOnlineOrder()` kiểm tra `ONLINE_ORDERING` từ `GET /api/v1/me` (người dùng đã đăng nhập) hoặc `/api/v1/info/features` (khách vãng lai).
+  - **Ẩn UI Giỏ hàng, Đặt hàng & Mua ngay khi thiếu quyền**:
+    - [`js/components/header.js`](file:///d:/HMP/sales-frontend/js/components/header.js): Ẩn `#header-cart-btn`, `#header-cart-badge` và link giỏ hàng mobile (`[data-link="cart"]`), bỏ gọi `fetchCartCount()`.
+    - [`js/pages/product-detail.js`](file:///d:/HMP/sales-frontend/js/pages/product-detail.js) & [`js/pages/role-product-detail.js`](file:///d:/HMP/sales-frontend/js/pages/role-product-detail.js): Ẩn các nút thêm giỏ hàng, thêm vào đơn hàng, mua ngay và lối tắt đơn nháp; giữ lại *"Liên hệ tư vấn"*.
+    - [`js/pages/cart.js`](file:///d:/HMP/sales-frontend/js/pages/cart.js), [`js/pages/order.js`](file:///d:/HMP/sales-frontend/js/pages/order.js), [`js/pages/role-order-create.js`](file:///d:/HMP/sales-frontend/js/pages/role-order-create.js): Chặn truy cập trực tiếp trang giỏ hàng / đặt hàng khi thiếu quyền `ONLINE_ORDERING` và hiển thị thông báo tạm đóng.
+  - **Cài đặt Admin & Dịch thuật**:
+    - Thêm `ONLINE_ORDERING` vào [`js/utils/i18n.js`](file:///d:/HMP/sales-frontend/js/utils/i18n.js), bổ sung banner Quick Toggle `#perm-customer-ordering-callout` trong [`pages/admin/settings.html`](file:///d:/HMP/sales-frontend/pages/admin/settings.html) và [`js/pages/admin-permissions.js`](file:///d:/HMP/sales-frontend/js/pages/admin-permissions.js) để Admin bật/tắt nhanh cho `CUSTOMER`.
 - ✅ **Nén Ảnh Phía Client & Upload Trực Tiếp Lên Cloudflare R2 Qua Presigned PUT URL (Session #46 - Completed)**:
   - **API & Tiện ích Upload Dùng Chung**:
     - Tạo [`js/api/file.api.js`](file:///d:/HMP/sales-frontend/js/api/file.api.js) kết nối `POST /api/v1/files/presigned-urls`.
