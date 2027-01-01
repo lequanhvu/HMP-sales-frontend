@@ -270,7 +270,7 @@ function initOtpModalEvents() {
           const updatedProfile = await userApi.updateProfile({ phone: phoneVal });
           if (updatedProfile) {
             currentProfile = updatedProfile;
-            renderProfileUI(currentProfile);
+            renderProfileData(currentProfile);
           }
           closeOtpModal();
           toast.success('Cập nhật số điện thoại thành công.');

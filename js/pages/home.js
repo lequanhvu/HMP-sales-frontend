@@ -26,9 +26,84 @@ document.addEventListener('DOMContentLoaded', async () => {
   // 3. Nhúng đồng bộ Header & Footer từ Component dùng chung
   await initCommonLayout();
 
-  // 4. Nạp danh sách sản phẩm nổi bật từ bảng FeaturedProduct
+  // 4. Khởi tạo slider banner trang chủ (2 banner, nút <> và tự chuyển mỗi 30 giây)
+  initHeroBannerSlider();
+
+  // 5. Nạp danh sách sản phẩm nổi bật từ bảng FeaturedProduct
   await loadFeaturedProducts();
 });
+
+const HERO_AUTO_SLIDE_INTERVAL_MS = 30000;
+
+/**
+ * Khởi tạo thanh trượt Hero Banner trên trang chủ:
+ * - Hỗ trợ chuyển qua lại bằng 2 nút <> (vòng lặp vô hạn)
+ * - Tự động chuyển banner sau mỗi 30 giây và reset bộ đếm khi người dùng thao tác
+ */
+function initHeroBannerSlider() {
+  const sliderEl = document.getElementById('hero-slider');
+  const trackEl = document.getElementById('hero-slider-track');
+  const prevBtn = document.getElementById('hero-prev-btn');
+  const nextBtn = document.getElementById('hero-next-btn');
+
+  if (!sliderEl || !trackEl) return;
+
+  const slides = Array.from(trackEl.querySelectorAll('.hero-slider__slide'));
+  if (slides.length <= 1) return;
+
+  let currentIndex = 0;
+  let autoSlideTimer = null;
+
+  function renderSlide(index) {
+    currentIndex = (index + slides.length) % slides.length;
+    trackEl.style.transform = `translateX(-${currentIndex * 100}%)`;
+    slides.forEach((slide, idx) => {
+      slide.setAttribute('aria-hidden', idx === currentIndex ? 'false' : 'true');
+    });
+  }
+
+  function stopAutoSlide() {
+    if (autoSlideTimer !== null) {
+      clearInterval(autoSlideTimer);
+      autoSlideTimer = null;
+    }
+  }
+
+  function startAutoSlide() {
+    stopAutoSlide();
+    autoSlideTimer = setInterval(() => {
+      renderSlide(currentIndex + 1);
+    }, HERO_AUTO_SLIDE_INTERVAL_MS);
+  }
+
+  if (prevBtn) {
+    prevBtn.addEventListener('click', () => {
+      renderSlide(currentIndex - 1);
+      startAutoSlide();
+    });
+  }
+
+  if (nextBtn) {
+    nextBtn.addEventListener('click', () => {
+      renderSlide(currentIndex + 1);
+      startAutoSlide();
+    });
+  }
+
+  // Tạm dừng tự chuyển khi người dùng rê chuột vào banner hoặc chuyển tab trình duyệt
+  sliderEl.addEventListener('mouseenter', stopAutoSlide);
+  sliderEl.addEventListener('mouseleave', startAutoSlide);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      stopAutoSlide();
+    } else {
+      startAutoSlide();
+    }
+  });
+
+  renderSlide(0);
+  startAutoSlide();
+}
 
 /**
  * Nạp danh sách sản phẩm nổi bật từ API backend (/api/v1/featured-products)

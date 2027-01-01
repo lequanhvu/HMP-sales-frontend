@@ -30,61 +30,134 @@
   <div id="site-header" data-component="header"></div>
 
   <!-- =========================================================================
-       2. KHỐI HERO BANNER CHUẨN MẪU (SLIDER TÔN LỢP MÁI)
+       2. KHỐI HERO BANNER CHUẨN MẪU (SLIDER TÔN LỢP MÁI & ỐNG HỘP SẮT THÉP)
        ========================================================================= -->
   <main>
     <section class="hero-section container">
-      <div class="hero-card">
-        <!-- Ảnh nền nhà xưởng chiếm 75% bên phải, mờ dần sang màu xanh bên trái -->
-        <div class="hero-card__bg" aria-hidden="true"></div>
+      <div class="hero-slider" id="hero-slider" aria-roledescription="carousel" aria-label="Banner sản phẩm nổi bật">
+        <div class="hero-slider__viewport">
+          <div class="hero-slider__track" id="hero-slider-track">
+            <!-- Banner 1: Tôn lợp mái -->
+            <div class="hero-card hero-slider__slide" aria-hidden="false">
+              <!-- Ảnh nền nhà xưởng chiếm 75% bên phải, mờ dần sang màu xanh bên trái -->
+              <div class="hero-card__bg" aria-hidden="true"></div>
 
-        <!-- Nội dung Banner -->
-        <div class="hero-card__inner">
-          <div class="hero-card__content">
-            <h1 class="hero-card__title">
-              Giải pháp tôn lợp mái<br>cho mọi công trình
-            </h1>
+              <!-- Nội dung Banner -->
+              <div class="hero-card__inner">
+                <div class="hero-card__content">
+                  <h1 class="hero-card__title">
+                    Giải pháp tôn lợp mái<br>cho mọi công trình
+                  </h1>
 
-            <ul class="hero-card__checklist">
-              <li class="hero-card__check-item">
-                <span class="hero-card__check-icon">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-                    <polyline points="20 6 9 17 4 12"></polyline>
-                  </svg>
-                </span>
-                <span>Đa dạng chủng loại (Hoa Sen, Đông Á)</span>
-              </li>
-              <li class="hero-card__check-item">
-                <span class="hero-card__check-icon">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-                    <polyline points="20 6 9 17 4 12"></polyline>
-                  </svg>
-                </span>
-                <span>Độ bền cao, chống ăn mòn vượt trội</span>
-              </li>
-              <li class="hero-card__check-item">
-                <span class="hero-card__check-icon">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-                    <polyline points="20 6 9 17 4 12"></polyline>
-                  </svg>
-                </span>
-                <span>Phù hợp nhà dân dụng &amp; công nghiệp</span>
-              </li>
-            </ul>
+                  <ul class="hero-card__checklist">
+                    <li class="hero-card__check-item">
+                      <span class="hero-card__check-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                          <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                      </span>
+                      <span>Đa dạng chủng loại (Đông Á, Olympic, Vitek,...)</span>
+                    </li>
+                    <li class="hero-card__check-item">
+                      <span class="hero-card__check-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                          <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                      </span>
+                      <span>Độ bền cao, chống ăn mòn vượt trội</span>
+                    </li>
+                    <li class="hero-card__check-item">
+                      <span class="hero-card__check-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                          <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                      </span>
+                      <span>Phù hợp nhà dân dụng &amp; công nghiệp</span>
+                    </li>
+                  </ul>
 
-            <!-- Nút CTA bo tròn trắng viền xanh -->
-            <a href="./pages/product/catalog.html" class="hero-card__cta">
-              <span>Xem danh mục sản phẩm</span>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-                <polyline points="12 5 19 12 12 19"></polyline>
-              </svg>
-            </a>
+                  <!-- Nút CTA bo tròn trắng viền xanh -->
+                  <a href="./pages/product/catalog.html" class="hero-card__cta">
+                    <span>Xem danh mục sản phẩm</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                      <line x1="5" y1="12" x2="19" y2="12"></line>
+                      <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                  </a>
+                </div>
+
+                <!-- Khoảng trống bên phải để hiển thị vòng tròn mẫu tôn trong ảnh banner -->
+                <div class="hero-card__showcase-spacer" aria-hidden="true"></div>
+              </div>
+            </div>
+
+            <!-- Banner 2: Ống hộp sắt thép -->
+            <div class="hero-card hero-slider__slide" aria-hidden="true">
+              <!-- Ảnh nền ống hộp sắt thép chiếm 75% bên phải, mờ dần sang màu xanh bên trái -->
+              <div class="hero-card__bg hero-card__bg--steel" aria-hidden="true"></div>
+
+              <!-- Nội dung Banner -->
+              <div class="hero-card__inner">
+                <div class="hero-card__content">
+                  <h2 class="hero-card__title">
+                    Giải pháp ống hộp sắt thép<br>bền vững mọi công trình
+                  </h2>
+
+                  <ul class="hero-card__checklist">
+                    <li class="hero-card__check-item">
+                      <span class="hero-card__check-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                          <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                      </span>
+                      <span>Đầy đủ thép hộp vuông, chữ nhật, ống tròn mạ kẽm</span>
+                    </li>
+                    <li class="hero-card__check-item">
+                      <span class="hero-card__check-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                          <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                      </span>
+                      <span>Chịu lực vượt trội, bề mặt sáng bóng, chống gỉ sét</span>
+                    </li>
+                    <li class="hero-card__check-item">
+                      <span class="hero-card__check-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                          <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                      </span>
+                      <span>Phù hợp khung kèo nhà xưởng &amp; kết cấu dân dụng</span>
+                    </li>
+                  </ul>
+
+                  <!-- Nút CTA bo tròn trắng viền xanh -->
+                  <a href="./pages/product/catalog.html" class="hero-card__cta">
+                    <span>Xem danh mục sản phẩm</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                      <line x1="5" y1="12" x2="19" y2="12"></line>
+                      <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                  </a>
+                </div>
+
+                <!-- Khoảng trống bên phải để hiển thị ống hộp sắt thép trong ảnh banner -->
+                <div class="hero-card__showcase-spacer" aria-hidden="true"></div>
+              </div>
+            </div>
           </div>
-
-          <!-- Khoảng trống bên phải để hiển thị vòng tròn mẫu tôn trong ảnh banner -->
-          <div class="hero-card__showcase-spacer" aria-hidden="true"></div>
         </div>
+
+        <!-- 2 nút chuyển banner < > -->
+        <button type="button" class="hero-slider__btn hero-slider__btn--prev" id="hero-prev-btn" aria-label="Banner trước">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        <button type="button" class="hero-slider__btn hero-slider__btn--next" id="hero-next-btn" aria-label="Banner tiếp theo">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
       </div>
     </section>
 

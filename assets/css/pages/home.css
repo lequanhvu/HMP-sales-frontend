@@ -10,13 +10,32 @@
   padding-bottom: var(--spacing-6);
 }
 
+.hero-slider {
+  position: relative;
+}
+
+.hero-slider__viewport {
+  overflow: hidden;
+  border-radius: var(--radius-2xl);
+  box-shadow: 0 16px 36px -8px rgba(19, 81, 180, 0.35);
+}
+
+.hero-slider__track {
+  display: flex;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.hero-slider__slide {
+  flex: 0 0 100%;
+  width: 100%;
+}
+
 .hero-card {
   position: relative;
   background-color: #173d78;
-  border-radius: var(--radius-2xl);
   color: #ffffff;
   overflow: hidden;
-  box-shadow: 0 16px 36px -8px rgba(19, 81, 180, 0.35);
   min-height: 440px;
   display: flex;
   align-items: center;
@@ -37,6 +56,78 @@
   mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.25) 15%, rgba(0, 0, 0, 0.8) 32%, rgba(0, 0, 0, 1) 48%);
   pointer-events: none;
   z-index: 1;
+}
+
+.hero-card__bg--steel {
+  background-image: url('../../images/home/Banner-ong-hop.png');
+  background-position: right center;
+}
+
+/* 2 nút chuyển banner < > */
+.hero-slider__btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.9);
+  border: 1.5px solid rgba(255, 255, 255, 0.4);
+  color: var(--color-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  transition: all var(--transition-fast);
+  user-select: none;
+}
+
+.hero-slider__btn:hover {
+  background-color: #ffffff;
+  color: var(--color-primary-hover);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+  transform: translateY(-50%) scale(1.08);
+}
+
+.hero-slider__btn:active {
+  transform: translateY(-50%) scale(0.96);
+}
+
+.hero-slider__btn--prev {
+  left: 14px;
+}
+
+.hero-slider__btn--next {
+  right: 14px;
+}
+
+@media (max-width: 991px) {
+  .hero-slider__btn {
+    top: auto;
+    bottom: 14px;
+    transform: none;
+    width: 34px;
+    height: 34px;
+  }
+
+  .hero-slider__btn:hover {
+    transform: scale(1.08);
+  }
+
+  .hero-slider__btn:active {
+    transform: scale(0.96);
+  }
+
+  .hero-slider__btn--prev {
+    left: auto;
+    right: 56px;
+  }
+
+  .hero-slider__btn--next {
+    right: 14px;
+  }
 }
 
 /* Lớp phủ chuyển màu xanh bảo đảm độ tương phản và hòa sắc mượt mà */
@@ -128,7 +219,7 @@
 @media (min-width: 992px) {
   .hero-card__inner {
     grid-template-columns: 1.25fr 1fr;
-    padding: var(--spacing-10) var(--spacing-12);
+    padding: var(--spacing-10) 4.5rem;
   }
 }
 
