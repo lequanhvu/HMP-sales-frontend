@@ -26,19 +26,19 @@ document.addEventListener('DOMContentLoaded', async () => {
   // 3. Nhúng đồng bộ Header & Footer từ Component dùng chung
   await initCommonLayout();
 
-  // 4. Khởi tạo slider banner trang chủ (2 banner, nút <> và tự chuyển mỗi 30 giây)
+  // 4. Khởi tạo slider banner trang chủ (2 banner, nút <> và tự chuyển mỗi 7 giây)
   initHeroBannerSlider();
 
   // 5. Nạp danh sách sản phẩm nổi bật từ bảng FeaturedProduct
   await loadFeaturedProducts();
 });
 
-const HERO_AUTO_SLIDE_INTERVAL_MS = 30000;
+const HERO_AUTO_SLIDE_INTERVAL_MS = 7000;
 
 /**
  * Khởi tạo thanh trượt Hero Banner trên trang chủ:
  * - Hỗ trợ chuyển qua lại bằng 2 nút <> (vòng lặp vô hạn)
- * - Tự động chuyển banner sau mỗi 30 giây và reset bộ đếm khi người dùng thao tác
+ * - Tự động chuyển banner sau mỗi 7 giây và reset bộ đếm khi người dùng thao tác
  */
 function initHeroBannerSlider() {
   const sliderEl = document.getElementById('hero-slider');
