@@ -105,28 +105,33 @@
 
 @media (max-width: 991px) {
   .hero-slider__btn {
-    top: auto;
-    bottom: 14px;
-    transform: none;
+    top: 50%;
+    bottom: auto;
+    transform: translateY(-50%);
     width: 34px;
     height: 34px;
+    background-color: rgba(0, 0, 0, 0.55);
+    border-color: rgba(255, 255, 255, 0.25);
+    color: #ffffff;
   }
 
   .hero-slider__btn:hover {
-    transform: scale(1.08);
+    background-color: rgba(0, 0, 0, 0.78);
+    color: #ffffff;
+    transform: translateY(-50%) scale(1.08);
   }
 
   .hero-slider__btn:active {
-    transform: scale(0.96);
+    transform: translateY(-50%) scale(0.96);
   }
 
   .hero-slider__btn--prev {
-    left: auto;
-    right: 56px;
+    left: 8px;
+    right: auto;
   }
 
   .hero-slider__btn--next {
-    right: 14px;
+    right: 8px;
   }
 }
 
@@ -176,7 +181,7 @@
   }
 
   .hero-card__inner {
-    padding: var(--spacing-6) var(--spacing-5);
+    padding: var(--spacing-6) 3.25rem;
     gap: 0;
   }
 
